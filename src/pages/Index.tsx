@@ -75,11 +75,11 @@ export default function Index() {
 
   // Check for active custom GPT on load
   useEffect(() => {
-    const saved = sessionStorage.getItem('hanchi_active_custom_gpt');
+    const saved = sessionStorage.getItem('matrix_active_custom_gpt');
     if (saved) {
       try {
         setActiveCustomGPT(JSON.parse(saved));
-        sessionStorage.removeItem('hanchi_active_custom_gpt');
+        sessionStorage.removeItem('matrix_active_custom_gpt');
       } catch (e) {}
     }
   }, []);
@@ -124,9 +124,9 @@ export default function Index() {
 
   useEffect(() => {
     if (!isInitialized || !user) return;
-    const prefillPrompt = sessionStorage.getItem('hanchi_prefill_prompt');
+    const prefillPrompt = sessionStorage.getItem('matrix_prefill_prompt');
     if (prefillPrompt) {
-      sessionStorage.removeItem('hanchi_prefill_prompt');
+      sessionStorage.removeItem('matrix_prefill_prompt');
       setTimeout(() => handleSend(prefillPrompt), 100);
     }
   }, [isInitialized, user]);
@@ -220,10 +220,10 @@ export default function Index() {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <motion.div className="text-center" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }}>
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-emerald-500 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-primary/25">
-            <span className="text-3xl">👃🏿</span>
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-rose-500 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-primary/25">
+            <span className="text-3xl font-bold text-primary-foreground">M</span>
           </div>
-          <p className="text-sm text-muted-foreground">Loading Hanchi...</p>
+          <p className="text-sm text-muted-foreground">Loading Matrix AI...</p>
         </motion.div>
       </div>
     );
@@ -339,14 +339,14 @@ export default function Index() {
                   {activeCustomGPT ? `Chat with ${activeCustomGPT.name}` : "What can I help with?"}
                 </h2>
                 <p className="text-sm text-muted-foreground text-center max-w-md mb-8">
-                  {activeCustomGPT?.description || "Ask me anything — chat, create, translate, code 👃🏿"}
+                  {activeCustomGPT?.description || "Ask me anything — chat, create, translate, code"}
                 </p>
                 
                 {/* Quick Actions */}
                 <div className="grid grid-cols-2 gap-2.5 w-full max-w-lg mx-auto">
                   {[
                     { icon: <ImagePlus className="w-4 h-4" />, title: "Create image", desc: "Describe what you want", action: () => handleSend("Create an image of a beautiful Nigerian landscape") },
-                    { icon: <Sparkles className="w-4 h-4" />, title: "Surprise me", desc: "Random Nigerian fact", action: () => handleSend("Tell me an interesting fact about Nigeria") },
+                    { icon: <Sparkles className="w-4 h-4" />, title: "Surprise me", desc: "Random interesting fact", action: () => handleSend("Tell me an interesting fact") },
                     { icon: <PenLine className="w-4 h-4" />, title: "Help me write", desc: "Emails, essays & more", action: () => handleSend("Help me write a professional email") },
                     { icon: <BookOpen className="w-4 h-4" />, title: "Prompt Library", desc: "Browse templates", action: () => navigate("/prompts") },
                   ].map((item, i) => (
@@ -396,7 +396,7 @@ export default function Index() {
                 {isLoading && (
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shadow-md shadow-primary/20">
-                      <span className="text-sm">👃🏿</span>
+                      <span className="text-sm font-bold text-primary-foreground">M</span>
                     </div>
                     <ThinkingIndicatorV2 />
                     {isStreaming && (
@@ -424,7 +424,7 @@ export default function Index() {
             onSend={handleSend}
             disabled={isLoading || isGeneratingImage}
             language={language}
-            placeholder={activeCustomGPT ? `Ask ${activeCustomGPT.name}...` : "Message Hanchi..."}
+            placeholder={activeCustomGPT ? `Ask ${activeCustomGPT.name}...` : "Message Matrix AI..."}
           />
         </div>
       </div>

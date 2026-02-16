@@ -19,7 +19,7 @@ export const FloatingInputV2 = ({
   onSend, 
   disabled, 
   language = "en",
-  placeholder = "Message Hanchi..."
+  placeholder = "Message Matrix AI..."
 }: FloatingInputV2Props) => {
   const [input, setInput] = useState("");
   const [activeAddons, setActiveAddons] = useState<ActiveAddons>({});

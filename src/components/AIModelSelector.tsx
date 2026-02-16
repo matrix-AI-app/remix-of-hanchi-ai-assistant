@@ -19,14 +19,14 @@ export interface AIModel {
 export const AI_MODELS: AIModel[] = [
   { 
     id: 'gemini-flash', 
-    name: 'Hanchi Fast', 
+    name: 'Matrix Fast', 
     description: 'Quick responses, great for most tasks',
     icon: <Zap className="w-4 h-4 text-yellow-500" />,
     badge: 'Default'
   },
   { 
     id: 'gemini-pro', 
-    name: 'Hanchi Pro', 
+    name: 'Matrix Pro', 
     description: 'Deep reasoning & complex analysis',
     icon: <Brain className="w-4 h-4 text-purple-500" />,
   },
@@ -63,7 +63,7 @@ export function AIModelSelector({ selectedModel, onModelChange }: AIModelSelecto
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="flex items-center gap-2 font-medium h-9 px-3">
-          <span className="text-lg">👃🏿</span>
+          <span className="text-lg font-bold text-primary">M</span>
           <span className="hidden sm:inline">{currentModel.name}</span>
           <ChevronDown size={14} className="text-muted-foreground" />
         </Button>

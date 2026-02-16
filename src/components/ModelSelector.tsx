@@ -16,7 +16,7 @@ export const ModelSelector = () => {
       </TooltipTrigger>
       <TooltipContent>
         <p className="text-xs">
-          Powered by Lovable AI - Fast, multilingual, Nigerian-optimized
+          Powered by Matrix AI - Fast, multilingual, intelligent
         </p>
       </TooltipContent>
     </Tooltip>

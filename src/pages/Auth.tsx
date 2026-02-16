@@ -27,8 +27,8 @@ export default function Auth() {
         if (error) throw error;
 
         toast({
-          title: "Welcome back! 👃",
-          description: "Successfully nosed in",
+          title: "Welcome back!",
+          description: "Successfully signed in",
         });
         navigate("/chat");
       } else {
@@ -46,8 +46,8 @@ export default function Auth() {
         if (error) throw error;
 
         toast({
-          title: "Account created! 👃",
-          description: "Successfully signed up. Start nosing out answers!",
+          title: "Account created!",
+          description: "Welcome to Matrix AI. Let's get started!",
         });
         navigate("/chat");
       }
@@ -65,8 +65,8 @@ export default function Auth() {
   const features = [
     { icon: Sparkles, text: "Free AI for everyone" },
     { icon: Zap, text: "Lightning fast responses" },
-    { icon: Shield, text: "Nigerian context built-in" },
-    { icon: Globe, text: "English, Hausa & Pidgin" },
+    { icon: Shield, text: "Secure & private" },
+    { icon: Globe, text: "Multilingual support" },
   ];
 
   return (
@@ -75,18 +75,18 @@ export default function Auth() {
       <div className="hidden lg:flex lg:w-1/2 bg-primary/5 flex-col justify-between p-12">
         <div>
           <div className="flex items-center gap-3 mb-12">
-            <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
-              <span className="text-2xl">👃🏿</span>
+            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
+              <span className="text-2xl font-bold text-primary-foreground">M</span>
             </div>
-            <span className="text-2xl font-bold text-foreground">Hanchi AI</span>
+            <span className="text-2xl font-bold text-foreground">Matrix AI</span>
           </div>
 
           <h1 className="text-4xl font-bold text-foreground mb-4">
-            Your Nigerian AI Assistant
+            Your Intelligent AI Assistant
           </h1>
           <p className="text-lg text-muted-foreground mb-12">
-            Nose out answers to any question. Write essays, code, emails, 
-            and more — with Nigerian cultural understanding built in.
+            Chat, create, code, and explore — powered by the most advanced AI models.
+            Multilingual, multimodal, and built for real-world tasks.
           </p>
 
           <div className="grid grid-cols-2 gap-4">
@@ -100,7 +100,7 @@ export default function Auth() {
         </div>
 
         <p className="text-sm text-muted-foreground">
-          © 2024 Hanchi AI. All rights reserved.
+          © 2026 Matrix AI. All rights reserved.
         </p>
       </div>
 
@@ -110,10 +110,10 @@ export default function Auth() {
           {/* Mobile Logo */}
           <div className="flex justify-center mb-8 lg:hidden">
             <div className="flex items-center gap-3">
-              <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center">
-                <span className="text-3xl">👃🏿</span>
+              <div className="w-14 h-14 rounded-xl bg-primary flex items-center justify-center">
+                <span className="text-3xl font-bold text-primary-foreground">M</span>
               </div>
-              <span className="text-2xl font-bold text-foreground">Hanchi AI</span>
+              <span className="text-2xl font-bold text-foreground">Matrix AI</span>
             </div>
           </div>
           
@@ -122,11 +122,10 @@ export default function Auth() {
               {isLogin ? "Welcome Back" : "Create Account"}
             </h2>
             <p className="text-center text-muted-foreground mb-8">
-              {isLogin ? "Continue nosing out answers 👃" : "Start your AI journey with Hanchi"}
+              {isLogin ? "Sign in to continue" : "Start your AI journey with Matrix"}
             </p>
 
             <form onSubmit={handleAuth} className="space-y-4">
-              {/* Full Name (Sign Up only) */}
               {!isLogin && (
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-foreground">Full Name</label>
@@ -135,12 +134,11 @@ export default function Auth() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className="w-full h-12 px-4 bg-muted rounded-xl border border-transparent focus:border-primary focus:bg-background transition-all outline-none text-foreground"
-                    placeholder="Ibrahim Musa"
+                    placeholder="Your name"
                   />
                 </div>
               )}
               
-              {/* Email */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">Email</label>
                 <input
@@ -153,7 +151,6 @@ export default function Auth() {
                 />
               </div>
               
-              {/* Password */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">Password</label>
                 <input
