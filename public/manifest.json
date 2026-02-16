@@ -1,11 +1,11 @@
 {
-  "name": "Hanchi AI 👃🏿 - The AI That Noses All",
-  "short_name": "Hanchi AI",
-  "description": "Nigerian-optimized AI assistant that noses out answers in English, Hausa, and Pidgin",
+  "name": "Matrix AI - Your Intelligent Assistant",
+  "short_name": "Matrix AI",
+  "description": "Powerful AI assistant. Multilingual, multimodal, and intelligent.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0F172A",
-  "theme_color": "#16A34A",
+  "background_color": "#0F0F0F",
+  "theme_color": "#DC2626",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -27,14 +27,14 @@
     {
       "name": "New Chat",
       "short_name": "Chat",
-      "description": "Start a new conversation with Hanchi",
+      "description": "Start a new conversation with Matrix AI",
       "url": "/",
       "icons": [{ "src": "/favicon.png", "sizes": "192x192" }]
     },
     {
       "name": "Profile",
       "short_name": "Profile",
-      "description": "View your Hanchi profile and memories",
+      "description": "View your Matrix AI profile",
       "url": "/profile",
       "icons": [{ "src": "/favicon.png", "sizes": "192x192" }]
     }

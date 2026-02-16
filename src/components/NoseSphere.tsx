@@ -8,10 +8,10 @@ export const NoseSphere = () => {
       <div className="absolute inset-2 rounded-full bg-gradient-to-br from-primary/20 to-transparent animate-breathe" />
       
       {/* Main Sphere */}
-      <div className="relative w-28 h-28 rounded-full bg-gradient-to-br from-primary via-primary/90 to-primary/70 shadow-sphere flex items-center justify-center nose-sphere">
-        {/* Nose Emoji */}
-        <span className="text-5xl drop-shadow-lg" style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.2))' }}>
-          👃🏿
+      <div className="relative w-28 h-28 rounded-full bg-gradient-to-br from-primary via-primary/90 to-primary/70 shadow-sphere flex items-center justify-center matrix-sphere">
+        {/* Matrix Icon */}
+        <span className="text-5xl drop-shadow-lg font-bold text-primary-foreground" style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.2))' }}>
+          M
         </span>
         
         {/* Inner highlight */}

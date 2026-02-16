@@ -39,7 +39,7 @@ export const SearchResults = ({ results }: SearchResultsProps) => {
     <div className="mt-4 space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="text-primary">👃🏿</span>
+          <span className="text-primary font-bold">M</span>
           Sources Found ({results.length})
         </p>
       </div>

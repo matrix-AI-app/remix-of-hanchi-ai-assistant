@@ -46,7 +46,7 @@ export const AppSidebar = ({
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => {
-    const saved = localStorage.getItem('hanchi_pinned_conversations');
+    const saved = localStorage.getItem('matrix_pinned_conversations');
     return saved ? new Set(JSON.parse(saved)) : new Set();
   });
   
@@ -67,7 +67,7 @@ export const AppSidebar = ({
       newPinned.add(id);
     }
     setPinnedIds(newPinned);
-    localStorage.setItem('hanchi_pinned_conversations', JSON.stringify([...newPinned]));
+    localStorage.setItem('matrix_pinned_conversations', JSON.stringify([...newPinned]));
   };
 
   // Filter conversations by search query
@@ -171,11 +171,11 @@ export const AppSidebar = ({
       <div className="p-4 flex items-center justify-between border-b border-border/50">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-md shadow-primary/20">
-            <span className="text-lg">👃🏿</span>
+            <span className="text-lg font-bold text-primary-foreground">M</span>
           </div>
           <div>
-            <span className="font-bold text-foreground">Hanchi AI</span>
-            <p className="text-[10px] text-muted-foreground">Nose AI</p>
+            <span className="font-bold text-foreground">Matrix AI</span>
+            <p className="text-[10px] text-muted-foreground">Intelligent Assistant</p>
           </div>
         </div>
         <Button 

@@ -8,12 +8,12 @@ export default function Landing() {
   const navigate = useNavigate();
 
   const features = [
-    { icon: <Brain className="w-5 h-5" />, title: "Deep Reasoning", description: "Complex problem solving with step-by-step thinking", color: "from-blue-500 to-indigo-600" },
-    { icon: <Globe className="w-5 h-5" />, title: "Multilingual", description: "English, Hausa, Pidgin — native fluency", color: "from-emerald-500 to-teal-600" },
-    { icon: <Mic className="w-5 h-5" />, title: "Voice Chat", description: "Talk naturally, get spoken responses", color: "from-orange-500 to-red-500" },
-    { icon: <ImageIcon className="w-5 h-5" />, title: "Image Creation", description: "Generate stunning visuals from text", color: "from-pink-500 to-rose-500" },
-    { icon: <Search className="w-5 h-5" />, title: "Web Search", description: "Real-time information with sources", color: "from-cyan-500 to-blue-500" },
-    { icon: <Code className="w-5 h-5" />, title: "Code Assistant", description: "Write, debug, and explain code", color: "from-violet-500 to-purple-600" },
+    { icon: <Brain className="w-5 h-5" />, title: "Deep Reasoning", description: "Complex problem solving with step-by-step thinking", color: "from-red-500 to-rose-600" },
+    { icon: <Globe className="w-5 h-5" />, title: "Multilingual", description: "English, Hausa, Pidgin — native fluency", color: "from-orange-500 to-red-500" },
+    { icon: <Mic className="w-5 h-5" />, title: "Voice Chat", description: "Talk naturally, get spoken responses", color: "from-pink-500 to-red-500" },
+    { icon: <ImageIcon className="w-5 h-5" />, title: "Image Creation", description: "Generate stunning visuals from text", color: "from-rose-500 to-red-600" },
+    { icon: <Search className="w-5 h-5" />, title: "Web Search", description: "Real-time information with sources", color: "from-red-400 to-rose-500" },
+    { icon: <Code className="w-5 h-5" />, title: "Code Assistant", description: "Write, debug, and explain code", color: "from-red-600 to-red-800" },
   ];
 
   const useCases = [
@@ -42,24 +42,24 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background overflow-hidden">
-      {/* Animated multi-color gradient background */}
+      {/* Animated gradient background */}
       <div className="fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-500/[0.03] via-purple-500/[0.03] to-emerald-500/[0.03]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-red-500/[0.03] via-rose-500/[0.03] to-orange-500/[0.03]" />
         <motion.div 
           className="absolute -top-40 -left-40 w-[700px] h-[700px] rounded-full blur-[120px]"
-          style={{ background: "radial-gradient(circle, hsl(217 91% 60% / 0.12), transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, hsl(0 72% 51% / 0.12), transparent 70%)" }}
           animate={{ x: [0, 120, 0], y: [0, 60, 0] }}
           transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
         />
         <motion.div 
           className="absolute -bottom-40 -right-40 w-[600px] h-[600px] rounded-full blur-[120px]"
-          style={{ background: "radial-gradient(circle, hsl(160 84% 39% / 0.12), transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, hsl(350 70% 50% / 0.12), transparent 70%)" }}
           animate={{ x: [0, -100, 0], y: [0, -50, 0] }}
           transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
         />
         <motion.div 
           className="absolute top-1/3 left-1/2 w-[500px] h-[500px] rounded-full blur-[120px]"
-          style={{ background: "radial-gradient(circle, hsl(280 60% 55% / 0.08), transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, hsl(15 80% 55% / 0.08), transparent 70%)" }}
           animate={{ x: [-250, 250, -250], y: [-80, 80, -80] }}
           transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
         />
@@ -70,10 +70,10 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-14">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-md">
-                <span className="text-base">👃🏿</span>
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center shadow-md">
+                <span className="text-sm font-bold text-primary-foreground">M</span>
               </div>
-              <span className="text-sm font-bold text-foreground">Hanchi AI</span>
+              <span className="text-sm font-bold text-foreground">Matrix AI</span>
             </div>
             <div className="hidden sm:flex items-center gap-6 text-xs text-muted-foreground">
               <button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-foreground transition-colors">Features</button>
@@ -100,13 +100,13 @@ export default function Landing() {
           initial="initial" animate="animate" variants={stagger}
         >
           <motion.div className="relative inline-flex items-center justify-center w-20 h-20 mb-5" variants={fadeUp}>
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/15 via-purple-500/15 to-emerald-500/15 rounded-full blur-2xl animate-pulse" />
+            <div className="absolute inset-0 bg-gradient-to-r from-red-500/15 via-rose-500/15 to-orange-500/15 rounded-full blur-2xl animate-pulse" />
             <motion.div 
-              className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-primary via-emerald-500 to-teal-500 shadow-xl flex items-center justify-center"
-              animate={{ boxShadow: ["0 0 20px hsl(160 84% 39% / 0.3)", "0 0 40px hsl(217 91% 60% / 0.3)", "0 0 20px hsl(280 60% 55% / 0.3)", "0 0 20px hsl(160 84% 39% / 0.3)"] }}
+              className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-primary via-red-500 to-rose-600 shadow-xl flex items-center justify-center"
+              animate={{ boxShadow: ["0 0 20px hsl(0 72% 51% / 0.3)", "0 0 40px hsl(350 70% 50% / 0.3)", "0 0 20px hsl(15 80% 55% / 0.3)", "0 0 20px hsl(0 72% 51% / 0.3)"] }}
               transition={{ duration: 5, repeat: Infinity }}
             >
-              <span className="text-3xl">👃🏿</span>
+              <span className="text-3xl font-bold text-primary-foreground">M</span>
             </motion.div>
           </motion.div>
 
@@ -116,18 +116,18 @@ export default function Landing() {
 
           <motion.h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 leading-tight tracking-tight" variants={fadeUp}>
             The AI That{" "}
-            <span className="bg-gradient-to-r from-blue-500 via-purple-500 to-emerald-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-red-500 via-rose-500 to-orange-500 bg-clip-text text-transparent">
               Knows
             </span>{" "}
             Everything
           </motion.h1>
 
           <motion.p className="text-sm text-muted-foreground mb-6 max-w-lg mx-auto" variants={fadeUp}>
-            Chat, create images, search the web, write code — with deep Nigerian cultural understanding. Free forever.
+            Chat, create images, search the web, write code — your intelligent AI assistant. Free forever.
           </motion.p>
 
           <motion.div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 mb-10" variants={fadeUp}>
-            <Button size="lg" onClick={() => navigate("/auth")} className="h-10 px-6 rounded-xl bg-gradient-to-r from-primary to-emerald-600 hover:opacity-90 shadow-lg shadow-primary/20 text-sm font-semibold">
+            <Button size="lg" onClick={() => navigate("/auth")} className="h-10 px-6 rounded-xl bg-gradient-to-r from-primary to-rose-600 hover:opacity-90 shadow-lg shadow-primary/20 text-sm font-semibold">
               Start Chatting Free <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
             <Button size="lg" variant="outline" onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="h-10 px-6 rounded-xl text-sm">
@@ -137,33 +137,33 @@ export default function Landing() {
 
           {/* Demo chat preview */}
           <motion.div className="relative max-w-xl mx-auto" variants={fadeUp}>
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-purple-500/5 to-emerald-500/5 blur-2xl -z-10" />
+            <div className="absolute inset-0 bg-gradient-to-r from-red-500/5 via-rose-500/5 to-orange-500/5 blur-2xl -z-10" />
             <div className="rounded-2xl bg-card/80 backdrop-blur border border-border/40 p-4 shadow-xl">
               <div className="flex items-center gap-1.5 mb-3">
                 <div className="w-2 h-2 rounded-full bg-destructive/50" />
                 <div className="w-2 h-2 rounded-full bg-yellow-400/50" />
                 <div className="w-2 h-2 rounded-full bg-primary" />
-                <span className="ml-auto text-[9px] text-muted-foreground">Hanchi Chat</span>
+                <span className="ml-auto text-[9px] text-muted-foreground">Matrix Chat</span>
               </div>
               <div className="space-y-2.5">
                 <div className="flex justify-end">
                   <div className="max-w-[180px] px-3 py-2 rounded-2xl rounded-br-sm bg-primary/10 border border-primary/20">
-                    <p className="text-[11px]">Create an image of Lagos at sunset</p>
+                    <p className="text-[11px]">Create an image of a futuristic city</p>
                   </div>
                 </div>
                 <div className="flex gap-2 justify-start">
-                  <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-primary to-emerald-500 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs">👃🏿</span>
+                  <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-primary to-rose-500 flex items-center justify-center flex-shrink-0">
+                    <span className="text-xs font-bold text-primary-foreground">M</span>
                   </div>
                   <div className="max-w-[220px] px-3 py-2 rounded-2xl rounded-bl-sm bg-muted/50 border border-border/40">
                     <p className="text-[11px] text-foreground">
-                      Here's Lagos at sunset with the Third Mainland Bridge glowing 🌅✨
+                      Here's a stunning futuristic cityscape with neon lights and flying vehicles ✨
                     </p>
                   </div>
                 </div>
               </div>
             </div>
-            <motion.div className="absolute -top-2 -right-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white px-2.5 py-0.5 rounded-full text-[9px] font-semibold shadow-lg"
+            <motion.div className="absolute -top-2 -right-2 bg-gradient-to-r from-red-500 to-rose-500 text-white px-2.5 py-0.5 rounded-full text-[9px] font-semibold shadow-lg"
               animate={{ y: [0, -4, 0] }} transition={{ duration: 2, repeat: Infinity }}>
               Free ✨
             </motion.div>
@@ -173,7 +173,7 @@ export default function Landing() {
         {/* Benefits strip */}
         <div className="max-w-2xl mx-auto px-4 mb-16">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {["Free forever", "Nigerian context", "Works offline", "Privacy-first"].map((b, i) => (
+            {["Free forever", "Multilingual", "Works offline", "Privacy-first"].map((b, i) => (
               <div key={i} className="flex items-center gap-1.5 p-2 rounded-lg bg-card/50 border border-border/30">
                 <CheckCircle2 className="w-3 h-3 text-primary flex-shrink-0" />
                 <span className="text-[10px] text-muted-foreground">{b}</span>
@@ -213,7 +213,7 @@ export default function Landing() {
               <Lightbulb size={9} /> USE CASES
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-foreground mb-1.5">Built for Real Life</h2>
-            <p className="text-xs text-muted-foreground">From schoolwork to business, Hanchi adapts to you</p>
+            <p className="text-xs text-muted-foreground">From schoolwork to business, Matrix adapts to you</p>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
             {useCases.map((uc, i) => (
@@ -233,7 +233,7 @@ export default function Landing() {
           <div className="grid grid-cols-3 gap-2.5">
             {[{ value: "500K+", label: "Messages" }, { value: "50K+", label: "Users" }, { value: "99%", label: "Uptime" }].map((s, i) => (
               <div key={i} className="text-center p-3.5 rounded-xl bg-card/60 border border-border/30">
-                <div className="text-lg sm:text-xl font-bold bg-gradient-to-r from-primary to-emerald-500 bg-clip-text text-transparent">{s.value}</div>
+                <div className="text-lg sm:text-xl font-bold bg-gradient-to-r from-primary to-rose-500 bg-clip-text text-transparent">{s.value}</div>
                 <div className="text-[9px] text-muted-foreground mt-0.5">{s.label}</div>
               </div>
             ))}
@@ -280,16 +280,16 @@ export default function Landing() {
 
         {/* CTA */}
         <section className="max-w-2xl mx-auto px-4 mb-12">
-          <div className="relative rounded-2xl bg-gradient-to-br from-primary/5 via-purple-500/5 to-blue-500/5 border border-primary/15 p-8 overflow-hidden text-center">
+          <div className="relative rounded-2xl bg-gradient-to-br from-primary/5 via-rose-500/5 to-orange-500/5 border border-primary/15 p-8 overflow-hidden text-center">
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/8 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-0 w-24 h-24 bg-purple-500/8 rounded-full blur-3xl" />
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-rose-500/8 rounded-full blur-3xl" />
             <div className="relative z-10">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-emerald-500 flex items-center justify-center mx-auto mb-3 shadow-md">
-                <span className="text-xl">👃🏿</span>
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-rose-500 flex items-center justify-center mx-auto mb-3 shadow-md">
+                <span className="text-xl font-bold text-primary-foreground">M</span>
               </div>
               <h2 className="text-base font-bold text-foreground mb-1.5">Ready to Start?</h2>
-              <p className="text-xs text-muted-foreground mb-5 max-w-sm mx-auto">Join thousands using Hanchi AI every day.</p>
-              <Button size="lg" onClick={() => navigate("/auth")} className="h-10 px-6 rounded-xl bg-gradient-to-r from-primary to-emerald-600 hover:opacity-90 shadow-lg text-sm font-semibold">
+              <p className="text-xs text-muted-foreground mb-5 max-w-sm mx-auto">Join thousands using Matrix AI every day.</p>
+              <Button size="lg" onClick={() => navigate("/auth")} className="h-10 px-6 rounded-xl bg-gradient-to-r from-primary to-rose-600 hover:opacity-90 shadow-lg text-sm font-semibold">
                 Get Started Free <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </div>
@@ -301,16 +301,16 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-md bg-primary flex items-center justify-center">
-              <span className="text-xs">👃🏿</span>
+              <span className="text-xs font-bold text-primary-foreground">M</span>
             </div>
-            <span className="text-xs font-semibold text-foreground">Hanchi AI</span>
+            <span className="text-xs font-semibold text-foreground">Matrix AI</span>
           </div>
           <div className="flex items-center gap-4 text-[10px] text-muted-foreground">
             <button onClick={() => navigate("/help")} className="hover:text-foreground transition-colors">Help</button>
             <button onClick={() => navigate("/discover")} className="hover:text-foreground transition-colors">Features</button>
             <button onClick={() => navigate("/prompts")} className="hover:text-foreground transition-colors">Prompts</button>
           </div>
-          <p className="text-[9px] text-muted-foreground">© 2026 Hanchi AI</p>
+          <p className="text-[9px] text-muted-foreground">© 2026 Matrix AI</p>
         </div>
       </footer>
     </div>

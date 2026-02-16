@@ -10,7 +10,6 @@ export const TypingIndicator = () => {
       setDots((prev) => (prev.length >= 3 ? "" : prev + "."));
     }, 500);
 
-    // Simulate different phases
     const phaseInterval = setInterval(() => {
       setPhase((prev) => {
         if (prev === "thinking") return "searching";
@@ -28,9 +27,9 @@ export const TypingIndicator = () => {
   const getPhaseText = () => {
     switch (phase) {
       case "thinking":
-        return "Nosing out answers";
+        return "Processing query";
       case "searching":
-        return "Searching Nigerian context";
+        return "Searching knowledge base";
       case "responding":
         return "Crafting response";
       default:

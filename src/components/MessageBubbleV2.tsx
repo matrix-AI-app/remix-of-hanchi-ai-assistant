@@ -98,7 +98,7 @@ export const MessageBubbleV2 = ({
     try {
       if (navigator.share) {
         await navigator.share({
-          title: 'Hanchi AI Response',
+          title: 'Matrix AI Response',
           text: content,
         });
       } else {
@@ -124,7 +124,7 @@ export const MessageBubbleV2 = ({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `hanchi-image-${index + 1}.png`;
+      a.download = `matrix-image-${index + 1}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -175,7 +175,7 @@ export const MessageBubbleV2 = ({
         )}>
           {isAI ? (
             <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shadow-md shadow-primary/20">
-              <span className="text-sm">👃🏿</span>
+              <span className="text-sm font-bold text-primary-foreground">M</span>
             </div>
           ) : (
             <div className="w-8 h-8 rounded-xl bg-muted flex items-center justify-center border border-border/50">
@@ -183,7 +183,7 @@ export const MessageBubbleV2 = ({
             </div>
           )}
           <span className="text-sm font-semibold text-foreground">
-            {isAI ? 'Hanchi' : 'You'}
+            {isAI ? 'Matrix' : 'You'}
           </span>
           <span className="text-xs text-muted-foreground">
             {formattedTime}

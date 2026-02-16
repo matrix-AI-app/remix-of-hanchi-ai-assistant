@@ -165,7 +165,7 @@ export const FloatingInput = ({
             adjustTextareaHeight();
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Ask Hanchi..."
+          placeholder="Ask Matrix AI..."
           disabled={disabled}
           className="flex-1 bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-3 px-3 text-foreground placeholder-muted-foreground text-sm max-h-[120px] scrollbar-thin"
           rows={1}
