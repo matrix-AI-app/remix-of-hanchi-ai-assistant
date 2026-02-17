@@ -32,7 +32,7 @@ export const MessageActions = ({ content, onRegenerate, onSpeak, onEdit, isAssis
   };
 
   return (
-    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+    <div className="flex gap-1 opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity">
       <Button
         variant="ghost"
         size="icon"

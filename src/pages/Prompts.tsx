@@ -261,7 +261,7 @@ export default function Prompts() {
     setEditingPrompt(null);
     
     // Use sessionStorage to pass the prompt safely
-    sessionStorage.setItem('hanchi_prefill_prompt', editedText.trim());
+    sessionStorage.setItem('matrix_prefill_prompt', editedText.trim());
     
     // Navigate without state to prevent re-triggers
     navigate("/chat");
@@ -380,7 +380,7 @@ export default function Prompts() {
           
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Edit the prompt below to customize it, then send to Hanchi
+              Edit the prompt below to customize it, then send to Matrix AI
             </p>
             <Textarea
               value={editedText}
@@ -404,7 +404,7 @@ export default function Prompts() {
               disabled={isSending}
             >
               <Send size={16} />
-              Send to Hanchi
+              Send to Matrix AI
             </Button>
           </DialogFooter>
         </DialogContent>

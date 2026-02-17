@@ -191,7 +191,7 @@ export default function Settings() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'hanchi-data-export.json';
+    a.download = 'matrix-ai-data-export.json';
     a.click();
     toast({ title: "Data exported" });
   };
@@ -224,7 +224,7 @@ export default function Settings() {
           </Button>
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
-              <span className="text-base">👃🏿</span>
+              <span className="text-base font-bold text-primary">M</span>
             </div>
             <h1 className="text-lg font-bold">Settings</h1>
           </div>
@@ -430,14 +430,14 @@ export default function Settings() {
           <TabsContent value="memory" className="space-y-4">
             <SettingsSection title="Your Memory" icon={Database}>
               <p className="text-xs text-muted-foreground mb-4">
-                Hanchi remembers these facts to personalize responses.
+                Matrix AI remembers these facts to personalize responses.
               </p>
 
               {memories.length === 0 ? (
                 <div className="text-center py-6 text-muted-foreground">
                   <Brain className="mx-auto mb-2 opacity-50" size={28} />
                   <p className="text-sm">No memories yet</p>
-                  <p className="text-xs">Chat with Hanchi to build your profile</p>
+                  <p className="text-xs">Chat with Matrix AI to build your profile</p>
                 </div>
               ) : (
                 <>
