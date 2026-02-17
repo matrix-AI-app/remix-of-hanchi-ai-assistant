@@ -20,12 +20,12 @@ const FAQ_DATA = [
     icon: Zap,
     items: [
       {
-        q: "What is Hanchi AI?",
-        a: "Hanchi AI is Nigeria's smartest AI assistant. It can answer questions, write essays, create images, translate between languages, and help with everyday tasks - all tailored for Nigerian users."
+        q: "What is Matrix AI?",
+        a: "Matrix AI is your intelligent AI assistant. It can answer questions, write essays, create images, translate between languages, and help with everyday tasks."
       },
       {
-        q: "Is Hanchi free to use?",
-        a: "Yes! Hanchi AI is completely free with no premium tiers. All features including image generation, voice translation, and unrestricted mode are available to everyone."
+        q: "Is Matrix AI free to use?",
+        a: "Yes! Matrix AI is completely free with no premium tiers. All features including image generation, voice translation, and more are available to everyone."
       },
       {
         q: "How do I start a conversation?",
@@ -39,15 +39,15 @@ const FAQ_DATA = [
     items: [
       {
         q: "What is Think Mode?",
-        a: "Think Mode makes Hanchi analyze your question more deeply before responding. Enable it using the 💭 toggle in the header for more thoughtful, detailed answers to complex questions."
+        a: "Think Mode makes Matrix AI analyze your question more deeply before responding. Enable it using the 💭 toggle in the header for more thoughtful, detailed answers to complex questions."
       },
       {
         q: "How do I search the web?",
-        a: "Toggle the 'Web' switch in the header to enable web search. Hanchi will search the internet for real-time information and include sources in the response."
+        a: "Toggle the 'Web' switch in the header to enable web search. Matrix AI will search the internet for real-time information and include sources in the response."
       },
       {
         q: "Can I edit my messages?",
-        a: "Yes! Hover over any of your sent messages and click the edit icon to modify it. Hanchi will regenerate a new response based on your edited message."
+        a: "Yes! Hover over any of your sent messages and click the edit icon to modify it. Matrix AI will regenerate a new response based on your edited message."
       },
       {
         q: "How do I regenerate a response?",
@@ -56,16 +56,12 @@ const FAQ_DATA = [
     ]
   },
   {
-    category: "Image & Stickers",
+    category: "Image & Creative",
     icon: ImageIcon,
     items: [
       {
         q: "How do I create images?",
-        a: "Click the + button and select 'Create image' or simply ask Hanchi to 'create an image of...'. You can choose from multiple styles like realistic, anime, Midjourney, and Nigerian meme styles."
-      },
-      {
-        q: "How do I make Nigerian stickers?",
-        a: "Use the 'Nigerian Sticker' option from the + menu. Describe your sticker using Pidgin phrases like 'No wahala', 'E choke', or 'Sapa loading' for authentic Nigerian memes."
+        a: "Click the + button and select 'Create image' or simply ask Matrix AI to 'create an image of...'. You can choose from multiple styles like realistic, anime, and more."
       },
       {
         q: "Can I download generated images?",
@@ -79,11 +75,11 @@ const FAQ_DATA = [
     items: [
       {
         q: "How does voice translation work?",
-        a: "Open 'Voice Translation' from the + menu. Record yourself speaking in English, Hausa, or Pidgin, and Hanchi will translate and speak the translation in your target language."
+        a: "Open 'Voice Translation' from the + menu. Record yourself speaking, and Matrix AI will translate and speak the translation in your target language."
       },
       {
-        q: "Which languages does Hanchi support?",
-        a: "Hanchi fully supports English (Nigerian), Hausa, and Nigerian Pidgin for both text and voice interactions."
+        q: "Which languages does Matrix AI support?",
+        a: "Matrix AI supports English, Hausa, Nigerian Pidgin, and more for both text and voice interactions."
       },
     ]
   },
@@ -92,12 +88,12 @@ const FAQ_DATA = [
     icon: FileText,
     items: [
       {
-        q: "How does Hanchi write essays?",
-        a: "Hanchi writes in natural Nigerian Standard English - the kind used in newspapers and universities. It avoids robotic AI phrases and uses simple, direct vocabulary that feels human."
+        q: "How does Matrix AI write essays?",
+        a: "Matrix AI writes in natural, clear English with simple vocabulary. It avoids robotic AI phrases and uses direct vocabulary that feels human."
       },
       {
-        q: "Can Hanchi help with WAEC/JAMB prep?",
-        a: "Absolutely! Use prompts from the Learning category or ask directly. Hanchi can explain concepts, create practice questions, and help you study for any Nigerian exam."
+        q: "Can Matrix AI help with exam prep?",
+        a: "Absolutely! Use prompts from the Learning category or ask directly. Matrix AI can explain concepts, create practice questions, and help you study."
       },
     ]
   },
@@ -106,16 +102,12 @@ const FAQ_DATA = [
     icon: Shield,
     items: [
       {
-        q: "What is Unrestricted Mode?",
-        a: "Unrestricted Mode removes content filters for advanced users who need uncensored responses. Enable it from the + menu. Use responsibly."
-      },
-      {
         q: "Is my data private?",
         a: "Your conversations are stored securely and only accessible to you. You can delete individual conversations or all your data from Settings > Privacy & Data."
       },
       {
-        q: "What does Hanchi remember about me?",
-        a: "Hanchi learns facts about you to personalize responses (like your profession or interests). View and manage these in Settings > Memory."
+        q: "What does Matrix AI remember about me?",
+        a: "Matrix AI learns facts about you to personalize responses (like your profession or interests). View and manage these in Settings > Memory."
       },
     ]
   },
@@ -153,18 +145,18 @@ export default function Help() {
             variant="ghost"
             size="icon"
             onClick={() => navigate("/chat")}
-            className="rounded-xl h-10 w-10"
+            className="rounded-xl h-10 w-10 active:scale-95 transition-transform"
           >
             <ArrowLeft size={20} />
           </Button>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-md shadow-primary/20">
-              <span className="text-lg">👃🏿</span>
+              <span className="text-lg font-bold text-primary-foreground">M</span>
             </div>
             <div>
               <h1 className="text-lg font-bold text-foreground">Help Center</h1>
               <p className="text-xs text-muted-foreground">
-                Everything about Hanchi
+                Everything about Matrix AI
               </p>
             </div>
           </div>
@@ -185,34 +177,21 @@ export default function Help() {
 
         {/* Quick Links */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-          <button
-            onClick={() => navigate("/prompts")}
-            className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/50 transition-all"
-          >
-            <BookOpen size={24} className="text-primary" />
-            <span className="text-sm font-medium">Prompts</span>
-          </button>
-          <button
-            onClick={() => navigate("/discover")}
-            className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/50 transition-all"
-          >
-            <Sparkles size={24} className="text-amber-500" />
-            <span className="text-sm font-medium">Discover</span>
-          </button>
-          <button
-            onClick={() => navigate("/settings")}
-            className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/50 transition-all"
-          >
-            <Brain size={24} className="text-purple-500" />
-            <span className="text-sm font-medium">Settings</span>
-          </button>
-          <button
-            onClick={() => navigate("/chat")}
-            className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/50 transition-all"
-          >
-            <MessageSquare size={24} className="text-green-500" />
-            <span className="text-sm font-medium">Chat</span>
-          </button>
+          {[
+            { icon: BookOpen, label: "Prompts", path: "/prompts", color: "text-primary" },
+            { icon: Sparkles, label: "Discover", path: "/discover", color: "text-amber-500" },
+            { icon: Brain, label: "Settings", path: "/settings", color: "text-purple-500" },
+            { icon: MessageSquare, label: "Chat", path: "/chat", color: "text-green-500" },
+          ].map(item => (
+            <button
+              key={item.path}
+              onClick={() => navigate(item.path)}
+              className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/50 transition-all active:scale-95"
+            >
+              <item.icon size={24} className={item.color} />
+              <span className="text-sm font-medium">{item.label}</span>
+            </button>
+          ))}
         </div>
 
         {/* Keyboard Shortcuts Section */}
@@ -221,16 +200,13 @@ export default function Help() {
             <Keyboard size={20} className="text-primary" />
             <h2 className="font-semibold">Keyboard Shortcuts</h2>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {KEYBOARD_SHORTCUTS.map((shortcut, index) => (
               <div key={index} className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">{shortcut.action}</span>
                 <div className="flex items-center gap-1">
                   {shortcut.keys.map((key, i) => (
-                    <kbd
-                      key={i}
-                      className="px-2 py-1 rounded-md bg-muted text-xs font-mono font-medium"
-                    >
+                    <kbd key={i} className="px-2 py-1 rounded-md bg-muted text-xs font-mono font-medium">
                       {key}
                     </kbd>
                   ))}
@@ -282,11 +258,11 @@ export default function Help() {
         <div className="mt-12 p-6 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 border border-border text-center">
           <h3 className="font-semibold mb-2">Still need help?</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Ask Hanchi directly - it knows everything about itself!
+            Ask Matrix AI directly — it knows everything about itself!
           </p>
-          <Button onClick={() => navigate("/chat")} className="rounded-full">
+          <Button onClick={() => navigate("/chat")} className="rounded-full active:scale-95 transition-transform">
             <MessageSquare size={16} className="mr-2" />
-            Ask Hanchi
+            Ask Matrix AI
           </Button>
         </div>
       </div>

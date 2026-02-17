@@ -693,3 +693,56 @@ html {
 .message-bubble-user {
   @apply bg-primary text-primary-foreground;
 }
+
+/* =====================================================
+   MOBILE TOUCH & GESTURE SUPPORT
+   ===================================================== */
+
+/* Press effect for touch feedback */
+.press-effect {
+  @apply transition-transform duration-150;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.press-effect:active {
+  transform: scale(0.95);
+}
+
+/* Make all buttons touch-friendly on mobile */
+@media (max-width: 768px) {
+  button, [role="button"], a {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  
+  /* Ensure minimum touch target size */
+  button:not(.h-7):not(.h-6):not(.w-7):not(.w-6) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Faster transitions on mobile */
+  * {
+    transition-duration: 0.1s !important;
+  }
+  
+  /* Disable hover effects on touch */
+  @media (hover: none) {
+    .group:hover .group-hover\:opacity-100 {
+      opacity: 1;
+    }
+  }
+}
+
+/* Swipe gesture area */
+.swipe-area {
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+/* Smooth scrolling for chat */
+.scroll-smooth {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}

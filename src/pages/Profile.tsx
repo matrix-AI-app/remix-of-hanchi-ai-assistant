@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Shield, Bell, LogOut, ChevronRight, Brain, Trash2, MessageSquare, Sparkles } from "lucide-react";
+import { ArrowLeft, Shield, Bell, LogOut, ChevronRight, Brain, Trash2, MessageSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUserMemory } from "@/hooks/useUserMemory";
 import { User } from "@supabase/supabase-js";
@@ -94,7 +94,7 @@ export default function Profile() {
 
   const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User";
   const userAvatar = user?.user_metadata?.avatar_url;
-  const userPlan = "Hanchi Free";
+  const userPlan = "Matrix AI Free";
 
   return (
     <div className="flex flex-col min-h-screen bg-background animate-fade-in">
@@ -104,7 +104,7 @@ export default function Profile() {
           variant="ghost"
           size="icon"
           onClick={() => navigate("/chat")}
-          className="absolute top-6 left-6 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white rounded-full"
+          className="absolute top-6 left-6 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white rounded-full active:scale-95 transition-transform"
         >
           <ArrowLeft size={24} />
         </Button>
@@ -134,9 +134,9 @@ export default function Profile() {
         {/* Stats Grid */}
         <div className="mt-8 grid grid-cols-2 gap-4">
           <div className="bg-card p-6 rounded-3xl shadow-sm text-center border border-border">
-            <span className="text-2xl block mb-2">👃🏿</span>
+            <MessageSquare size={24} className="mx-auto mb-2 text-primary" />
             <span className="text-3xl font-bold text-foreground block">{stats.chatCount}</span>
-            <span className="text-muted-foreground text-sm">Chats nosed</span>
+            <span className="text-muted-foreground text-sm">Conversations</span>
           </div>
           <div className="bg-card p-6 rounded-3xl shadow-sm text-center border border-border">
             <span className="text-2xl block mb-2">💬</span>
@@ -145,11 +145,11 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* Hanchi's Memory Section */}
+        {/* Memory Section */}
         <div className="mt-6">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xl">👃🏿</span>
-            <h2 className="text-lg font-semibold text-foreground">What Hanchi Nosed Out</h2>
+            <Brain size={20} className="text-primary" />
+            <h2 className="text-lg font-semibold text-foreground">What Matrix AI Remembers</h2>
           </div>
           <div className="bg-card rounded-3xl shadow-sm border border-border overflow-hidden">
             {memoriesLoading ? (
@@ -158,8 +158,8 @@ export default function Profile() {
               </div>
             ) : memories.length === 0 ? (
               <div className="p-6 text-center text-muted-foreground">
-                <span className="text-4xl block mb-2">👃🏿</span>
-                <p>Hanchi hasn't nosed out anything about you yet.</p>
+                <Brain size={32} className="mx-auto mb-2 opacity-50" />
+                <p>Matrix AI hasn't learned anything about you yet.</p>
                 <p className="text-sm">As you chat, I'll remember important details.</p>
               </div>
             ) : (
@@ -177,7 +177,7 @@ export default function Profile() {
                     </div>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-destructive">
+                        <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-destructive active:scale-95">
                           <Trash2 size={16} />
                         </Button>
                       </AlertDialogTrigger>
@@ -185,7 +185,7 @@ export default function Profile() {
                         <AlertDialogHeader>
                           <AlertDialogTitle>Delete this memory?</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Hanchi will forget "{memory.memory_key}". This action cannot be undone.
+                            Matrix AI will forget "{memory.memory_key}". This action cannot be undone.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -205,7 +205,7 @@ export default function Profile() {
 
         {/* Menu Items */}
         <div className="mt-6 bg-card rounded-3xl shadow-sm overflow-hidden border border-border">
-          <button className="w-full p-4 flex items-center justify-between hover:bg-muted transition-colors border-b border-border">
+          <button className="w-full p-4 flex items-center justify-between hover:bg-muted transition-colors border-b border-border active:scale-[0.99]">
             <div className="flex items-center gap-3 text-foreground font-medium">
               <Shield size={20} className="text-primary" /> Security
             </div>
@@ -214,7 +214,7 @@ export default function Profile() {
           
           <button 
             onClick={() => navigate("/settings")}
-            className="w-full p-4 flex items-center justify-between hover:bg-muted transition-colors border-b border-border"
+            className="w-full p-4 flex items-center justify-between hover:bg-muted transition-colors border-b border-border active:scale-[0.99]"
           >
             <div className="flex items-center gap-3 text-foreground font-medium">
               <Bell size={20} className="text-primary" /> Settings
@@ -224,7 +224,7 @@ export default function Profile() {
           
           <button 
             onClick={handleSignOut}
-            className="w-full p-4 flex items-center justify-between hover:bg-destructive/10 text-destructive transition-colors"
+            className="w-full p-4 flex items-center justify-between hover:bg-destructive/10 text-destructive transition-colors active:scale-[0.99]"
           >
             <div className="flex items-center gap-3 font-medium">
               <LogOut size={20} /> Log Out
