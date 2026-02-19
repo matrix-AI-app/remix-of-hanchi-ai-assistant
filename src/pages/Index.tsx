@@ -220,7 +220,7 @@ export default function Index() {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <motion.div className="text-center" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }}>
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-rose-500 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-primary/25">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center mx-auto mb-3 shadow-red-lg">
             <span className="text-3xl font-bold text-primary-foreground">M</span>
           </div>
           <p className="text-sm text-muted-foreground">Loading Matrix AI...</p>
@@ -286,7 +286,7 @@ export default function Index() {
 
       <div className="flex-1 flex flex-col relative w-full max-w-full">
         {/* Header */}
-        <header className="h-14 flex items-center justify-between px-4 md:px-6 z-20 bg-background/95 backdrop-blur-xl border-b border-border/40">
+        <header className="h-16 flex items-center justify-between px-4 md:px-6 z-20 glass-strong border-b border-border" style={{ boxShadow: '0 4px 24px rgba(0,0,0,0.4)' }}>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="md:hidden rounded-lg h-9 w-9">
               <Menu size={18} />
@@ -318,7 +318,7 @@ export default function Index() {
               </Button>
             )}
             
-            <div className="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-lg bg-muted/50 border border-border/40 text-[10px] font-medium">
+            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-border text-[10px] font-medium">
               <Globe size={12} className="text-primary" />
               <span className="text-foreground">{language === 'en' ? 'EN' : language === 'ha' ? 'HA' : 'PID'}</span>
             </div>
@@ -328,7 +328,7 @@ export default function Index() {
         </header>
 
         {/* Chat Area */}
-        <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-40 scrollbar-thin scroll-smooth">
+        <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-44 scrollbar-thin scroll-smooth">
           <AnimatePresence mode="wait">
             {showEmptyState ? (
               <motion.div key="empty" className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto pt-8"
@@ -343,16 +343,16 @@ export default function Index() {
                 </p>
                 
                 {/* Quick Actions */}
-                <div className="grid grid-cols-2 gap-2.5 w-full max-w-lg mx-auto">
+                <div className="grid grid-cols-2 gap-3 w-full max-w-lg mx-auto">
                   {[
-                    { icon: <ImagePlus className="w-4 h-4" />, title: "Create image", desc: "Describe what you want", action: () => handleSend("Create an image of a beautiful Nigerian landscape") },
+                    { icon: <ImagePlus className="w-4 h-4" />, title: "Create image", desc: "Describe what you want", action: () => handleSend("Create an image of a beautiful landscape") },
                     { icon: <Sparkles className="w-4 h-4" />, title: "Surprise me", desc: "Random interesting fact", action: () => handleSend("Tell me an interesting fact") },
                     { icon: <PenLine className="w-4 h-4" />, title: "Help me write", desc: "Emails, essays & more", action: () => handleSend("Help me write a professional email") },
                     { icon: <BookOpen className="w-4 h-4" />, title: "Prompt Library", desc: "Browse templates", action: () => navigate("/prompts") },
                   ].map((item, i) => (
                     <button key={i} onClick={item.action} disabled={isLoading || isGeneratingImage}
-                      className="card-premium p-3.5 flex flex-col items-start gap-1.5 text-left group hover:border-primary/20">
-                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all text-primary">
+                      className="card-premium p-4 flex flex-col items-start gap-2 text-left group press-effect">
+                      <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all text-primary">
                         {item.icon}
                       </div>
                       <span className="text-xs font-semibold text-foreground">{item.title}</span>
@@ -419,7 +419,7 @@ export default function Index() {
         </div>
 
         {/* Floating Input */}
-        <div className="absolute bottom-4 left-0 right-0 px-4 md:px-6 z-20">
+        <div className="absolute bottom-0 left-0 right-0 px-4 md:px-6 pb-6 pt-4 z-20" style={{ background: 'linear-gradient(to top, hsl(0 0% 4%) 60%, transparent)' }}>
           <FloatingInputV2
             onSend={handleSend}
             disabled={isLoading || isGeneratingImage}
