@@ -1,5 +1,5 @@
 import { useState, useRef, KeyboardEvent, useEffect } from "react";
- import { Mic, Loader2, Send, Wand2, X, Image as ImageIcon, Sticker, Sparkles } from "lucide-react";
+import { Mic, Loader2, Send, X, ArrowUp, Paperclip } from "lucide-react";
 import { Button } from "./ui/button";
 import { useVoiceRecording } from "@/hooks/useVoiceRecording";
 import { useImageUpload } from "@/hooks/useImageUpload";
@@ -30,52 +30,6 @@ export const FloatingInputV2 = ({
   const { isRecording, isTranscribing, startRecording, stopRecording } = useVoiceRecording(language);
   const { imagePreview, imageBase64, isUploading, handleImageUpload, clearImage } = useImageUpload();
 
-  // Command detection for inline features
-  const detectCommand = (text: string) => {
-    const lower = text.toLowerCase().trim();
-     
-     // Enhanced natural language image detection
-     const imagePatterns = [
-       /^(?:generate|create|make|draw|design|paint|render)\s+(?:a\s+|an\s+)?(?:image|picture|photo|illustration)/i,
-       /^(?:i\s+)?(?:want|need|would\s+like)\s+(?:a\s+|an\s+)?(?:image|picture|photo)/i,
-       /^(?:can\s+you\s+)?(?:make|create|draw|generate)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:image|picture)/i,
-       /^\/imagine/i,
-       /^\/image/i,
-       /^draw\s+/i,
-       /^imagine\s+/i,
-     ];
-     
-     const stickerPatterns = [
-       /^(?:create|generate|make|design)\s+(?:a\s+)?(?:sticker)/i,
-       /^(?:i\s+)?(?:want|need)\s+(?:a\s+)?sticker/i,
-       /^\/sticker/i,
-     ];
-     
-     for (const pattern of stickerPatterns) {
-       if (pattern.test(lower)) {
-         return { type: "sticker", hint: "🎨 AI will create a sticker from your description" };
-       }
-     }
-     
-     for (const pattern of imagePatterns) {
-       if (pattern.test(lower)) {
-         return { type: "image", hint: "🖼️ AI will generate an image from your description" };
-       }
-     }
-     
-     // Legacy simple checks
-     if (lower.startsWith("generate image") || lower.startsWith("create image")) {
-      return { type: "image", hint: "AI will generate an image from your description" };
-    }
-     if (lower.includes("sticker of") || lower.includes("sticker for")) {
-      return { type: "sticker", hint: "AI will create a sticker from your description" };
-    }
-     
-    return null;
-  };
-
-  const command = detectCommand(input);
-
   const handleSubmit = () => {
     if (!input.trim() && !imageBase64) return;
     
@@ -85,7 +39,7 @@ export const FloatingInputV2 = ({
     clearImage();
     
     if (textareaRef.current) {
-      textareaRef.current.style.height = "56px";
+      textareaRef.current.style.height = "44px";
     }
   };
 
@@ -120,8 +74,8 @@ export const FloatingInputV2 = ({
 
   const adjustTextareaHeight = () => {
     if (textareaRef.current) {
-      textareaRef.current.style.height = "56px";
-      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 140) + "px";
+      textareaRef.current.style.height = "44px";
+      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 200) + "px";
     }
   };
 
@@ -138,7 +92,6 @@ export const FloatingInputV2 = ({
     
     toast({
       title: enabled ? `${addonNames[addon]} enabled` : `${addonNames[addon]} disabled`,
-      description: enabled ? "Active for your next message" : "",
     });
   };
 
@@ -146,71 +99,49 @@ export const FloatingInputV2 = ({
     setActiveAddons(prev => ({ ...prev, [addon]: false }));
   };
 
-  const handleAction = (action: string, data?: any) => {
-    // Handle actions from plus menu
-  };
+  const handleAction = (action: string, data?: any) => {};
 
   const hasContent = input.trim() || imageBase64;
-  const activeAddonCount = Object.values(activeAddons).filter(Boolean).length;
 
   return (
-    <div className="w-full max-w-3xl mx-auto space-y-3">
-      {/* Active Addons Chips */}
+    <div className="w-full max-w-3xl mx-auto space-y-2">
       <AddonChips activeAddons={activeAddons} onRemove={handleRemoveAddon} />
 
-      {/* Command hint */}
-      {command && (
-        <div className={cn(
-           "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium animate-chip-enter border shadow-sm",
-           command.type === "image" && "bg-gradient-to-r from-purple-500/10 to-pink-500/10 text-foreground border-purple-500/30",
-           command.type === "sticker" && "bg-gradient-to-r from-amber-500/10 to-orange-500/10 text-foreground border-amber-500/30"
-        )}>
-           {command.type === "image" ? (
-             <ImageIcon size={18} className="text-purple-500" />
-           ) : (
-             <Sticker size={18} className="text-amber-500" />
-           )}
-          {command.hint}
-           <Sparkles size={14} className="ml-auto text-primary animate-pulse" />
-        </div>
-      )}
-
-      {/* Main Input Container */}
+      {/* Main Input */}
       <div className={cn(
-        "relative bg-card rounded-2xl shadow-premium border transition-all duration-300",
-        hasContent || activeAddonCount > 0
-          ? "border-primary/30 shadow-lg ring-2 ring-primary/5"
-          : "border-border/50 hover:border-border"
+        "relative bg-muted rounded-2xl border transition-colors duration-150",
+        hasContent ? "border-border" : "border-transparent"
       )}>
         {/* Image Preview */}
         {imagePreview && (
-          <div className="p-4 pb-0 animate-scale-in">
-            <div className="relative inline-block group">
+          <div className="px-4 pt-3">
+            <div className="relative inline-block">
               <img 
                 src={imagePreview}
                 alt="Upload preview" 
-                className="h-24 w-24 rounded-xl object-cover border-2 border-border shadow-md transition-transform group-hover:scale-105"
+                className="h-16 w-16 rounded-lg object-cover"
               />
               <button
                 onClick={clearImage}
-                className="absolute -top-2 -right-2 w-7 h-7 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform press-effect"
+                className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-foreground text-background rounded-full flex items-center justify-center"
               >
-                <X size={16} />
+                <X size={12} />
               </button>
             </div>
           </div>
         )}
 
-        <div className="flex items-end gap-2 p-3">
-          {/* Plus Menu Button */}
-          <EnhancedPlusMenu
+        <div className="flex items-end gap-1 p-2">
+          {/* Attach button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground flex-shrink-0"
+            onClick={handleImageClick}
             disabled={disabled}
-            activeAddons={activeAddons}
-            onToggleAddon={handleToggleAddon}
-            onImageUpload={handleImageClick}
-            onFileUpload={handleImageClick}
-            onAction={handleAction}
-          />
+          >
+            <Paperclip size={18} />
+          </Button>
 
           <input
             type="file"
@@ -220,7 +151,17 @@ export const FloatingInputV2 = ({
             className="hidden"
           />
 
-          {/* Input Field */}
+          {/* Plus Menu for addons */}
+          <EnhancedPlusMenu
+            disabled={disabled}
+            activeAddons={activeAddons}
+            onToggleAddon={handleToggleAddon}
+            onImageUpload={handleImageClick}
+            onFileUpload={handleImageClick}
+            onAction={handleAction}
+          />
+
+          {/* Textarea */}
           <div className="flex-1 relative">
             <textarea
               ref={textareaRef}
@@ -232,59 +173,55 @@ export const FloatingInputV2 = ({
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
               disabled={disabled}
-              className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-4 px-2 text-foreground placeholder-muted-foreground text-base leading-relaxed max-h-[140px] scrollbar-thin transition-colors"
+              className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-2.5 px-1 text-foreground placeholder-muted-foreground text-[15px] leading-relaxed max-h-[200px] scrollbar-thin"
               rows={1}
-              style={{ minHeight: '56px' }}
+              style={{ minHeight: '44px' }}
             />
           </div>
           
-          {/* Right side buttons */}
-          <div className="flex items-center gap-1.5 pb-2">
-            {/* Voice Recording Button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className={cn(
-                "h-11 w-11 rounded-xl transition-all duration-200 press-effect",
-                isRecording 
-                  ? 'text-destructive bg-destructive/10 animate-pulse ring-2 ring-destructive/30' 
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              )}
-              onClick={handleVoiceClick}
-              disabled={isTranscribing || disabled}
-            >
-              {isTranscribing ? (
-                <Loader2 size={20} className="animate-spin" />
-              ) : (
-                <Mic size={20} />
-              )}
-            </Button>
+          {/* Right buttons */}
+          <div className="flex items-center gap-1 pb-0.5">
+            {!hasContent && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className={cn(
+                  "h-9 w-9 rounded-full flex-shrink-0",
+                  isRecording 
+                    ? 'text-destructive bg-destructive/10' 
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+                onClick={handleVoiceClick}
+                disabled={isTranscribing || disabled}
+              >
+                {isTranscribing ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <Mic size={18} />
+                )}
+              </Button>
+            )}
 
-            {/* Send Button */}
-            <Button
-              onClick={handleSubmit}
-              disabled={disabled || !hasContent}
-              size="icon"
-              className={cn(
-                "h-11 w-11 rounded-xl transition-all duration-200 press-effect",
-                hasContent 
-                  ? 'bg-primary text-primary-foreground shadow-md hover:shadow-lg hover:-translate-y-0.5' 
-                  : 'bg-muted text-muted-foreground'
-              )}
-            >
-              {disabled ? (
-                <Loader2 size={20} className="animate-spin" />
-              ) : (
-                <Send size={18} />
-              )}
-            </Button>
+            {hasContent && (
+              <Button
+                onClick={handleSubmit}
+                disabled={disabled || !hasContent}
+                size="icon"
+                className="h-8 w-8 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 flex-shrink-0"
+              >
+                {disabled ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <ArrowUp size={16} />
+                )}
+              </Button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Helper text */}
-      <p className="text-center text-xs text-muted-foreground opacity-70">
-        Press <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-mono border border-border/50">Enter</kbd> to send · <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-mono border border-border/50">Shift+Enter</kbd> for new line
+      <p className="text-center text-[11px] text-muted-foreground">
+        Matrix AI can make mistakes. Check important info.
       </p>
     </div>
   );
