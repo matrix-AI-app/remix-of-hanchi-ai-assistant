@@ -8,7 +8,6 @@ import { MessageBubbleV2 } from "@/components/MessageBubbleV2";
 import { FloatingInputV2 } from "@/components/FloatingInputV2";
 import { ActiveAddons } from "@/components/EnhancedPlusMenu";
 import { AppSidebar } from "@/components/AppSidebar";
-import { NoseSphere } from "@/components/NoseSphere";
 import { ThinkingIndicatorV2 } from "@/components/ThinkingIndicatorV2";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { SmartReplySuggestions } from "@/components/SmartReplySuggestions";
@@ -19,7 +18,7 @@ import { QuickSearchModal } from "@/components/QuickSearchModal";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
-import { Menu, Bell, Globe, ImagePlus, Sparkles, PenLine, Square, BookOpen, Bot, Loader2, Mic, Columns } from "lucide-react";
+import { Menu, ImagePlus, Sparkles, PenLine, BookOpen, Square, Mic, Columns, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -73,7 +72,6 @@ export default function Index() {
     useChat(language, currentConversationId, user?.id || null, chatOptions);
   const { getMemoryContext, addMemory } = useUserMemory(user?.id || null);
 
-  // Check for active custom GPT on load
   useEffect(() => {
     const saved = sessionStorage.getItem('matrix_active_custom_gpt');
     if (saved) {
@@ -131,7 +129,6 @@ export default function Index() {
     }
   }, [isInitialized, user]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey) {
@@ -184,7 +181,6 @@ export default function Index() {
     await sendMessage(content, images);
   };
 
-  // Canvas: detect if last AI message has code blocks for canvas trigger
   const handleOpenCanvas = useCallback(() => {
     const lastAI = [...messages].reverse().find(m => m.role === 'assistant');
     if (!lastAI) return;
@@ -219,12 +215,12 @@ export default function Index() {
   if (!isInitialized) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
-        <motion.div className="text-center" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }}>
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center mx-auto mb-3 shadow-red-lg">
-            <span className="text-3xl font-bold text-primary-foreground">M</span>
+        <div className="text-center animate-fade-in">
+          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center mx-auto mb-3">
+            <span className="text-lg font-semibold text-primary-foreground">M</span>
           </div>
-          <p className="text-sm text-muted-foreground">Loading Matrix AI...</p>
-        </motion.div>
+          <p className="text-sm text-muted-foreground">Loading...</p>
+        </div>
       </div>
     );
   }
@@ -235,10 +231,9 @@ export default function Index() {
   const showEmptyState = messages.length === 0 && !isCreatingConversation;
 
   return (
-    <motion.div className="flex h-screen bg-background overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+    <div className="flex h-screen bg-background overflow-hidden">
       <OfflineIndicator />
       
-      {/* Modals */}
       <KeyboardShortcutsModal open={showShortcuts} onOpenChange={setShowShortcuts} />
       <QuickSearchModal open={showQuickSearch} onOpenChange={setShowQuickSearch}
         conversations={conversations}
@@ -246,7 +241,6 @@ export default function Index() {
         onNewConversation={handleNewConversation}
       />
 
-      {/* Voice Mode */}
       <VoiceModePanel
         isOpen={showVoiceMode}
         onClose={() => setShowVoiceMode(false)}
@@ -256,7 +250,6 @@ export default function Index() {
         isAIResponding={isLoading}
       />
 
-      {/* Canvas Mode */}
       {canvasState?.open && (
         <CanvasMode
           content={canvasState.content}
@@ -268,7 +261,7 @@ export default function Index() {
       )}
       
       {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />
+        <div className="fixed inset-0 bg-black/20 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />
       )}
       
       <AppSidebar
@@ -286,99 +279,86 @@ export default function Index() {
 
       <div className="flex-1 flex flex-col relative w-full max-w-full">
         {/* Header */}
-        <header className="h-16 flex items-center justify-between px-4 md:px-6 z-20 glass-strong border-b border-border" style={{ boxShadow: '0 4px 24px rgba(0,0,0,0.4)' }}>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="md:hidden rounded-lg h-9 w-9">
+        <header className="h-12 flex items-center justify-between px-3 md:px-4 z-20 border-b border-border bg-background">
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="md:hidden rounded-lg h-9 w-9 text-muted-foreground">
               <Menu size={18} />
             </Button>
             
             {activeCustomGPT ? (
-              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
-                <span className="text-base">{activeCustomGPT.emoji}</span>
-                <span className="text-xs font-semibold text-primary">{activeCustomGPT.name}</span>
-                <button onClick={() => setActiveCustomGPT(null)} className="text-muted-foreground hover:text-foreground ml-1 w-4 h-4 rounded-full hover:bg-muted flex items-center justify-center text-xs">×</button>
+              <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-accent text-sm">
+                <span>{activeCustomGPT.emoji}</span>
+                <span className="font-medium text-foreground text-sm">{activeCustomGPT.name}</span>
+                <button onClick={() => setActiveCustomGPT(null)} className="text-muted-foreground hover:text-foreground ml-1 text-xs">×</button>
               </div>
             ) : (
               <AIModelSelector selectedModel={selectedModel} onModelChange={setSelectedModel} />
             )}
           </div>
           
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <ToneSelector selectedTone={selectedTone} onToneChange={setSelectedTone} />
             
-            {/* Voice mode button */}
-            <Button variant="ghost" size="icon" onClick={() => setShowVoiceMode(true)} className="rounded-lg h-9 w-9 text-muted-foreground hover:text-primary" title="Voice conversation">
+            <Button variant="ghost" size="icon" onClick={() => setShowVoiceMode(true)} className="rounded-lg h-8 w-8 text-muted-foreground hover:text-foreground" title="Voice">
               <Mic size={16} />
             </Button>
 
-            {/* Canvas button - only when there are messages */}
             {messages.length > 0 && (
-              <Button variant="ghost" size="icon" onClick={handleOpenCanvas} className="rounded-lg h-9 w-9 text-muted-foreground hover:text-primary" title="Open Canvas">
+              <Button variant="ghost" size="icon" onClick={handleOpenCanvas} className="rounded-lg h-8 w-8 text-muted-foreground hover:text-foreground" title="Canvas">
                 <Columns size={16} />
               </Button>
             )}
-            
-            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-border text-[10px] font-medium">
-              <Globe size={12} className="text-primary" />
-              <span className="text-foreground">{language === 'en' ? 'EN' : language === 'ha' ? 'HA' : 'PID'}</span>
-            </div>
+
+            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-lg h-8 w-8 text-muted-foreground hover:text-foreground" title="New chat">
+              <Plus size={18} />
+            </Button>
             
             <ThemeToggle />
           </div>
         </header>
 
         {/* Chat Area */}
-        <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-44 scrollbar-thin scroll-smooth">
+        <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth">
           <AnimatePresence mode="wait">
             {showEmptyState ? (
-              <motion.div key="empty" className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto pt-8"
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}>
-                <NoseSphere />
+              <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-4 max-w-2xl mx-auto"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
                 
-                <h2 className="text-xl md:text-2xl font-bold text-foreground mb-2 text-center">
+                <h1 className="text-2xl md:text-3xl font-semibold text-foreground mb-8 text-center">
                   {activeCustomGPT ? `Chat with ${activeCustomGPT.name}` : "What can I help with?"}
-                </h2>
-                <p className="text-sm text-muted-foreground text-center max-w-md mb-8">
-                  {activeCustomGPT?.description || "Ask me anything — chat, create, translate, code"}
-                </p>
+                </h1>
                 
-                {/* Quick Actions */}
-                <div className="grid grid-cols-2 gap-3 w-full max-w-lg mx-auto">
+                {/* Input in center for empty state */}
+                <div className="w-full mb-6">
+                  <FloatingInputV2
+                    onSend={handleSend}
+                    disabled={isLoading || isGeneratingImage}
+                    language={language}
+                    placeholder={activeCustomGPT ? `Message ${activeCustomGPT.name}...` : "Message Matrix AI..."}
+                  />
+                </div>
+                
+                {/* Quick suggestion pills */}
+                <div className="flex flex-wrap gap-2 justify-center">
                   {[
-                    { icon: <ImagePlus className="w-4 h-4" />, title: "Create image", desc: "Describe what you want", action: () => handleSend("Create an image of a beautiful landscape") },
-                    { icon: <Sparkles className="w-4 h-4" />, title: "Surprise me", desc: "Random interesting fact", action: () => handleSend("Tell me an interesting fact") },
-                    { icon: <PenLine className="w-4 h-4" />, title: "Help me write", desc: "Emails, essays & more", action: () => handleSend("Help me write a professional email") },
-                    { icon: <BookOpen className="w-4 h-4" />, title: "Prompt Library", desc: "Browse templates", action: () => navigate("/prompts") },
+                    { icon: <ImagePlus className="w-3.5 h-3.5" />, label: "Create image", action: () => handleSend("Create an image of a beautiful landscape") },
+                    { icon: <Sparkles className="w-3.5 h-3.5" />, label: "Surprise me", action: () => handleSend("Tell me an interesting fact") },
+                    { icon: <PenLine className="w-3.5 h-3.5" />, label: "Help me write", action: () => handleSend("Help me write a professional email") },
+                    { icon: <BookOpen className="w-3.5 h-3.5" />, label: "Prompts", action: () => navigate("/prompts") },
                   ].map((item, i) => (
                     <button key={i} onClick={item.action} disabled={isLoading || isGeneratingImage}
-                      className="card-premium p-4 flex flex-col items-start gap-2 text-left group press-effect">
-                      <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all text-primary">
-                        {item.icon}
-                      </div>
-                      <span className="text-xs font-semibold text-foreground">{item.title}</span>
-                      <span className="text-[10px] text-muted-foreground">{item.desc}</span>
+                      className="flex items-center gap-2 px-4 py-2 rounded-full border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors press-effect">
+                      {item.icon}
+                      <span>{item.label}</span>
                     </button>
                   ))}
                 </div>
-
-                <div className="flex items-center gap-2 mt-6">
-                  <Button variant="outline" onClick={() => navigate("/custom-gpt")} className="gap-1.5 rounded-lg border-border/40 text-xs h-8">
-                    <Bot size={14} /> Build Custom GPT
-                  </Button>
-                  <Button variant="outline" onClick={() => setShowVoiceMode(true)} className="gap-1.5 rounded-lg border-border/40 text-xs h-8">
-                    <Mic size={14} /> Voice Chat
-                  </Button>
-                </div>
-
-                <p className="text-[10px] text-muted-foreground mt-5">
-                  Press <kbd className="px-1.5 py-0.5 rounded bg-muted font-mono text-[9px] border border-border/40">⌘K</kbd> for quick actions
-                </p>
               </motion.div>
             ) : (
-              <motion.div key="messages" className="max-w-3xl mx-auto pt-4"
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-44"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 {messages.map((msg, index) => (
-                  <motion.div key={index} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: index * 0.03 }}>
+                  <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15, delay: index * 0.02 }}>
                     <MessageBubbleV2
                       role={msg.role}
                       content={msg.content}
@@ -394,15 +374,15 @@ export default function Index() {
                 ))}
                 
                 {isLoading && (
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shadow-md shadow-primary/20">
-                      <span className="text-sm font-bold text-primary-foreground">M</span>
+                  <div className="flex items-center gap-3 mb-4 py-2">
+                    <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+                      <span className="text-xs font-semibold text-primary-foreground">M</span>
                     </div>
                     <ThinkingIndicatorV2 />
                     {isStreaming && (
                       <Button variant="outline" size="sm" onClick={stopGeneration}
-                        className="ml-auto flex items-center gap-1.5 rounded-lg border-border/40 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 text-xs">
-                        <Square size={10} className="fill-current" /> Stop
+                        className="ml-auto flex items-center gap-1.5 rounded-full text-xs h-7 px-3">
+                        <Square size={8} className="fill-current" /> Stop
                       </Button>
                     )}
                   </div>
@@ -418,16 +398,20 @@ export default function Index() {
           </AnimatePresence>
         </div>
 
-        {/* Floating Input */}
-        <div className="absolute bottom-0 left-0 right-0 px-4 md:px-6 pb-6 pt-4 z-20" style={{ background: 'linear-gradient(to top, hsl(0 0% 4%) 60%, transparent)' }}>
-          <FloatingInputV2
-            onSend={handleSend}
-            disabled={isLoading || isGeneratingImage}
-            language={language}
-            placeholder={activeCustomGPT ? `Ask ${activeCustomGPT.name}...` : "Message Matrix AI..."}
-          />
-        </div>
+        {/* Floating Input - only when messages exist */}
+        {messages.length > 0 && (
+          <div className="absolute bottom-0 left-0 right-0 px-4 md:px-6 pb-4 pt-3 z-20 bg-gradient-to-t from-background via-background to-transparent">
+            <div className="max-w-3xl mx-auto">
+              <FloatingInputV2
+                onSend={handleSend}
+                disabled={isLoading || isGeneratingImage}
+                language={language}
+                placeholder={activeCustomGPT ? `Message ${activeCustomGPT.name}...` : "Message Matrix AI..."}
+              />
+            </div>
+          </div>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
 }
