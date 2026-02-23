@@ -10,11 +10,9 @@ interface SettingsSectionProps {
 
 export function SettingsSection({ title, icon: Icon, children, className }: SettingsSectionProps) {
   return (
-    <div className={cn("card-feature p-6", className)}>
-      <h2 className="text-base font-semibold text-foreground mb-4 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
-          <Icon className="text-primary" size={18} />
-        </div>
+    <div className={cn("bg-background border border-border rounded-lg p-4", className)}>
+      <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+        <Icon className="text-muted-foreground" size={16} />
         {title}
       </h2>
       {children}

@@ -154,16 +154,14 @@ Requirements:
       animate={{ opacity: 1 }}
     >
       {/* Header */}
-      <header className="h-14 flex items-center justify-between px-4 md:px-6 border-b border-border/40 bg-background/95 backdrop-blur-xl sticky top-0 z-20">
+      <header className="h-14 flex items-center justify-between px-4 md:px-6 border-b border-border bg-background sticky top-0 z-20">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/chat")} className="rounded-lg h-9 w-9">
+          <Button variant="ghost" size="icon" onClick={() => navigate("/chat")} className="h-9 w-9">
             <ArrowLeft size={18} />
           </Button>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <BookOpen size={16} className="text-primary" />
-            </div>
-            <span className="font-semibold text-foreground">Story Studio</span>
+            <BookOpen size={16} className="text-muted-foreground" />
+            <span className="font-semibold text-sm text-foreground">Story Studio</span>
           </div>
         </div>
       </header>
@@ -185,10 +183,10 @@ Requirements:
                   <button
                     key={g.value}
                     onClick={() => setGenre(g.value)}
-                    className={`p-2.5 rounded-xl text-center transition-all border ${
+                    className={`p-2.5 rounded-lg text-center transition-colors border ${
                       genre === g.value
-                        ? "bg-primary/10 border-primary/30 text-primary"
-                        : "bg-card border-border/50 text-muted-foreground hover:border-border"
+                        ? "bg-secondary border-foreground/20"
+                        : "bg-background border-border text-muted-foreground hover:bg-secondary"
                     }`}
                   >
                     <span className="text-lg block">{g.emoji}</span>
@@ -205,7 +203,7 @@ Requirements:
                 value={theme}
                 onChange={(e) => setTheme(e.target.value)}
                 placeholder="e.g., A lost artifact with hidden powers"
-                className="w-full h-11 px-4 bg-muted/50 rounded-xl border border-border/50 focus:border-primary focus:outline-none text-foreground text-sm"
+                className="w-full h-10 px-3 bg-secondary rounded-lg border border-border focus:border-foreground/30 focus:outline-none text-foreground text-sm"
               />
             </div>
 
@@ -216,7 +214,7 @@ Requirements:
                 value={setting}
                 onChange={(e) => setSetting(e.target.value)}
                 placeholder="e.g., Futuristic underwater city"
-                className="w-full h-11 px-4 bg-muted/50 rounded-xl border border-border/50 focus:border-primary focus:outline-none text-foreground text-sm"
+                className="w-full h-10 px-3 bg-secondary rounded-lg border border-border focus:border-foreground/30 focus:outline-none text-foreground text-sm"
               />
             </div>
 
@@ -228,10 +226,10 @@ Requirements:
                   <button
                     key={l.value}
                     onClick={() => setLength(l.value)}
-                    className={`p-2.5 rounded-xl text-center transition-all border ${
+                    className={`p-2.5 rounded-lg text-center transition-colors border ${
                       length === l.value
-                        ? "bg-primary/10 border-primary/30 text-primary"
-                        : "bg-card border-border/50 text-muted-foreground hover:border-border"
+                        ? "bg-secondary border-foreground/20"
+                        : "bg-background border-border text-muted-foreground hover:bg-secondary"
                     }`}
                   >
                     <span className="text-xs font-semibold block">{l.label}</span>
@@ -247,7 +245,7 @@ Requirements:
               <select
                 value={characters}
                 onChange={(e) => setCharacters(e.target.value)}
-                className="w-full h-11 px-4 bg-muted/50 rounded-xl border border-border/50 focus:border-primary focus:outline-none text-foreground text-sm"
+                className="w-full h-10 px-3 bg-secondary rounded-lg border border-border focus:border-foreground/30 focus:outline-none text-foreground text-sm"
               >
                 {[1, 2, 3, 4, 5].map((n) => (
                   <option key={n} value={n}>{n} character{n > 1 ? "s" : ""}</option>
@@ -263,10 +261,10 @@ Requirements:
                   <button
                     key={t.value}
                     onClick={() => setTone(t.value)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors border ${
                       tone === t.value
-                        ? "bg-primary/10 border-primary/30 text-primary"
-                        : "bg-card border-border/50 text-muted-foreground hover:border-border"
+                        ? "bg-foreground text-background border-foreground"
+                        : "bg-background border-border text-muted-foreground hover:bg-secondary"
                     }`}
                   >
                     {t.label}
@@ -279,7 +277,7 @@ Requirements:
             <Button
               onClick={handleGenerate}
               disabled={isGenerating || !theme.trim()}
-              className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg shadow-primary/20 text-base"
+              className="w-full h-11 rounded-lg font-medium text-sm"
             >
               {isGenerating ? (
                 <>
@@ -311,21 +309,21 @@ Requirements:
                       ~{story.split(/\s+/).length} words
                     </span>
                     <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={handleCopy} className="rounded-lg gap-1.5 text-xs">
+                      <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5 text-xs">
                         {copied ? <Check size={14} /> : <Copy size={14} />}
                         {copied ? "Copied" : "Copy"}
                       </Button>
-                      <Button variant="outline" size="sm" onClick={handleDownload} className="rounded-lg gap-1.5 text-xs">
+                      <Button variant="outline" size="sm" onClick={handleDownload} className="gap-1.5 text-xs">
                         <Download size={14} /> Download
                       </Button>
-                      <Button variant="outline" size="sm" onClick={handleGenerate} disabled={isGenerating} className="rounded-lg gap-1.5 text-xs">
+                      <Button variant="outline" size="sm" onClick={handleGenerate} disabled={isGenerating} className="gap-1.5 text-xs">
                         <RefreshCw size={14} className={isGenerating ? "animate-spin" : ""} /> Regenerate
                       </Button>
                     </div>
                   </div>
 
                   {/* Story Content */}
-                  <div className="bg-card rounded-2xl border border-border/50 p-6 md:p-8 shadow-sm">
+                  <div className="bg-background rounded-lg border border-border p-5 md:p-6">
                     <div className="prose prose-sm max-w-none dark:prose-invert" style={{ lineHeight: 1.8, fontSize: "16px" }}>
                       <MarkdownMessage content={story} />
                     </div>
@@ -338,10 +336,10 @@ Requirements:
                   animate={{ opacity: 1 }}
                   className="h-full flex flex-col items-center justify-center text-center py-20"
                 >
-                  <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-                    <BookOpen size={28} className="text-primary" />
+                  <div className="w-12 h-12 rounded-lg bg-secondary flex items-center justify-center mb-3">
+                    <BookOpen size={24} className="text-muted-foreground" />
                   </div>
-                  <h3 className="text-lg font-bold text-foreground mb-2">Your story awaits</h3>
+                  <h3 className="text-sm font-semibold text-foreground mb-1">Your story awaits</h3>
                   <p className="text-sm text-muted-foreground max-w-sm">
                     Choose a genre, enter a theme, and let Matrix AI craft a unique story for you.
                   </p>
