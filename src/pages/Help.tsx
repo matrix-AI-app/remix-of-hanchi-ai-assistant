@@ -19,96 +19,51 @@ const FAQ_DATA = [
     category: "Getting Started",
     icon: Zap,
     items: [
-      {
-        q: "What is Matrix AI?",
-        a: "Matrix AI is your intelligent AI assistant. It can answer questions, write essays, create images, translate between languages, and help with everyday tasks."
-      },
-      {
-        q: "Is Matrix AI free to use?",
-        a: "Yes! Matrix AI is completely free with no premium tiers. All features including image generation, voice translation, and more are available to everyone."
-      },
-      {
-        q: "How do I start a conversation?",
-        a: "Simply type your question or request in the chat input at the bottom of the screen and press Enter or tap the send button. You can also use quick actions or the prompt library for inspiration."
-      },
+      { q: "What is Matrix AI?", a: "Matrix AI is your intelligent AI assistant. It can answer questions, write essays, create images, translate between languages, and help with everyday tasks." },
+      { q: "Is Matrix AI free to use?", a: "Yes! Matrix AI is completely free with no premium tiers. All features including image generation, voice translation, and more are available to everyone." },
+      { q: "How do I start a conversation?", a: "Simply type your question or request in the chat input at the bottom of the screen and press Enter or tap the send button." },
     ]
   },
   {
     category: "Chat Features",
     icon: MessageSquare,
     items: [
-      {
-        q: "What is Think Mode?",
-        a: "Think Mode makes Matrix AI analyze your question more deeply before responding. Enable it using the 💭 toggle in the header for more thoughtful, detailed answers to complex questions."
-      },
-      {
-        q: "How do I search the web?",
-        a: "Toggle the 'Web' switch in the header to enable web search. Matrix AI will search the internet for real-time information and include sources in the response."
-      },
-      {
-        q: "Can I edit my messages?",
-        a: "Yes! Hover over any of your sent messages and click the edit icon to modify it. Matrix AI will regenerate a new response based on your edited message."
-      },
-      {
-        q: "How do I regenerate a response?",
-        a: "Click the regenerate (↻) icon below any AI response to get a new answer to the same question."
-      },
+      { q: "What is Think Mode?", a: "Think Mode makes Matrix AI analyze your question more deeply before responding. Enable it using the toggle in the header for more thoughtful answers." },
+      { q: "How do I search the web?", a: "Toggle the 'Web' switch in the header to enable web search. Matrix AI will search the internet for real-time information and include sources." },
+      { q: "Can I edit my messages?", a: "Yes! Hover over any of your sent messages and click the edit icon to modify it. Matrix AI will regenerate a new response." },
+      { q: "How do I regenerate a response?", a: "Click the regenerate icon below any AI response to get a new answer to the same question." },
     ]
   },
   {
     category: "Image & Creative",
     icon: ImageIcon,
     items: [
-      {
-        q: "How do I create images?",
-        a: "Click the + button and select 'Create image' or simply ask Matrix AI to 'create an image of...'. You can choose from multiple styles like realistic, anime, and more."
-      },
-      {
-        q: "Can I download generated images?",
-        a: "Yes! Every generated image has download and share buttons. You can save them directly to your device or share via any app."
-      },
+      { q: "How do I create images?", a: "Click the + button and select 'Create image' or simply ask Matrix AI to 'create an image of...'. You can choose from multiple styles." },
+      { q: "Can I download generated images?", a: "Yes! Every generated image has download and share buttons. You can save them directly to your device." },
     ]
   },
   {
     category: "Voice & Translation",
     icon: Mic,
     items: [
-      {
-        q: "How does voice translation work?",
-        a: "Open 'Voice Translation' from the + menu. Record yourself speaking, and Matrix AI will translate and speak the translation in your target language."
-      },
-      {
-        q: "Which languages does Matrix AI support?",
-        a: "Matrix AI supports English, Hausa, Nigerian Pidgin, and more for both text and voice interactions."
-      },
+      { q: "How does voice translation work?", a: "Open 'Voice Translation' from the + menu. Record yourself speaking, and Matrix AI will translate and speak the translation in your target language." },
+      { q: "Which languages does Matrix AI support?", a: "Matrix AI supports English, Hausa, Nigerian Pidgin, and more for both text and voice interactions." },
     ]
   },
   {
     category: "Writing & Essays",
     icon: FileText,
     items: [
-      {
-        q: "How does Matrix AI write essays?",
-        a: "Matrix AI writes in natural, clear English with simple vocabulary. It avoids robotic AI phrases and uses direct vocabulary that feels human."
-      },
-      {
-        q: "Can Matrix AI help with exam prep?",
-        a: "Absolutely! Use prompts from the Learning category or ask directly. Matrix AI can explain concepts, create practice questions, and help you study."
-      },
+      { q: "How does Matrix AI write essays?", a: "Matrix AI writes in natural, clear English with simple vocabulary. It avoids robotic AI phrases and uses direct vocabulary that feels human." },
+      { q: "Can Matrix AI help with exam prep?", a: "Absolutely! Use prompts from the Learning category or ask directly. Matrix AI can explain concepts, create practice questions, and help you study." },
     ]
   },
   {
     category: "Privacy & Safety",
     icon: Shield,
     items: [
-      {
-        q: "Is my data private?",
-        a: "Your conversations are stored securely and only accessible to you. You can delete individual conversations or all your data from Settings > Privacy & Data."
-      },
-      {
-        q: "What does Matrix AI remember about me?",
-        a: "Matrix AI learns facts about you to personalize responses (like your profession or interests). View and manage these in Settings > Memory."
-      },
+      { q: "Is my data private?", a: "Your conversations are stored securely and only accessible to you. You can delete individual conversations or all your data from Settings." },
+      { q: "What does Matrix AI remember about me?", a: "Matrix AI learns facts about you to personalize responses. View and manage these in Settings > Memory." },
     ]
   },
 ];
@@ -139,74 +94,64 @@ export default function Help() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Header */}
-      <div className="sticky top-0 z-10 glass border-b border-border/50 p-4">
-        <div className="max-w-3xl mx-auto flex items-center gap-4">
+      <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
+        <div className="max-w-3xl mx-auto flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate("/chat")}
-            className="rounded-xl h-10 w-10 active:scale-95 transition-transform"
+            className="h-9 w-9"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
           </Button>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-md shadow-primary/20">
-              <span className="text-lg font-bold text-primary-foreground">M</span>
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-foreground">Help Center</h1>
-              <p className="text-xs text-muted-foreground">
-                Everything about Matrix AI
-              </p>
-            </div>
-          </div>
+          <h1 className="text-lg font-semibold text-foreground">Help Center</h1>
         </div>
       </div>
 
       <div className="flex-1 p-4 max-w-3xl mx-auto w-full">
         {/* Search */}
-        <div className="relative mb-8">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+        <div className="relative mb-6">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
           <Input
             placeholder="Search help articles..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-11 h-12 rounded-2xl bg-muted/50 border-border/50 text-base"
+            className="pl-10 h-10 rounded-lg bg-secondary border-border text-sm"
           />
         </div>
 
         {/* Quick Links */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
           {[
-            { icon: BookOpen, label: "Prompts", path: "/prompts", color: "text-primary" },
-            { icon: Sparkles, label: "Discover", path: "/discover", color: "text-amber-500" },
-            { icon: Brain, label: "Settings", path: "/settings", color: "text-purple-500" },
-            { icon: MessageSquare, label: "Chat", path: "/chat", color: "text-green-500" },
+            { icon: BookOpen, label: "Prompts", path: "/prompts" },
+            { icon: Sparkles, label: "Discover", path: "/discover" },
+            { icon: Brain, label: "Settings", path: "/settings" },
+            { icon: MessageSquare, label: "Chat", path: "/chat" },
           ].map(item => (
             <button
               key={item.path}
               onClick={() => navigate(item.path)}
-              className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/50 transition-all active:scale-95"
+              className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-secondary border border-border hover:bg-secondary/80 transition-colors"
             >
-              <item.icon size={24} className={item.color} />
-              <span className="text-sm font-medium">{item.label}</span>
+              <item.icon size={20} className="text-muted-foreground" />
+              <span className="text-xs font-medium">{item.label}</span>
             </button>
           ))}
         </div>
 
-        {/* Keyboard Shortcuts Section */}
-        <div className="mb-8 p-4 rounded-2xl bg-card border border-border">
-          <div className="flex items-center gap-2 mb-4">
-            <Keyboard size={20} className="text-primary" />
-            <h2 className="font-semibold">Keyboard Shortcuts</h2>
+        {/* Keyboard Shortcuts */}
+        <div className="mb-6 p-4 rounded-lg bg-secondary border border-border">
+          <div className="flex items-center gap-2 mb-3">
+            <Keyboard size={16} className="text-muted-foreground" />
+            <h2 className="text-sm font-semibold">Keyboard Shortcuts</h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {KEYBOARD_SHORTCUTS.map((shortcut, index) => (
-              <div key={index} className="flex items-center justify-between text-sm">
+              <div key={index} className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">{shortcut.action}</span>
                 <div className="flex items-center gap-1">
                   {shortcut.keys.map((key, i) => (
-                    <kbd key={i} className="px-2 py-1 rounded-md bg-muted text-xs font-mono font-medium">
+                    <kbd key={i} className="px-1.5 py-0.5 rounded bg-background border border-border text-[10px] font-mono">
                       {key}
                     </kbd>
                   ))}
@@ -217,26 +162,26 @@ export default function Help() {
         </div>
 
         {/* FAQ Sections */}
-        <div className="space-y-6">
+        <div className="space-y-5">
           {filteredFAQ.map((category) => {
             const Icon = category.icon;
             return (
-              <div key={category.category} className="space-y-2">
-                <div className="flex items-center gap-2 mb-3">
-                  <Icon size={18} className="text-primary" />
-                  <h2 className="font-semibold text-lg">{category.category}</h2>
+              <div key={category.category}>
+                <div className="flex items-center gap-2 mb-2">
+                  <Icon size={16} className="text-muted-foreground" />
+                  <h2 className="text-sm font-semibold">{category.category}</h2>
                 </div>
-                <Accordion type="single" collapsible className="space-y-2">
+                <Accordion type="single" collapsible className="space-y-1">
                   {category.items.map((item, index) => (
                     <AccordionItem
                       key={index}
                       value={`${category.category}-${index}`}
-                      className="border border-border rounded-xl px-4 bg-card"
+                      className="border border-border rounded-lg px-3 bg-background"
                     >
-                      <AccordionTrigger className="text-left text-sm font-medium py-3 hover:no-underline">
+                      <AccordionTrigger className="text-left text-sm py-3 hover:no-underline">
                         {item.q}
                       </AccordionTrigger>
-                      <AccordionContent className="text-sm text-muted-foreground pb-4">
+                      <AccordionContent className="text-sm text-muted-foreground pb-3">
                         {item.a}
                       </AccordionContent>
                     </AccordionItem>
@@ -249,19 +194,19 @@ export default function Help() {
 
         {filteredFAQ.length === 0 && (
           <div className="text-center py-12">
-            <HelpCircle size={48} className="mx-auto mb-4 text-muted-foreground/50" />
-            <p className="text-muted-foreground">No results found for "{searchQuery}"</p>
+            <HelpCircle size={40} className="mx-auto mb-3 text-muted-foreground/40" />
+            <p className="text-sm text-muted-foreground">No results found for "{searchQuery}"</p>
           </div>
         )}
 
-        {/* Contact Section */}
-        <div className="mt-12 p-6 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 border border-border text-center">
-          <h3 className="font-semibold mb-2">Still need help?</h3>
-          <p className="text-sm text-muted-foreground mb-4">
+        {/* Contact */}
+        <div className="mt-8 p-5 rounded-lg bg-secondary border border-border text-center">
+          <h3 className="text-sm font-semibold mb-1">Still need help?</h3>
+          <p className="text-xs text-muted-foreground mb-3">
             Ask Matrix AI directly — it knows everything about itself!
           </p>
-          <Button onClick={() => navigate("/chat")} className="rounded-full active:scale-95 transition-transform">
-            <MessageSquare size={16} className="mr-2" />
+          <Button onClick={() => navigate("/chat")} size="sm" className="rounded-full">
+            <MessageSquare size={14} className="mr-1.5" />
             Ask Matrix AI
           </Button>
         </div>

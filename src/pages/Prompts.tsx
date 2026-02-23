@@ -280,19 +280,19 @@ export default function Prompts() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-xl border-b border-border py-4 px-4 md:px-6">
-        <div className="max-w-5xl mx-auto flex items-center gap-4">
+      <div className="sticky top-0 z-10 bg-background border-b border-border py-3 px-4 md:px-6">
+        <div className="max-w-5xl mx-auto flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate("/chat")}
-            className="rounded-xl h-11 w-11"
+            className="h-9 w-9"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
           </Button>
           <div className="flex-1">
-            <h1 className="text-2xl font-bold">Prompt Library</h1>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="text-lg font-semibold">Prompt Library</h1>
+            <p className="text-xs text-muted-foreground">
               Ready-to-use prompts — Click to edit & send
             </p>
           </div>
@@ -302,12 +302,12 @@ export default function Prompts() {
       <div className="flex-1 p-4 md:p-6 max-w-5xl mx-auto w-full">
         {/* Search */}
         <div className="relative mb-6">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
           <Input
             placeholder="Search prompts..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-12 h-14 rounded-2xl bg-muted/50 border-transparent text-base focus:border-primary/30"
+            className="pl-10 h-10 rounded-lg bg-secondary border-border text-sm"
           />
         </div>
 
@@ -320,10 +320,10 @@ export default function Prompts() {
                 <button
                   key={category.id}
                   onClick={() => setSelectedCategory(category.id)}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
                     selectedCategory === category.id
-                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                      ? "bg-foreground text-background"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Icon size={16} />
@@ -340,18 +340,17 @@ export default function Prompts() {
             <button
               key={prompt.id}
               onClick={() => handleOpenPrompt(prompt)}
-              className="flex items-start gap-4 p-5 rounded-2xl bg-card border border-border/50 hover:border-primary/30 hover:shadow-lg transition-all text-left group animate-fade-in"
-              style={{ animationDelay: `${index * 30}ms` }}
+              className="flex items-start gap-3 p-4 rounded-lg bg-background border border-border hover:bg-secondary transition-colors text-left group"
             >
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 group-hover:scale-110 transition-transform">
+              <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground flex-shrink-0">
                 {prompt.icon}
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-foreground mb-1 flex items-center gap-2 text-base">
+                <h3 className="font-medium text-foreground mb-0.5 flex items-center gap-2 text-sm">
                   {prompt.title}
-                  <Edit3 size={14} className="text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <Edit3 size={12} className="text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                 </h3>
-                <p className="text-sm text-muted-foreground line-clamp-2">
+                <p className="text-xs text-muted-foreground line-clamp-2">
                   {prompt.description}
                 </p>
               </div>
@@ -370,8 +369,8 @@ export default function Prompts() {
       <Dialog open={!!editingPrompt} onOpenChange={() => setEditingPrompt(null)}>
         <DialogContent className="sm:max-w-lg rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-3 text-xl">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+            <DialogTitle className="flex items-center gap-3 text-lg">
+              <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground">
                 {editingPrompt?.icon}
               </div>
               {editingPrompt?.title}
@@ -385,7 +384,7 @@ export default function Prompts() {
             <Textarea
               value={editedText}
               onChange={(e) => setEditedText(e.target.value)}
-              className="min-h-[200px] resize-none text-base rounded-xl"
+              className="min-h-[200px] resize-none text-sm rounded-lg"
               placeholder="Enter your prompt..."
             />
             <p className="text-xs text-muted-foreground">
@@ -394,13 +393,14 @@ export default function Prompts() {
           </div>
 
           <DialogFooter className="flex gap-2 sm:gap-2 pt-4">
-            <Button variant="outline" onClick={handleCopyPrompt} className="gap-2 rounded-xl">
-              {copied ? <Check size={16} /> : <Copy size={16} />}
+            <Button variant="outline" size="sm" onClick={handleCopyPrompt} className="gap-1.5">
+              {copied ? <Check size={14} /> : <Copy size={14} />}
               Copy
             </Button>
             <Button 
               onClick={handleSendPrompt} 
-              className="gap-2 flex-1 rounded-xl"
+              size="sm"
+              className="gap-1.5 flex-1"
               disabled={isSending}
             >
               <Send size={16} />

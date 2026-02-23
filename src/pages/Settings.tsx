@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -199,60 +198,49 @@ export default function Settings() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-foreground/20" />
       </div>
     );
   }
 
   return (
-    <motion.div 
-      className="flex flex-col min-h-screen bg-background"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
-    >
+    <div className="flex flex-col min-h-screen bg-background">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-xl border-b border-border/50 px-4 py-3">
+      <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate("/chat")}
-            className="rounded-xl h-9 w-9"
+            className="h-9 w-9"
           >
             <ArrowLeft size={18} />
           </Button>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
-              <span className="text-base font-bold text-primary">M</span>
-            </div>
-            <h1 className="text-lg font-bold">Settings</h1>
-          </div>
+          <h1 className="text-lg font-semibold text-foreground">Settings</h1>
         </div>
       </div>
 
       <div className="flex-1 p-4 max-w-2xl mx-auto w-full">
         <Tabs defaultValue="general" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-6 h-10 p-1 bg-muted/50 rounded-xl">
-            <TabsTrigger value="general" className="rounded-lg text-xs">General</TabsTrigger>
-            <TabsTrigger value="ai" className="rounded-lg text-xs">AI</TabsTrigger>
-            <TabsTrigger value="chat" className="rounded-lg text-xs">Chat</TabsTrigger>
-            <TabsTrigger value="memory" className="rounded-lg text-xs">Memory</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4 mb-6 h-10 p-1 bg-secondary rounded-lg">
+            <TabsTrigger value="general" className="rounded-md text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">General</TabsTrigger>
+            <TabsTrigger value="ai" className="rounded-md text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">AI</TabsTrigger>
+            <TabsTrigger value="chat" className="rounded-md text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">Chat</TabsTrigger>
+            <TabsTrigger value="memory" className="rounded-md text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">Memory</TabsTrigger>
           </TabsList>
 
           {/* General Tab */}
           <TabsContent value="general" className="space-y-4">
-            {/* Language */}
             <SettingsSection title="Language" icon={Globe}>
               <div className="grid grid-cols-2 gap-2">
                 {LANGUAGES.map((lang) => (
                   <button
                     key={lang.code}
                     onClick={() => updateLanguage(lang)}
-                    className={`flex items-center justify-between p-2.5 rounded-xl border transition-all text-sm ${
+                    className={`flex items-center justify-between p-2.5 rounded-lg border transition-colors text-sm ${
                       currentLang.code === lang.code
-                        ? "border-primary bg-primary/5"
-                        : "border-transparent bg-muted/50 hover:bg-muted"
+                        ? "border-foreground/20 bg-secondary"
+                        : "border-border bg-background hover:bg-secondary"
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -260,19 +248,18 @@ export default function Settings() {
                       <span className="font-medium text-xs">{lang.name}</span>
                     </div>
                     {currentLang.code === lang.code && (
-                      <Check size={14} className="text-primary" />
+                      <Check size={14} className="text-foreground" />
                     )}
                   </button>
                 ))}
               </div>
             </SettingsSection>
 
-            {/* Appearance */}
             <SettingsSection title="Appearance" icon={Palette}>
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-muted/30">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-secondary">
                   <div className="flex items-center gap-3">
-                    {theme === 'dark' ? <Moon size={18} className="text-primary" /> : <Sun size={18} className="text-primary" />}
+                    {theme === 'dark' ? <Moon size={18} className="text-muted-foreground" /> : <Sun size={18} className="text-muted-foreground" />}
                     <div>
                       <p className="text-sm font-medium">Dark Mode</p>
                       <p className="text-xs text-muted-foreground">Switch theme</p>
@@ -284,10 +271,10 @@ export default function Settings() {
                   />
                 </div>
                 
-                <div className="p-3 rounded-xl bg-muted/30">
+                <div className="p-3 rounded-lg bg-secondary">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
-                      <Eye size={18} className="text-primary" />
+                      <Eye size={18} className="text-muted-foreground" />
                       <div>
                         <p className="text-sm font-medium">Font Size</p>
                         <p className="text-xs text-muted-foreground">{preferences.font_size}px</p>
@@ -306,7 +293,6 @@ export default function Settings() {
               </div>
             </SettingsSection>
 
-            {/* Notifications */}
             <SettingsSection title="Notifications" icon={Bell}>
               <SettingsToggle
                 icon={Bell}
@@ -320,7 +306,6 @@ export default function Settings() {
 
           {/* AI Tab */}
           <TabsContent value="ai" className="space-y-4">
-            {/* Default Model */}
             <SettingsSection title="Default AI Model" icon={Sparkles}>
               <p className="text-xs text-muted-foreground mb-3">
                 Choose your preferred AI model
@@ -331,7 +316,6 @@ export default function Settings() {
               />
             </SettingsSection>
 
-            {/* Writing Style */}
             <SettingsSection title="Writing Tone" icon={PenTool}>
               <p className="text-xs text-muted-foreground mb-3">
                 Set default tone for responses
@@ -342,7 +326,6 @@ export default function Settings() {
               />
             </SettingsSection>
 
-            {/* AI Features */}
             <SettingsSection title="AI Features" icon={Zap}>
               <div className="space-y-1">
                 <SettingsToggle
@@ -365,7 +348,6 @@ export default function Settings() {
 
           {/* Chat Tab */}
           <TabsContent value="chat" className="space-y-4">
-            {/* Chat Features */}
             <SettingsSection title="Chat Features" icon={MessageSquare}>
               <div className="space-y-1">
                 <SettingsToggle
@@ -392,7 +374,6 @@ export default function Settings() {
               </div>
             </SettingsSection>
 
-            {/* Message Display */}
             <SettingsSection title="Message Display" icon={Eye}>
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground mb-2">Message Density</p>
@@ -401,10 +382,10 @@ export default function Settings() {
                     <button
                       key={density}
                       onClick={() => updatePreference("message_density", density)}
-                      className={`p-2 rounded-xl text-xs font-medium capitalize transition-all ${
+                      className={`p-2 rounded-lg text-xs font-medium capitalize transition-colors ${
                         preferences.message_density === density
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted/50 hover:bg-muted"
+                          ? "bg-foreground text-background"
+                          : "bg-secondary text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {density}
@@ -414,7 +395,6 @@ export default function Settings() {
               </div>
             </SettingsSection>
 
-            {/* Study Mode */}
             <SettingsSection title="Learning" icon={Brain}>
               <SettingsToggle
                 icon={Brain}
@@ -445,11 +425,11 @@ export default function Settings() {
                     {memories.slice(0, 10).map((memory) => (
                       <div
                         key={memory.id}
-                        className="flex items-start justify-between p-2.5 rounded-xl bg-muted/30"
+                        className="flex items-start justify-between p-2.5 rounded-lg bg-secondary"
                       >
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">
+                            <span className="text-[10px] bg-foreground/10 text-muted-foreground px-1.5 py-0.5 rounded">
                               {memory.category}
                             </span>
                           </div>
@@ -485,20 +465,19 @@ export default function Settings() {
               )}
             </SettingsSection>
 
-            {/* Privacy */}
             <SettingsSection title="Privacy & Data" icon={Shield}>
               <div className="space-y-2">
                 <button 
                   onClick={exportData}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl bg-muted/30 hover:bg-muted transition-colors text-left"
+                  className="w-full flex items-center justify-between p-2.5 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors text-left"
                 >
                   <div className="flex items-center gap-2">
-                    <Download size={14} className="text-primary" />
+                    <Download size={14} className="text-muted-foreground" />
                     <span className="text-xs">Export My Data</span>
                   </div>
                   <ExternalLink size={12} className="text-muted-foreground" />
                 </button>
-                <button className="w-full flex items-center justify-between p-2.5 rounded-xl bg-muted/30 hover:bg-muted transition-colors text-left">
+                <button className="w-full flex items-center justify-between p-2.5 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors text-left">
                   <div className="flex items-center gap-2">
                     <Trash2 size={14} className="text-destructive" />
                     <span className="text-xs">Delete All Conversations</span>
@@ -509,7 +488,6 @@ export default function Settings() {
           </TabsContent>
         </Tabs>
 
-        {/* Help Link */}
         <div className="mt-6 text-center">
           <button 
             onClick={() => navigate("/help")}
@@ -520,6 +498,6 @@ export default function Settings() {
           </button>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
