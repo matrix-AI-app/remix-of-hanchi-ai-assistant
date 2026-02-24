@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { MessageSquare, Settings, LogOut, X, Plus, Search, Trash2, MoreHorizontal } from "lucide-react";
+import { MessageSquare, Settings, LogOut, X, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { ScrollArea } from "./ui/scroll-area";
 import { Input } from "./ui/input";
@@ -77,20 +77,20 @@ export const AppSidebar = ({
   }, [filteredConversations]);
 
   return (
-    <div className={`fixed inset-y-0 left-0 z-50 w-[260px] bg-sidebar-background transform transition-transform duration-200 ease-out ${
+    <div className={`fixed inset-y-0 left-0 z-50 w-[280px] bg-background transform transition-transform duration-200 ease-out ${
       isOpen ? 'translate-x-0' : '-translate-x-full'
-    } md:relative md:translate-x-0 flex flex-col border-r border-sidebar-border`}>
+    } md:relative md:translate-x-0 flex flex-col border-r border-border`}>
       {/* Header */}
       <div className="p-3 flex items-center justify-between">
         <Button
           variant="ghost"
           size="sm"
           onClick={onNewConversation}
-          className="flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent"
+          className="flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium text-foreground hover:bg-accent"
         >
           <Plus size={16} /> New chat
         </Button>
-        <Button variant="ghost" size="icon" onClick={onClose} className="md:hidden h-8 w-8 rounded-lg text-sidebar-foreground">
+        <Button variant="ghost" size="icon" onClick={onClose} className="md:hidden h-8 w-8 rounded-lg text-muted-foreground">
           <X size={16} />
         </Button>
       </div>
@@ -101,10 +101,10 @@ export const AppSidebar = ({
           <div className="relative">
             <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search..."
+              placeholder="Search chats..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 h-8 text-xs rounded-lg bg-sidebar-accent border-0 focus-visible:ring-1"
+              className="pl-8 h-8 text-xs rounded-lg bg-accent border-0 focus-visible:ring-1"
             />
           </div>
         </div>
@@ -115,18 +115,19 @@ export const AppSidebar = ({
         {groupedConversations.length > 0 ? (
           groupedConversations.map((group, i) => (
             <div key={i} className="mb-3">
-              <div className="text-[11px] font-medium text-muted-foreground px-2 py-1.5">{group.label}</div>
+              <div className="text-[11px] font-medium text-muted-foreground px-2 py-1.5 uppercase tracking-wider">{group.label}</div>
               <div className="space-y-0.5">
                 {group.conversations.map((conv) => (
                   <div
                     key={conv.id}
-                    className={`group flex items-center w-full text-left px-2 py-2 rounded-lg transition-colors cursor-pointer text-sm ${
+                    className={`group flex items-center w-full text-left px-2.5 py-2 rounded-lg transition-colors cursor-pointer text-sm ${
                       currentConversationId === conv.id
-                        ? 'bg-sidebar-accent text-sidebar-foreground font-medium'
-                        : 'text-sidebar-foreground hover:bg-sidebar-accent/60'
+                        ? 'bg-accent text-foreground font-medium'
+                        : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
                     }`}
                     onClick={() => onSelectConversation(conv.id)}
                   >
+                    <MessageSquare size={14} className="mr-2 flex-shrink-0 opacity-50" />
                     <span className="truncate flex-1 text-[13px]">{conv.title}</span>
                     <Button
                       variant="ghost"
@@ -150,25 +151,19 @@ export const AppSidebar = ({
       </ScrollArea>
 
       {/* Footer */}
-      <div className="p-2 border-t border-sidebar-border space-y-1">
-        <button 
-          onClick={() => { navigate("/discover"); onClose(); }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
-        >
-          <MessageSquare size={14} /> Explore features
-        </button>
+      <div className="p-2 border-t border-border space-y-1">
         <button 
           onClick={onOpenSettings}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
         >
           <Settings size={14} /> Settings
         </button>
         
         <div className="flex items-center gap-2 px-3 py-2">
-          <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-semibold flex-shrink-0">
+          <div className="w-7 h-7 rounded-full bg-foreground flex items-center justify-center text-background text-xs font-semibold flex-shrink-0">
             {userName.charAt(0).toUpperCase()}
           </div>
-          <span className="text-[13px] font-medium text-sidebar-foreground truncate flex-1">{userName}</span>
+          <span className="text-[13px] font-medium text-foreground truncate flex-1">{userName}</span>
           <Button variant="ghost" size="icon" onClick={onSignOut} className="h-7 w-7 rounded-lg text-muted-foreground hover:text-destructive flex-shrink-0">
             <LogOut size={14} />
           </Button>

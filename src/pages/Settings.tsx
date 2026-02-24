@@ -19,12 +19,13 @@ import {
 } from "@/components/settings";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTheme } from "next-themes";
+import { BottomNavBar } from "@/components/BottomNavBar";
 
 const LANGUAGES = [
-  { code: "en", name: "English (Nigeria)", flag: "🇳🇬" },
-  { code: "en-us", name: "English (US)", flag: "🇺🇸" },
-  { code: "ha", name: "Hausa", flag: "🇳🇬" },
-  { code: "pidgin", name: "Pidgin", flag: "🇳🇬" },
+  { code: "en", name: "English (Nigeria)", flag: "NG" },
+  { code: "en-us", name: "English (US)", flag: "US" },
+  { code: "ha", name: "Hausa", flag: "HA" },
+  { code: "pidgin", name: "Pidgin", flag: "PG" },
 ];
 
 export default function Settings() {
@@ -204,7 +205,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background pb-16 md:pb-0">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center gap-3">
@@ -498,6 +499,7 @@ export default function Settings() {
           </button>
         </div>
       </div>
+      <BottomNavBar />
     </div>
   );
 }

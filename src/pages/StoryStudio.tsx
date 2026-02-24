@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, BookOpen, Sparkles, Copy, Download, RefreshCw, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BottomNavBar } from "@/components/BottomNavBar";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { MarkdownMessage } from "@/components/MarkdownMessage";
@@ -149,7 +150,7 @@ Requirements:
 
   return (
     <motion.div
-      className="min-h-screen bg-background"
+      className="min-h-screen bg-background pb-16 md:pb-0"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
     >
@@ -349,6 +350,7 @@ Requirements:
           </div>
         </div>
       </main>
+      <BottomNavBar />
     </motion.div>
   );
 }
