@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { BottomNavBar } from "@/components/BottomNavBar";
 import {
   ArrowLeft, ArrowRight, MessageSquare, Image as ImageIcon, Mic,
   Globe, Brain, Sparkles, BookOpen, Code, Calculator,
@@ -58,7 +59,7 @@ export default function Discover() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background pb-16 md:pb-0">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
         <div className="max-w-4xl mx-auto flex items-center gap-3">
@@ -154,6 +155,7 @@ export default function Discover() {
           </Button>
         </div>
       </div>
+      <BottomNavBar />
     </div>
   );
 }

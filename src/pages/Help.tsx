@@ -13,6 +13,7 @@ import {
   Globe, Brain, Sparkles, Shield, BookOpen, HelpCircle,
   Keyboard, Zap, FileText
 } from "lucide-react";
+import { BottomNavBar } from "@/components/BottomNavBar";
 
 const FAQ_DATA = [
   {
@@ -92,7 +93,7 @@ export default function Help() {
   })).filter(category => category.items.length > 0);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background pb-16 md:pb-0">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
         <div className="max-w-3xl mx-auto flex items-center gap-3">
@@ -211,6 +212,7 @@ export default function Help() {
           </Button>
         </div>
       </div>
+      <BottomNavBar />
     </div>
   );
 }

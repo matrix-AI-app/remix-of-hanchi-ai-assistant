@@ -5,22 +5,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Bot, Briefcase, HelpCircle, Megaphone, Smile, AlertTriangle } from "lucide-react";
 
 export interface ToneOption {
   id: string;
-  emoji: string;
+  icon: React.ReactNode;
   name: string;
   description: string;
 }
 
 export const TONE_OPTIONS: ToneOption[] = [
-  { id: 'default', emoji: '🤖', name: 'Default', description: 'Natural and helpful' },
-  { id: 'professional', emoji: '🥸', name: 'Professional', description: 'Formal and precise' },
-  { id: 'curious', emoji: '🧐', name: 'Curious', description: 'Inquisitive and engaging' },
-  { id: 'persuasive', emoji: '😤', name: 'Persuasive', description: 'Convincing arguments' },
-  { id: 'friendly', emoji: '😀', name: 'Friendly', description: 'Warm and casual' },
-  { id: 'worried', emoji: '🫣', name: 'Worried', description: 'Empathetic and careful' },
+  { id: 'default', icon: <Bot size={16} />, name: 'Default', description: 'Natural and helpful' },
+  { id: 'professional', icon: <Briefcase size={16} />, name: 'Professional', description: 'Formal and precise' },
+  { id: 'curious', icon: <HelpCircle size={16} />, name: 'Curious', description: 'Inquisitive and engaging' },
+  { id: 'persuasive', icon: <Megaphone size={16} />, name: 'Persuasive', description: 'Convincing arguments' },
+  { id: 'friendly', icon: <Smile size={16} />, name: 'Friendly', description: 'Warm and casual' },
+  { id: 'worried', icon: <AlertTriangle size={16} />, name: 'Worried', description: 'Empathetic and careful' },
 ];
 
 interface ToneSelectorProps {
@@ -39,7 +39,7 @@ export function ToneSelector({ selectedTone, onToneChange }: ToneSelectorProps) 
           size="sm" 
           className="h-8 px-2 gap-1.5 text-muted-foreground hover:text-foreground"
         >
-          <span>{currentTone.emoji}</span>
+          {currentTone.icon}
           <span className="hidden md:inline text-xs">{currentTone.name}</span>
           <ChevronDown size={12} />
         </Button>
@@ -53,10 +53,10 @@ export function ToneSelector({ selectedTone, onToneChange }: ToneSelectorProps) 
             key={tone.id}
             onClick={() => onToneChange(tone.id)}
             className={`flex items-center gap-2 cursor-pointer ${
-              selectedTone === tone.id ? 'bg-primary/10' : ''
+              selectedTone === tone.id ? 'bg-accent' : ''
             }`}
           >
-            <span className="text-lg">{tone.emoji}</span>
+            <span className="text-muted-foreground">{tone.icon}</span>
             <div className="flex-1">
               <div className="font-medium text-sm">{tone.name}</div>
               <div className="text-xs text-muted-foreground">{tone.description}</div>

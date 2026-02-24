@@ -1,5 +1,5 @@
-import { useState, useRef, KeyboardEvent, useEffect } from "react";
-import { Mic, Loader2, Send, X, ArrowUp, Paperclip } from "lucide-react";
+import { useState, useRef, KeyboardEvent } from "react";
+import { Mic, Loader2, X, ArrowUp, Paperclip } from "lucide-react";
 import { Button } from "./ui/button";
 import { useVoiceRecording } from "@/hooks/useVoiceRecording";
 import { useImageUpload } from "@/hooks/useImageUpload";
@@ -107,14 +107,14 @@ export const FloatingInputV2 = ({
     <div className="w-full max-w-3xl mx-auto space-y-2">
       <AddonChips activeAddons={activeAddons} onRemove={handleRemoveAddon} />
 
-      {/* Main Input */}
+      {/* Main Input - Rounded pill shape */}
       <div className={cn(
-        "relative bg-muted rounded-2xl border transition-colors duration-150",
+        "relative bg-muted rounded-full border transition-colors duration-150",
         hasContent ? "border-border" : "border-transparent"
       )}>
         {/* Image Preview */}
         {imagePreview && (
-          <div className="px-4 pt-3">
+          <div className="px-4 pt-3 pb-1">
             <div className="relative inline-block">
               <img 
                 src={imagePreview}
@@ -131,7 +131,7 @@ export const FloatingInputV2 = ({
           </div>
         )}
 
-        <div className="flex items-end gap-1 p-2">
+        <div className="flex items-end gap-1 px-2 py-1.5">
           {/* Attach button */}
           <Button
             variant="ghost"
@@ -207,7 +207,7 @@ export const FloatingInputV2 = ({
                 onClick={handleSubmit}
                 disabled={disabled || !hasContent}
                 size="icon"
-                className="h-8 w-8 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 flex-shrink-0"
+                className="h-9 w-9 rounded-full bg-foreground text-background hover:bg-foreground/90 flex-shrink-0"
               >
                 {disabled ? (
                   <Loader2 size={16} className="animate-spin" />

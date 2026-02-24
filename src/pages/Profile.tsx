@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Shield, Bell, LogOut, ChevronRight, Brain, Trash2, MessageSquare } from "lucide-react";
+import { BottomNavBar } from "@/components/BottomNavBar";
 import { useToast } from "@/hooks/use-toast";
 import { useUserMemory } from "@/hooks/useUserMemory";
 import { User } from "@supabase/supabase-js";
@@ -96,7 +97,7 @@ export default function Profile() {
   const userAvatar = user?.user_metadata?.avatar_url;
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background pb-16 md:pb-0">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center gap-3">
@@ -233,6 +234,7 @@ export default function Profile() {
           </button>
         </div>
       </div>
+      <BottomNavBar />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { Button } from "./ui/button";
+import { ArrowRight } from "lucide-react";
 
 interface SmartReplySuggestionsProps {
   lastMessage: string;
@@ -30,9 +31,9 @@ export const SmartReplySuggestions = ({
       case 'explanation':
         return [
           "Give me a simple example",
-          "Make it shorter abeg",
+          "Make it shorter",
           "Tell me more",
-          "Explain in Pidgin"
+          "Explain differently"
         ];
       case 'table':
         return [
@@ -54,20 +55,17 @@ export const SmartReplySuggestions = ({
   const suggestions = getSuggestions().slice(0, 4);
 
   return (
-    <div className="flex flex-wrap gap-2 mt-3">
-      <div className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
-        <span>👃</span>
-        <span>Nose deeper:</span>
-      </div>
+    <div className="flex flex-wrap gap-2 mt-3 mb-2">
       {suggestions.map((suggestion, index) => (
         <Button
           key={index}
           variant="outline"
           size="sm"
-          className="text-xs h-7 rounded-full hover:bg-accent transition-all"
+          className="text-xs h-7 rounded-full hover:bg-accent transition-all gap-1"
           onClick={() => onSuggestionClick(suggestion)}
         >
           {suggestion}
+          <ArrowRight size={10} className="text-muted-foreground" />
         </Button>
       ))}
     </div>

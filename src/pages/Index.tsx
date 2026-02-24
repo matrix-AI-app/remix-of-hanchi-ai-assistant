@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useChat } from "@/hooks/useChat";
 import { useConversationHistory } from "@/hooks/useConversationHistory";
@@ -12,16 +12,13 @@ import { ThinkingIndicatorV2 } from "@/components/ThinkingIndicatorV2";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { SmartReplySuggestions } from "@/components/SmartReplySuggestions";
 import { AIModelSelector } from "@/components/AIModelSelector";
-import { ToneSelector } from "@/components/ToneSelector";
-import { KeyboardShortcutsModal } from "@/components/KeyboardShortcutsModal";
-import { QuickSearchModal } from "@/components/QuickSearchModal";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { BottomNavBar } from "@/components/BottomNavBar";
 import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
-import { Menu, ImagePlus, Sparkles, PenLine, BookOpen, Square, Mic, Columns, Plus } from "lucide-react";
+import { Menu, Sparkles, PenLine, BookOpen, Square, Mic, Columns, Plus, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { User } from "@supabase/supabase-js";
 import { analytics } from "@/utils/analytics";
 import { useToast } from "@/hooks/use-toast";
@@ -43,15 +40,12 @@ export default function Index() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [isCreatingConversation, setIsCreatingConversation] = useState(false);
-  const [showShortcuts, setShowShortcuts] = useState(false);
-  const [showQuickSearch, setShowQuickSearch] = useState(false);
   const [activeCustomGPT, setActiveCustomGPT] = useState<CustomGPT | null>(null);
   const [activeAddons, setActiveAddons] = useState<ActiveAddons>({});
   const [showVoiceMode, setShowVoiceMode] = useState(false);
   const [canvasState, setCanvasState] = useState<{ open: boolean; content: string; type: "code" | "document" } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const location = useLocation();
   const { toast } = useToast();
   
   const { isGenerating: isGeneratingImage, generateImage } = useImageGeneration();
@@ -129,24 +123,6 @@ export default function Index() {
     }
   }, [isInitialized, user]);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey) {
-        switch (e.key.toLowerCase()) {
-          case 'k': e.preventDefault(); setShowQuickSearch(true); break;
-          case 'n': e.preventDefault(); handleNewConversation(); break;
-          case 'p': e.preventDefault(); navigate('/prompts'); break;
-          case ',': e.preventDefault(); navigate('/settings'); break;
-          case '/': case '?': e.preventDefault(); setShowShortcuts(true); break;
-          case 'b': e.preventDefault(); setSidebarOpen(prev => !prev); break;
-        }
-      }
-      if (e.key === 'Escape') { setShowShortcuts(false); setShowQuickSearch(false); }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate]);
-
   const handleNewConversation = async () => {
     setIsCreatingConversation(true);
     setCurrentConversationId(null);
@@ -171,11 +147,18 @@ export default function Index() {
       return;
     }
     
+    // Create conversation first if needed, then send with the new ID
     if (!currentConversationId) {
       const title = content.slice(0, 50) + (content.length > 50 ? "..." : "");
-      createConversation(title, language).then(convId => {
-        if (convId) setCurrentConversationId(convId);
-      });
+      const convId = await createConversation(title, language);
+      if (convId) {
+        setCurrentConversationId(convId);
+        // Wait for state to update before sending
+        setTimeout(async () => {
+          await sendMessage(content, images);
+        }, 50);
+        return;
+      }
     }
     
     await sendMessage(content, images);
@@ -216,8 +199,8 @@ export default function Index() {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="text-center animate-fade-in">
-          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center mx-auto mb-3">
-            <span className="text-lg font-semibold text-primary-foreground">M</span>
+          <div className="w-10 h-10 rounded-full bg-foreground flex items-center justify-center mx-auto mb-3">
+            <span className="text-lg font-semibold text-background">M</span>
           </div>
           <p className="text-sm text-muted-foreground">Loading...</p>
         </div>
@@ -233,13 +216,6 @@ export default function Index() {
   return (
     <div className="flex h-screen bg-background overflow-hidden">
       <OfflineIndicator />
-      
-      <KeyboardShortcutsModal open={showShortcuts} onOpenChange={setShowShortcuts} />
-      <QuickSearchModal open={showQuickSearch} onOpenChange={setShowQuickSearch}
-        conversations={conversations}
-        onSelectConversation={(id) => { setCurrentConversationId(id); setShowQuickSearch(false); }}
-        onNewConversation={handleNewConversation}
-      />
 
       <VoiceModePanel
         isOpen={showVoiceMode}
@@ -261,7 +237,7 @@ export default function Index() {
       )}
       
       {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/20 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />
+        <div className="fixed inset-0 bg-black/30 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />
       )}
       
       <AppSidebar
@@ -287,7 +263,6 @@ export default function Index() {
             
             {activeCustomGPT ? (
               <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-accent text-sm">
-                <span>{activeCustomGPT.emoji}</span>
                 <span className="font-medium text-foreground text-sm">{activeCustomGPT.name}</span>
                 <button onClick={() => setActiveCustomGPT(null)} className="text-muted-foreground hover:text-foreground ml-1 text-xs">×</button>
               </div>
@@ -297,8 +272,6 @@ export default function Index() {
           </div>
           
           <div className="flex items-center gap-1">
-            <ToneSelector selectedTone={selectedTone} onToneChange={setSelectedTone} />
-            
             <Button variant="ghost" size="icon" onClick={() => setShowVoiceMode(true)} className="rounded-lg h-8 w-8 text-muted-foreground hover:text-foreground" title="Voice">
               <Mic size={16} />
             </Button>
@@ -312,8 +285,6 @@ export default function Index() {
             <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-lg h-8 w-8 text-muted-foreground hover:text-foreground" title="New chat">
               <Plus size={18} />
             </Button>
-            
-            <ThemeToggle />
           </div>
         </header>
 
@@ -321,10 +292,14 @@ export default function Index() {
         <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth">
           <AnimatePresence mode="wait">
             {showEmptyState ? (
-              <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-4 max-w-2xl mx-auto"
+              <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-4 max-w-2xl mx-auto pb-20"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
                 
-                <h1 className="text-2xl md:text-3xl font-semibold text-foreground mb-8 text-center">
+                <div className="w-12 h-12 rounded-full bg-foreground flex items-center justify-center mb-6">
+                  <span className="text-xl font-bold text-background">M</span>
+                </div>
+                
+                <h1 className="text-xl md:text-2xl font-semibold text-foreground mb-8 text-center">
                   {activeCustomGPT ? `Chat with ${activeCustomGPT.name}` : "What can I help with?"}
                 </h1>
                 
@@ -347,7 +322,7 @@ export default function Index() {
                     { icon: <BookOpen className="w-3.5 h-3.5" />, label: "Prompts", action: () => navigate("/prompts") },
                   ].map((item, i) => (
                     <button key={i} onClick={item.action} disabled={isLoading || isGeneratingImage}
-                      className="flex items-center gap-2 px-4 py-2 rounded-full border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors press-effect">
+                      className="flex items-center gap-2 px-4 py-2 rounded-full border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors active:scale-95">
                       {item.icon}
                       <span>{item.label}</span>
                     </button>
@@ -355,7 +330,7 @@ export default function Index() {
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-44"
+              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-48 md:pb-44"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 {messages.map((msg, index) => (
                   <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15, delay: index * 0.02 }}>
@@ -375,8 +350,8 @@ export default function Index() {
                 
                 {isLoading && (
                   <div className="flex items-center gap-3 mb-4 py-2">
-                    <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-semibold text-primary-foreground">M</span>
+                    <div className="w-7 h-7 rounded-full bg-foreground flex items-center justify-center flex-shrink-0">
+                      <span className="text-xs font-semibold text-background">M</span>
                     </div>
                     <ThinkingIndicatorV2 />
                     {isStreaming && (
@@ -400,7 +375,7 @@ export default function Index() {
 
         {/* Floating Input - only when messages exist */}
         {messages.length > 0 && (
-          <div className="absolute bottom-0 left-0 right-0 px-4 md:px-6 pb-4 pt-3 z-20 bg-gradient-to-t from-background via-background to-transparent">
+          <div className="absolute bottom-14 md:bottom-0 left-0 right-0 px-4 md:px-6 pb-4 pt-3 z-20 bg-gradient-to-t from-background via-background to-transparent">
             <div className="max-w-3xl mx-auto">
               <FloatingInputV2
                 onSend={handleSend}
@@ -412,6 +387,9 @@ export default function Index() {
           </div>
         )}
       </div>
+      
+      {/* Bottom Nav Bar - Mobile */}
+      <BottomNavBar onNewChat={handleNewConversation} />
     </div>
   );
 }
