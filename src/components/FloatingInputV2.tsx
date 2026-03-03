@@ -107,9 +107,9 @@ export const FloatingInputV2 = ({
     <div className="w-full max-w-3xl mx-auto space-y-2">
       <AddonChips activeAddons={activeAddons} onRemove={handleRemoveAddon} />
 
-      {/* Main Input - Rounded pill shape */}
+      {/* Material Design 3 rounded input */}
       <div className={cn(
-        "relative bg-muted rounded-full border transition-colors duration-150",
+        "relative bg-secondary rounded-[28px] border transition-colors duration-150",
         hasContent ? "border-border" : "border-transparent"
       )}>
         {/* Image Preview */}
@@ -119,7 +119,7 @@ export const FloatingInputV2 = ({
               <img 
                 src={imagePreview}
                 alt="Upload preview" 
-                className="h-16 w-16 rounded-lg object-cover"
+                className="h-16 w-16 rounded-2xl object-cover"
               />
               <button
                 onClick={clearImage}
@@ -136,11 +136,11 @@ export const FloatingInputV2 = ({
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground flex-shrink-0"
+            className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground active:bg-accent flex-shrink-0"
             onClick={handleImageClick}
             disabled={disabled}
           >
-            <Paperclip size={18} />
+            <Paperclip size={20} />
           </Button>
 
           <input
@@ -175,29 +175,29 @@ export const FloatingInputV2 = ({
               disabled={disabled}
               className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-2.5 px-1 text-foreground placeholder-muted-foreground text-[15px] leading-relaxed max-h-[200px] scrollbar-thin"
               rows={1}
-              style={{ minHeight: '44px' }}
+              style={{ minHeight: '44px', fontFamily: "'Roboto', system-ui, sans-serif" }}
             />
           </div>
           
-          {/* Right buttons */}
-          <div className="flex items-center gap-1 pb-0.5">
+          {/* Right buttons - 48dp touch targets */}
+          <div className="flex items-center gap-0.5 pb-0.5">
             {!hasContent && (
               <Button
                 variant="ghost"
                 size="icon"
                 className={cn(
-                  "h-9 w-9 rounded-full flex-shrink-0",
+                  "h-10 w-10 rounded-full flex-shrink-0",
                   isRecording 
                     ? 'text-destructive bg-destructive/10' 
-                    : 'text-muted-foreground hover:text-foreground'
+                    : 'text-muted-foreground hover:text-foreground active:bg-accent'
                 )}
                 onClick={handleVoiceClick}
                 disabled={isTranscribing || disabled}
               >
                 {isTranscribing ? (
-                  <Loader2 size={18} className="animate-spin" />
+                  <Loader2 size={20} className="animate-spin" />
                 ) : (
-                  <Mic size={18} />
+                  <Mic size={20} />
                 )}
               </Button>
             )}
@@ -207,12 +207,12 @@ export const FloatingInputV2 = ({
                 onClick={handleSubmit}
                 disabled={disabled || !hasContent}
                 size="icon"
-                className="h-9 w-9 rounded-full bg-foreground text-background hover:bg-foreground/90 flex-shrink-0"
+                className="h-10 w-10 rounded-full bg-foreground text-background hover:bg-foreground/90 active:scale-95 flex-shrink-0"
               >
                 {disabled ? (
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={18} className="animate-spin" />
                 ) : (
-                  <ArrowUp size={16} />
+                  <ArrowUp size={18} />
                 )}
               </Button>
             )}

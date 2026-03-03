@@ -17,9 +17,7 @@ import {
   ModelPreferenceSelector,
   WritingStyleSelector 
 } from "@/components/settings";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTheme } from "next-themes";
-import { BottomNavBar } from "@/components/BottomNavBar";
 
 const LANGUAGES = [
   { code: "en", name: "English (Nigeria)", flag: "NG" },
@@ -117,17 +115,12 @@ export default function Settings() {
       }
     }
 
-    toast({
-      title: "Updated",
-      description: "Settings saved",
-    });
+    toast({ title: "Updated", description: "Settings saved" });
   };
 
   const updateLanguage = async (lang: (typeof LANGUAGES)[0]) => {
     if (!userId) return;
-
     setCurrentLang(lang);
-
     try {
       await supabase.from("user_preferences").upsert({
         user_id: userId,
@@ -141,52 +134,29 @@ export default function Settings() {
 
   const deleteMemory = async (memoryId: string) => {
     try {
-      const { error } = await supabase
-        .from("user_memory")
-        .delete()
-        .eq("id", memoryId);
-
+      const { error } = await supabase.from("user_memory").delete().eq("id", memoryId);
       if (error) throw error;
-
       setMemories((prev) => prev.filter((m) => m.id !== memoryId));
       toast({ title: "Memory deleted" });
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete memory.",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: "Failed to delete memory.", variant: "destructive" });
     }
   };
 
   const clearAllMemories = async () => {
     if (!userId) return;
-
     try {
-      const { error } = await supabase
-        .from("user_memory")
-        .delete()
-        .eq("user_id", userId);
-
+      const { error } = await supabase.from("user_memory").delete().eq("user_id", userId);
       if (error) throw error;
-
       setMemories([]);
       toast({ title: "All memories cleared" });
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to clear memories.",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: "Failed to clear memories.", variant: "destructive" });
     }
   };
 
   const exportData = () => {
-    const data = {
-      preferences,
-      memories,
-      exportDate: new Date().toISOString(),
-    };
+    const data = { preferences, memories, exportDate: new Date().toISOString() };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -205,301 +175,191 @@ export default function Settings() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-background pb-16 md:pb-0">
-      {/* Header */}
+    <div className="flex flex-col min-h-screen bg-background">
+      {/* Android-style header */}
       <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate("/chat")}
-            className="h-9 w-9"
-          >
-            <ArrowLeft size={18} />
+          <Button variant="ghost" size="icon" onClick={() => navigate("/chat")} className="h-10 w-10 rounded-full active:bg-accent">
+            <ArrowLeft size={20} />
           </Button>
-          <h1 className="text-lg font-semibold text-foreground">Settings</h1>
+          <h1 className="text-lg font-medium text-foreground">Settings</h1>
         </div>
       </div>
 
-      <div className="flex-1 p-4 max-w-2xl mx-auto w-full">
-        <Tabs defaultValue="general" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-6 h-10 p-1 bg-secondary rounded-lg">
-            <TabsTrigger value="general" className="rounded-md text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">General</TabsTrigger>
-            <TabsTrigger value="ai" className="rounded-md text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">AI</TabsTrigger>
-            <TabsTrigger value="chat" className="rounded-md text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">Chat</TabsTrigger>
-            <TabsTrigger value="memory" className="rounded-md text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">Memory</TabsTrigger>
-          </TabsList>
+      {/* Android scrollable settings sections */}
+      <div className="flex-1 p-4 max-w-2xl mx-auto w-full space-y-6 pb-8">
+        
+        {/* Appearance */}
+        <SettingsSection title="Appearance" icon={Palette}>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-secondary">
+              <div className="flex items-center gap-3">
+                {theme === 'dark' ? <Moon size={20} className="text-muted-foreground" /> : <Sun size={20} className="text-muted-foreground" />}
+                <div>
+                  <p className="text-sm font-medium">Dark Mode</p>
+                  <p className="text-xs text-muted-foreground">Switch theme</p>
+                </div>
+              </div>
+              <Switch checked={theme === 'dark'} onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')} />
+            </div>
+            
+            <div className="p-3.5 rounded-2xl bg-secondary">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <Eye size={20} className="text-muted-foreground" />
+                  <div>
+                    <p className="text-sm font-medium">Font Size</p>
+                    <p className="text-xs text-muted-foreground">{preferences.font_size}px</p>
+                  </div>
+                </div>
+              </div>
+              <Slider value={[preferences.font_size]} onValueChange={([v]) => updatePreference("font_size", v)} min={12} max={20} step={1} className="w-full" />
+            </div>
+          </div>
+        </SettingsSection>
 
-          {/* General Tab */}
-          <TabsContent value="general" className="space-y-4">
-            <SettingsSection title="Language" icon={Globe}>
-              <div className="grid grid-cols-2 gap-2">
-                {LANGUAGES.map((lang) => (
-                  <button
-                    key={lang.code}
-                    onClick={() => updateLanguage(lang)}
-                    className={`flex items-center justify-between p-2.5 rounded-lg border transition-colors text-sm ${
-                      currentLang.code === lang.code
-                        ? "border-foreground/20 bg-secondary"
-                        : "border-border bg-background hover:bg-secondary"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg">{lang.flag}</span>
-                      <span className="font-medium text-xs">{lang.name}</span>
+        {/* Language */}
+        <SettingsSection title="Language" icon={Globe}>
+          <div className="grid grid-cols-2 gap-2">
+            {LANGUAGES.map((lang) => (
+              <button
+                key={lang.code}
+                onClick={() => updateLanguage(lang)}
+                className={`flex items-center justify-between p-3 rounded-2xl border transition-colors text-sm active:scale-[0.98] ${
+                  currentLang.code === lang.code
+                    ? "border-foreground/20 bg-secondary"
+                    : "border-border bg-background hover:bg-secondary"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium bg-accent px-1.5 py-0.5 rounded">{lang.flag}</span>
+                  <span className="font-medium text-xs">{lang.name}</span>
+                </div>
+                {currentLang.code === lang.code && <Check size={16} className="text-foreground" />}
+              </button>
+            ))}
+          </div>
+        </SettingsSection>
+
+        {/* AI Model */}
+        <SettingsSection title="Default AI Model" icon={Sparkles}>
+          <p className="text-xs text-muted-foreground mb-3">Choose your preferred AI model</p>
+          <ModelPreferenceSelector value={preferences.default_model} onChange={(v) => updatePreference("default_model", v)} />
+        </SettingsSection>
+
+        {/* Writing Tone */}
+        <SettingsSection title="Writing Tone" icon={PenTool}>
+          <p className="text-xs text-muted-foreground mb-3">Set default tone for responses</p>
+          <WritingStyleSelector value={preferences.writing_style} onChange={(v) => updatePreference("writing_style", v)} />
+        </SettingsSection>
+
+        {/* AI Features */}
+        <SettingsSection title="AI Features" icon={Zap}>
+          <div className="space-y-1">
+            <SettingsToggle icon={Mic} label="Voice Input" description="Enable speech-to-text" checked={preferences.voice_input_enabled} onChange={(v) => updatePreference("voice_input_enabled", v)} />
+            <SettingsToggle icon={Volume2} label="Voice Output" description="Enable text-to-speech" checked={preferences.voice_enabled} onChange={(v) => updatePreference("voice_enabled", v)} />
+          </div>
+        </SettingsSection>
+
+        {/* Chat Features */}
+        <SettingsSection title="Chat Features" icon={MessageSquare}>
+          <div className="space-y-1">
+            <SettingsToggle icon={Globe} label="Web Search" description="Search the web for answers" checked={preferences.web_search_enabled} onChange={(v) => updatePreference("web_search_enabled", v)} />
+            <SettingsToggle icon={Sparkles} label="Image Generation" description="Generate images from text" checked={preferences.image_generation_enabled} onChange={(v) => updatePreference("image_generation_enabled", v)} />
+            <SettingsToggle icon={Code} label="Markdown Rendering" description="Format code and text" checked={preferences.markdown_enabled} onChange={(v) => updatePreference("markdown_enabled", v)} />
+          </div>
+        </SettingsSection>
+
+        {/* Message Display */}
+        <SettingsSection title="Message Display" icon={Eye}>
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground mb-2">Message Density</p>
+            <div className="grid grid-cols-3 gap-2">
+              {['compact', 'comfortable', 'spacious'].map((density) => (
+                <button key={density} onClick={() => updatePreference("message_density", density)}
+                  className={`p-2.5 rounded-2xl text-xs font-medium capitalize transition-colors active:scale-[0.98] ${
+                    preferences.message_density === density ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:text-foreground"
+                  }`}>
+                  {density}
+                </button>
+              ))}
+            </div>
+          </div>
+        </SettingsSection>
+
+        {/* Learning */}
+        <SettingsSection title="Learning" icon={Brain}>
+          <SettingsToggle icon={Brain} label="Study Mode" description="Enhanced learning features" checked={preferences.study_mode} onChange={(v) => updatePreference("study_mode", v)} />
+        </SettingsSection>
+
+        {/* Notifications */}
+        <SettingsSection title="Notifications" icon={Bell}>
+          <SettingsToggle icon={Bell} label="Push Notifications" description="Get notified about updates" checked={preferences.notifications_enabled} onChange={(v) => updatePreference("notifications_enabled", v)} />
+        </SettingsSection>
+
+        {/* Memory */}
+        <SettingsSection title="Your Memory" icon={Database}>
+          <p className="text-xs text-muted-foreground mb-4">Matrix AI remembers these facts to personalize responses.</p>
+          {memories.length === 0 ? (
+            <div className="text-center py-6 text-muted-foreground">
+              <Brain className="mx-auto mb-2 opacity-50" size={28} />
+              <p className="text-sm">No memories yet</p>
+              <p className="text-xs">Chat with Matrix AI to build your profile</p>
+            </div>
+          ) : (
+            <>
+              <div className="space-y-2 mb-4 max-h-[300px] overflow-y-auto">
+                {memories.slice(0, 10).map((memory) => (
+                  <div key={memory.id} className="flex items-start justify-between p-3 rounded-2xl bg-secondary">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[10px] bg-accent text-muted-foreground px-1.5 py-0.5 rounded-full">{memory.category}</span>
+                      </div>
+                      <p className="text-xs font-medium">{memory.memory_key}</p>
+                      <p className="text-[10px] text-muted-foreground truncate">{memory.memory_value}</p>
                     </div>
-                    {currentLang.code === lang.code && (
-                      <Check size={14} className="text-foreground" />
-                    )}
-                  </button>
+                    <Button variant="ghost" size="icon" onClick={() => deleteMemory(memory.id)} className="flex-shrink-0 h-8 w-8 rounded-full text-destructive hover:bg-destructive/10">
+                      <Trash2 size={14} />
+                    </Button>
+                  </div>
                 ))}
               </div>
-            </SettingsSection>
-
-            <SettingsSection title="Appearance" icon={Palette}>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 rounded-lg bg-secondary">
-                  <div className="flex items-center gap-3">
-                    {theme === 'dark' ? <Moon size={18} className="text-muted-foreground" /> : <Sun size={18} className="text-muted-foreground" />}
-                    <div>
-                      <p className="text-sm font-medium">Dark Mode</p>
-                      <p className="text-xs text-muted-foreground">Switch theme</p>
-                    </div>
-                  </div>
-                  <Switch
-                    checked={theme === 'dark'}
-                    onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
-                  />
-                </div>
-                
-                <div className="p-3 rounded-lg bg-secondary">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <Eye size={18} className="text-muted-foreground" />
-                      <div>
-                        <p className="text-sm font-medium">Font Size</p>
-                        <p className="text-xs text-muted-foreground">{preferences.font_size}px</p>
-                      </div>
-                    </div>
-                  </div>
-                  <Slider
-                    value={[preferences.font_size]}
-                    onValueChange={([v]) => updatePreference("font_size", v)}
-                    min={12}
-                    max={20}
-                    step={1}
-                    className="w-full"
-                  />
-                </div>
-              </div>
-            </SettingsSection>
-
-            <SettingsSection title="Notifications" icon={Bell}>
-              <SettingsToggle
-                icon={Bell}
-                label="Push Notifications"
-                description="Get notified about updates"
-                checked={preferences.notifications_enabled}
-                onChange={(v) => updatePreference("notifications_enabled", v)}
-              />
-            </SettingsSection>
-          </TabsContent>
-
-          {/* AI Tab */}
-          <TabsContent value="ai" className="space-y-4">
-            <SettingsSection title="Default AI Model" icon={Sparkles}>
-              <p className="text-xs text-muted-foreground mb-3">
-                Choose your preferred AI model
-              </p>
-              <ModelPreferenceSelector
-                value={preferences.default_model}
-                onChange={(v) => updatePreference("default_model", v)}
-              />
-            </SettingsSection>
-
-            <SettingsSection title="Writing Tone" icon={PenTool}>
-              <p className="text-xs text-muted-foreground mb-3">
-                Set default tone for responses
-              </p>
-              <WritingStyleSelector
-                value={preferences.writing_style}
-                onChange={(v) => updatePreference("writing_style", v)}
-              />
-            </SettingsSection>
-
-            <SettingsSection title="AI Features" icon={Zap}>
-              <div className="space-y-1">
-                <SettingsToggle
-                  icon={Mic}
-                  label="Voice Input"
-                  description="Enable speech-to-text"
-                  checked={preferences.voice_input_enabled}
-                  onChange={(v) => updatePreference("voice_input_enabled", v)}
-                />
-                <SettingsToggle
-                  icon={Volume2}
-                  label="Voice Output"
-                  description="Enable text-to-speech"
-                  checked={preferences.voice_enabled}
-                  onChange={(v) => updatePreference("voice_enabled", v)}
-                />
-              </div>
-            </SettingsSection>
-          </TabsContent>
-
-          {/* Chat Tab */}
-          <TabsContent value="chat" className="space-y-4">
-            <SettingsSection title="Chat Features" icon={MessageSquare}>
-              <div className="space-y-1">
-                <SettingsToggle
-                  icon={Globe}
-                  label="Web Search"
-                  description="Search the web for answers"
-                  checked={preferences.web_search_enabled}
-                  onChange={(v) => updatePreference("web_search_enabled", v)}
-                />
-                <SettingsToggle
-                  icon={Sparkles}
-                  label="Image Generation"
-                  description="Generate images from text"
-                  checked={preferences.image_generation_enabled}
-                  onChange={(v) => updatePreference("image_generation_enabled", v)}
-                />
-                <SettingsToggle
-                  icon={Code}
-                  label="Markdown Rendering"
-                  description="Format code and text"
-                  checked={preferences.markdown_enabled}
-                  onChange={(v) => updatePreference("markdown_enabled", v)}
-                />
-              </div>
-            </SettingsSection>
-
-            <SettingsSection title="Message Display" icon={Eye}>
-              <div className="space-y-2">
-                <p className="text-xs text-muted-foreground mb-2">Message Density</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {['compact', 'comfortable', 'spacious'].map((density) => (
-                    <button
-                      key={density}
-                      onClick={() => updatePreference("message_density", density)}
-                      className={`p-2 rounded-lg text-xs font-medium capitalize transition-colors ${
-                        preferences.message_density === density
-                          ? "bg-foreground text-background"
-                          : "bg-secondary text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {density}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </SettingsSection>
-
-            <SettingsSection title="Learning" icon={Brain}>
-              <SettingsToggle
-                icon={Brain}
-                label="Study Mode"
-                description="Enhanced learning features"
-                checked={preferences.study_mode}
-                onChange={(v) => updatePreference("study_mode", v)}
-              />
-            </SettingsSection>
-          </TabsContent>
-
-          {/* Memory Tab */}
-          <TabsContent value="memory" className="space-y-4">
-            <SettingsSection title="Your Memory" icon={Database}>
-              <p className="text-xs text-muted-foreground mb-4">
-                Matrix AI remembers these facts to personalize responses.
-              </p>
-
-              {memories.length === 0 ? (
-                <div className="text-center py-6 text-muted-foreground">
-                  <Brain className="mx-auto mb-2 opacity-50" size={28} />
-                  <p className="text-sm">No memories yet</p>
-                  <p className="text-xs">Chat with Matrix AI to build your profile</p>
-                </div>
-              ) : (
-                <>
-                  <div className="space-y-2 mb-4 max-h-[300px] overflow-y-auto">
-                    {memories.slice(0, 10).map((memory) => (
-                      <div
-                        key={memory.id}
-                        className="flex items-start justify-between p-2.5 rounded-lg bg-secondary"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[10px] bg-foreground/10 text-muted-foreground px-1.5 py-0.5 rounded">
-                              {memory.category}
-                            </span>
-                          </div>
-                          <p className="text-xs font-medium">{memory.memory_key}</p>
-                          <p className="text-[10px] text-muted-foreground truncate">
-                            {memory.memory_value}
-                          </p>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => deleteMemory(memory.id)}
-                          className="flex-shrink-0 h-7 w-7 text-destructive hover:bg-destructive/10"
-                        >
-                          <Trash2 size={12} />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-
-                  {memories.length > 0 && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full text-destructive border-destructive/30 hover:bg-destructive/10"
-                      onClick={clearAllMemories}
-                    >
-                      <Trash2 size={12} className="mr-2" />
-                      Clear All Memories
-                    </Button>
-                  )}
-                </>
+              {memories.length > 0 && (
+                <Button variant="outline" size="sm" className="w-full text-destructive border-destructive/30 hover:bg-destructive/10 rounded-full" onClick={clearAllMemories}>
+                  <Trash2 size={14} className="mr-2" /> Clear All Memories
+                </Button>
               )}
-            </SettingsSection>
+            </>
+          )}
+        </SettingsSection>
 
-            <SettingsSection title="Privacy & Data" icon={Shield}>
-              <div className="space-y-2">
-                <button 
-                  onClick={exportData}
-                  className="w-full flex items-center justify-between p-2.5 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors text-left"
-                >
-                  <div className="flex items-center gap-2">
-                    <Download size={14} className="text-muted-foreground" />
-                    <span className="text-xs">Export My Data</span>
-                  </div>
-                  <ExternalLink size={12} className="text-muted-foreground" />
-                </button>
-                <button className="w-full flex items-center justify-between p-2.5 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors text-left">
-                  <div className="flex items-center gap-2">
-                    <Trash2 size={14} className="text-destructive" />
-                    <span className="text-xs">Delete All Conversations</span>
-                  </div>
-                </button>
+        {/* Privacy & Data */}
+        <SettingsSection title="Privacy & Data" icon={Shield}>
+          <div className="space-y-2">
+            <button onClick={exportData}
+              className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-secondary hover:bg-accent transition-colors text-left active:scale-[0.98]">
+              <div className="flex items-center gap-3">
+                <Download size={18} className="text-muted-foreground" />
+                <span className="text-sm">Export My Data</span>
               </div>
-            </SettingsSection>
-          </TabsContent>
-        </Tabs>
+              <ExternalLink size={14} className="text-muted-foreground" />
+            </button>
+            <button className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-secondary hover:bg-accent transition-colors text-left active:scale-[0.98]">
+              <div className="flex items-center gap-3">
+                <Trash2 size={18} className="text-destructive" />
+                <span className="text-sm">Delete All Conversations</span>
+              </div>
+            </button>
+          </div>
+        </SettingsSection>
 
-        <div className="mt-6 text-center">
-          <button 
-            onClick={() => navigate("/help")}
-            className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <HelpCircle size={12} />
-            Need help? Visit our Help Center
+        <div className="text-center pt-4">
+          <button onClick={() => navigate("/help")}
+            className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors active:scale-95">
+            <HelpCircle size={14} /> Need help? Visit our Help Center
           </button>
         </div>
       </div>
-      <BottomNavBar />
     </div>
   );
 }

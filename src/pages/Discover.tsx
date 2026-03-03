@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { BottomNavBar } from "@/components/BottomNavBar";
 import {
   ArrowLeft, ArrowRight, MessageSquare, Image as ImageIcon, Mic,
   Globe, Brain, Sparkles, BookOpen, Code, Calculator,
-  Mail, FileText, Languages, Lightbulb, Music, PenTool, Play,
-  Zap
+  Mail, FileText, Languages, Lightbulb, Music, PenTool, Play, Zap
 } from "lucide-react";
 
 interface FeatureDemo {
@@ -59,47 +57,34 @@ export default function Discover() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background pb-16 md:pb-0">
+    <div className="flex flex-col min-h-screen bg-background">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
         <div className="max-w-4xl mx-auto flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate("/chat")}
-            className="h-9 w-9"
-          >
-            <ArrowLeft size={18} />
+          <Button variant="ghost" size="icon" onClick={() => navigate("/chat")} className="h-10 w-10 rounded-full active:bg-accent">
+            <ArrowLeft size={20} />
           </Button>
-          <h1 className="text-lg font-semibold text-foreground">Discover</h1>
+          <h1 className="text-lg font-medium text-foreground">Discover</h1>
         </div>
       </div>
 
       <div className="flex-1 p-4 max-w-4xl mx-auto w-full">
         {/* Hero */}
         <div className="text-center py-8 mb-4">
-          <h2 className="text-2xl md:text-3xl font-semibold mb-2">
-            What can Matrix AI do for you?
-          </h2>
+          <h2 className="text-2xl font-medium mb-2">What can Matrix AI do?</h2>
           <p className="text-muted-foreground text-sm max-w-lg mx-auto">
-            From writing essays to creating images, translating languages to solving math — 
-            discover all the ways Matrix AI can help you.
+            From writing essays to creating images, translating languages to solving math — discover all the ways Matrix AI can help.
           </p>
         </div>
 
-        {/* Category Filter */}
-        <div className="mb-6 overflow-x-auto pb-2 -mx-4 px-4">
-          <div className="flex gap-1.5 min-w-max">
+        {/* Category Chips - horizontal scroll */}
+        <div className="mb-6 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-none">
+          <div className="flex gap-2 min-w-max">
             {CATEGORIES.map((category) => (
-              <button
-                key={category.id}
-                onClick={() => setSelectedCategory(category.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                  selectedCategory === category.id
-                    ? "bg-foreground text-background"
-                    : "bg-secondary text-muted-foreground hover:text-foreground"
-                }`}
-              >
+              <button key={category.id} onClick={() => setSelectedCategory(category.id)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors active:scale-[0.95] ${
+                  selectedCategory === category.id ? "bg-foreground text-background" : "bg-secondary text-muted-foreground hover:text-foreground"
+                }`}>
                 {category.label}
               </button>
             ))}
@@ -109,12 +94,9 @@ export default function Discover() {
         {/* Features Grid */}
         <div className="grid gap-3 sm:grid-cols-2">
           {filteredFeatures.map((feature) => (
-            <div
-              key={feature.id}
-              className="group p-4 rounded-lg bg-background border border-border hover:bg-secondary transition-colors"
-            >
+            <div key={feature.id} className="group p-4 rounded-2xl bg-background border border-border hover:bg-secondary transition-colors">
               <div className="flex items-start gap-3 mb-3">
-                <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground flex-shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-secondary flex items-center justify-center text-muted-foreground flex-shrink-0">
                   {feature.icon}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -123,19 +105,13 @@ export default function Discover() {
                 </div>
               </div>
               
-              <div className="p-2.5 rounded-md bg-secondary mb-3">
+              <div className="p-3 rounded-xl bg-secondary mb-3">
                 <p className="text-[10px] text-muted-foreground mb-0.5">Try this:</p>
                 <p className="text-xs italic line-clamp-2">"{feature.examplePrompt}"</p>
               </div>
 
-              <Button
-                onClick={() => handleTryFeature(feature)}
-                variant="outline"
-                size="sm"
-                className="w-full text-xs"
-              >
-                <Play size={12} className="mr-1.5" />
-                Try it now
+              <Button onClick={() => handleTryFeature(feature)} variant="outline" size="sm" className="w-full text-xs rounded-full h-9 active:scale-[0.98]">
+                <Play size={12} className="mr-1.5" /> Try it now
                 <ArrowRight size={12} className="ml-auto" />
               </Button>
             </div>
@@ -143,19 +119,15 @@ export default function Discover() {
         </div>
 
         {/* CTA */}
-        <div className="mt-8 p-5 rounded-lg bg-secondary border border-border text-center">
+        <div className="mt-8 p-6 rounded-2xl bg-secondary border border-border text-center">
           <Zap size={24} className="mx-auto mb-2 text-muted-foreground" />
-          <h3 className="text-sm font-semibold mb-1">Ready to explore?</h3>
-          <p className="text-xs text-muted-foreground mb-3">
-            All features are completely free. No limits, no premium tiers.
-          </p>
-          <Button onClick={() => navigate("/chat")} size="sm" className="rounded-full">
-            Start chatting with Matrix AI
-            <ArrowRight size={14} className="ml-1.5" />
+          <h3 className="text-sm font-medium mb-1">Ready to explore?</h3>
+          <p className="text-xs text-muted-foreground mb-3">All features are completely free.</p>
+          <Button onClick={() => navigate("/chat")} size="sm" className="rounded-full h-10 px-6">
+            Start chatting <ArrowRight size={16} className="ml-1.5" />
           </Button>
         </div>
       </div>
-      <BottomNavBar />
     </div>
   );
 }
