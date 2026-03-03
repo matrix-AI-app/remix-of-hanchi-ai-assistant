@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Settings from "./pages/Settings";
@@ -12,22 +13,53 @@ import Projects from "./pages/Projects";
 import Apps from "./pages/Apps";
 import StoryStudio from "./pages/StoryStudio";
 
-const App = () => (
-  <Routes>
-    <Route path="/" element={<Auth />} />
-    <Route path="/chat" element={<Index />} />
-    <Route path="/auth" element={<Auth />} />
-    <Route path="/settings" element={<Settings />} />
-    <Route path="/profile" element={<Profile />} />
-    <Route path="/prompts" element={<Prompts />} />
-    <Route path="/help" element={<Help />} />
-    <Route path="/discover" element={<Discover />} />
-    <Route path="/custom-gpt" element={<CustomGPT />} />
-    <Route path="/projects" element={<Projects />} />
-    <Route path="/apps" element={<Apps />} />
-    <Route path="/story-studio" element={<StoryStudio />} />
-    <Route path="*" element={<NotFound />} />
-  </Routes>
+const pageVariants = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -8 },
+};
+
+const pageTransition = {
+  type: "tween" as const,
+  ease: "easeInOut" as const,
+  duration: 0.2,
+};
+
+const AnimatedPage = ({ children }: { children: React.ReactNode }) => (
+  <motion.div
+    variants={pageVariants}
+    initial="initial"
+    animate="animate"
+    exit="exit"
+    transition={pageTransition}
+    className="h-full"
+  >
+    {children}
+  </motion.div>
 );
+
+const App = () => {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<Auth />} />
+        <Route path="/chat" element={<Index />} />
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/settings" element={<AnimatedPage><Settings /></AnimatedPage>} />
+        <Route path="/profile" element={<AnimatedPage><Profile /></AnimatedPage>} />
+        <Route path="/prompts" element={<AnimatedPage><Prompts /></AnimatedPage>} />
+        <Route path="/help" element={<AnimatedPage><Help /></AnimatedPage>} />
+        <Route path="/discover" element={<AnimatedPage><Discover /></AnimatedPage>} />
+        <Route path="/custom-gpt" element={<AnimatedPage><CustomGPT /></AnimatedPage>} />
+        <Route path="/projects" element={<AnimatedPage><Projects /></AnimatedPage>} />
+        <Route path="/apps" element={<AnimatedPage><Apps /></AnimatedPage>} />
+        <Route path="/story-studio" element={<AnimatedPage><StoryStudio /></AnimatedPage>} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </AnimatePresence>
+  );
+};
 
 export default App;
