@@ -14,7 +14,7 @@ import { SmartReplySuggestions } from "@/components/SmartReplySuggestions";
 import { AIModelSelector } from "@/components/AIModelSelector";
 import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
-import { Menu, ImagePlus, Lightbulb, FileText, MoreHorizontal, Square, Mic, Columns, Plus } from "lucide-react";
+import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -196,8 +196,8 @@ export default function Index() {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="text-center animate-fade-in">
-          <div className="w-10 h-10 rounded-full bg-foreground flex items-center justify-center mx-auto mb-3">
-            <span className="text-lg font-semibold text-background">M</span>
+          <div className="w-12 h-12 rounded-full bg-foreground flex items-center justify-center mx-auto mb-3">
+            <span className="text-xl font-medium text-background">M</span>
           </div>
           <p className="text-sm text-muted-foreground">Loading...</p>
         </div>
@@ -209,6 +209,7 @@ export default function Index() {
 
   const lastAIMessage = getLastAIMessage();
   const showEmptyState = messages.length === 0 && !isCreatingConversation;
+  const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User";
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -233,8 +234,9 @@ export default function Index() {
         />
       )}
       
+      {/* Scrim overlay for sidebar */}
       {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/30 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />
+        <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />
       )}
       
       <AppSidebar
@@ -251,15 +253,15 @@ export default function Index() {
       />
 
       <div className="flex-1 flex flex-col relative w-full max-w-full">
-        {/* Header - minimal like ChatGPT */}
-        <header className="h-12 flex items-center justify-between px-3 md:px-4 z-20 bg-background">
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="rounded-full h-9 w-9 text-muted-foreground">
-              <Menu size={20} />
+        {/* Android-style top app bar */}
+        <header className="h-14 flex items-center justify-between px-2 md:px-4 z-20 bg-background border-b border-border">
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="rounded-full h-10 w-10 text-foreground active:bg-accent">
+              <Menu size={22} />
             </Button>
             
             {activeCustomGPT ? (
-              <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-accent text-sm">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary text-sm">
                 <span className="font-medium text-foreground text-sm">{activeCustomGPT.name}</span>
                 <button onClick={() => setActiveCustomGPT(null)} className="text-muted-foreground hover:text-foreground ml-1 text-xs">×</button>
               </div>
@@ -270,12 +272,12 @@ export default function Index() {
           
           <div className="flex items-center gap-1">
             {messages.length > 0 && (
-              <Button variant="ghost" size="icon" onClick={handleOpenCanvas} className="rounded-full h-8 w-8 text-muted-foreground hover:text-foreground" title="Canvas">
-                <Columns size={16} />
+              <Button variant="ghost" size="icon" onClick={handleOpenCanvas} className="rounded-full h-10 w-10 text-muted-foreground active:bg-accent" title="Canvas">
+                <Columns size={20} />
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-full h-8 w-8 text-muted-foreground hover:text-foreground" title="New chat">
-              <Plus size={18} />
+            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-full h-10 w-10 text-muted-foreground active:bg-accent" title="New chat">
+              <Plus size={22} />
             </Button>
           </div>
         </header>
@@ -284,25 +286,33 @@ export default function Index() {
         <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth">
           <AnimatePresence mode="wait">
             {showEmptyState ? (
-              <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-4"
+              <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-6"
                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
                 
-                <h1 className="text-2xl md:text-3xl font-semibold text-foreground mb-6 text-center">
-                  What can I help with?
+                {/* Logo */}
+                <div className="w-14 h-14 rounded-full bg-foreground flex items-center justify-center mb-5">
+                  <span className="text-2xl font-medium text-background">M</span>
+                </div>
+
+                <h1 className="text-2xl font-medium text-foreground mb-2 text-center">
+                  Hi, {userName}
                 </h1>
+                <p className="text-base text-muted-foreground mb-8 text-center">
+                  How can I help you today?
+                </p>
                 
-                {/* Quick suggestion pills - ChatGPT style */}
-                <div className="flex flex-wrap gap-2.5 justify-center mb-auto">
+                {/* Android-style suggestion chips in 2-column grid */}
+                <div className="grid grid-cols-2 gap-3 w-full max-w-sm">
                   {[
-                    { icon: <ImagePlus className="w-4 h-4 text-green-600" />, label: "Create image", action: () => handleSend("Create an image of a beautiful landscape") },
-                    { icon: <Lightbulb className="w-4 h-4 text-amber-500" />, label: "Brainstorm", action: () => handleSend("Help me brainstorm ideas") },
-                    { icon: <FileText className="w-4 h-4 text-orange-500" />, label: "Summarize text", action: () => handleSend("Summarize this text for me:") },
-                    { icon: <MoreHorizontal className="w-4 h-4 text-muted-foreground" />, label: "More", action: () => navigate("/prompts") },
+                    { icon: <ImagePlus className="w-5 h-5" />, label: "Create image", action: () => handleSend("Create an image of a beautiful landscape") },
+                    { icon: <Lightbulb className="w-5 h-5" />, label: "Brainstorm", action: () => handleSend("Help me brainstorm ideas") },
+                    { icon: <FileText className="w-5 h-5" />, label: "Write text", action: () => handleSend("Help me write an essay") },
+                    { icon: <Code className="w-5 h-5" />, label: "Write code", action: () => handleSend("Help me write code") },
                   ].map((item, i) => (
                     <button key={i} onClick={item.action} disabled={isLoading || isGeneratingImage}
-                      className="flex items-center gap-2.5 px-5 py-2.5 rounded-full border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all active:scale-95">
-                      {item.icon}
-                      <span>{item.label}</span>
+                      className="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-border text-sm text-foreground hover:bg-accent active:bg-accent/80 active:scale-[0.98] transition-all">
+                      <span className="text-muted-foreground">{item.icon}</span>
+                      <span className="font-medium">{item.label}</span>
                     </button>
                   ))}
                 </div>
@@ -328,13 +338,13 @@ export default function Index() {
                 
                 {isLoading && (
                   <div className="flex items-center gap-3 mb-4 py-2">
-                    <div className="w-7 h-7 rounded-full bg-foreground flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-semibold text-background">M</span>
+                    <div className="w-8 h-8 rounded-full bg-foreground flex items-center justify-center flex-shrink-0">
+                      <span className="text-xs font-medium text-background">M</span>
                     </div>
                     <ThinkingIndicatorV2 />
                     {isStreaming && (
                       <Button variant="outline" size="sm" onClick={stopGeneration}
-                        className="ml-auto flex items-center gap-1.5 rounded-full text-xs h-7 px-3">
+                        className="ml-auto flex items-center gap-1.5 rounded-full text-xs h-8 px-4 active:scale-95">
                         <Square size={8} className="fill-current" /> Stop
                       </Button>
                     )}
@@ -351,8 +361,8 @@ export default function Index() {
           </AnimatePresence>
         </div>
 
-        {/* Input - always at bottom */}
-        <div className="px-4 md:px-6 pb-4 pt-2 bg-background">
+        {/* Input - pinned to bottom */}
+        <div className="px-4 md:px-6 pb-4 pt-2 bg-background safe-area-bottom">
           <div className="max-w-3xl mx-auto">
             <FloatingInputV2
               onSend={handleSend}

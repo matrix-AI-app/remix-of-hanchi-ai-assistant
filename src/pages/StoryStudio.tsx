@@ -1,22 +1,21 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, BookOpen, Sparkles, Copy, Download, RefreshCw, Check, Loader2 } from "lucide-react";
+import { ArrowLeft, BookOpen, Sparkles, Copy, Download, RefreshCw, Check, Loader2, Wand2, Sword, Rocket, Search as SearchIcon, Ghost, Drama, Laugh, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BottomNavBar } from "@/components/BottomNavBar";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { MarkdownMessage } from "@/components/MarkdownMessage";
 
 const genres = [
-  { value: "fantasy", label: "Fantasy", emoji: "🧙" },
-  { value: "sci-fi", label: "Sci-Fi", emoji: "🚀" },
-  { value: "romance", label: "Romance", emoji: "💕" },
-  { value: "mystery", label: "Mystery", emoji: "🔍" },
-  { value: "horror", label: "Horror", emoji: "👻" },
-  { value: "adventure", label: "Adventure", emoji: "⚔️" },
-  { value: "drama", label: "Drama", emoji: "🎭" },
-  { value: "comedy", label: "Comedy", emoji: "😂" },
+  { value: "fantasy", label: "Fantasy", icon: Wand2 },
+  { value: "sci-fi", label: "Sci-Fi", icon: Rocket },
+  { value: "romance", label: "Romance", icon: Heart },
+  { value: "mystery", label: "Mystery", icon: SearchIcon },
+  { value: "horror", label: "Horror", icon: Ghost },
+  { value: "adventure", label: "Adventure", icon: Sword },
+  { value: "drama", label: "Drama", icon: Drama },
+  { value: "comedy", label: "Comedy", icon: Laugh },
 ];
 
 const lengths = [
@@ -104,7 +103,6 @@ Requirements:
           if (line.startsWith("data: ")) {
             const data = line.slice(6);
             if (data === "[DONE]") continue;
-
             try {
               const parsed = JSON.parse(data);
               const content = parsed.choices?.[0]?.delta?.content;
@@ -118,11 +116,7 @@ Requirements:
       }
     } catch (error) {
       console.error("Story generation error:", error);
-      toast({
-        title: "Failed to generate story",
-        description: "Please try again.",
-        variant: "destructive",
-      });
+      toast({ title: "Failed to generate story", description: "Please try again.", variant: "destructive" });
     } finally {
       setIsGenerating(false);
     }
@@ -149,20 +143,16 @@ Requirements:
   };
 
   return (
-    <motion.div
-      className="min-h-screen bg-background pb-16 md:pb-0"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-    >
+    <motion.div className="min-h-screen bg-background" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       {/* Header */}
       <header className="h-14 flex items-center justify-between px-4 md:px-6 border-b border-border bg-background sticky top-0 z-20">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/chat")} className="h-9 w-9">
-            <ArrowLeft size={18} />
+          <Button variant="ghost" size="icon" onClick={() => navigate("/chat")} className="h-10 w-10 rounded-full active:bg-accent">
+            <ArrowLeft size={20} />
           </Button>
           <div className="flex items-center gap-2">
-            <BookOpen size={16} className="text-muted-foreground" />
-            <span className="font-semibold text-sm text-foreground">Story Studio</span>
+            <BookOpen size={18} className="text-muted-foreground" />
+            <span className="font-medium text-sm text-foreground">Story Studio</span>
           </div>
         </div>
       </header>
@@ -172,51 +162,43 @@ Requirements:
           {/* Controls Panel */}
           <div className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-foreground mb-1">Create Your Story</h2>
-              <p className="text-sm text-muted-foreground">Configure your story and let AI craft it for you</p>
+              <h2 className="text-lg font-medium text-foreground mb-1">Create Your Story</h2>
+              <p className="text-sm text-muted-foreground">Configure and let AI craft it</p>
             </div>
 
-            {/* Genre */}
+            {/* Genre - icons instead of emojis */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">Genre</label>
               <div className="grid grid-cols-4 gap-2">
-                {genres.map((g) => (
-                  <button
-                    key={g.value}
-                    onClick={() => setGenre(g.value)}
-                    className={`p-2.5 rounded-lg text-center transition-colors border ${
-                      genre === g.value
-                        ? "bg-secondary border-foreground/20"
-                        : "bg-background border-border text-muted-foreground hover:bg-secondary"
-                    }`}
-                  >
-                    <span className="text-lg block">{g.emoji}</span>
-                    <span className="text-[10px] font-medium">{g.label}</span>
-                  </button>
-                ))}
+                {genres.map((g) => {
+                  const Icon = g.icon;
+                  return (
+                    <button key={g.value} onClick={() => setGenre(g.value)}
+                      className={`p-2.5 rounded-2xl text-center transition-colors border active:scale-[0.95] ${
+                        genre === g.value ? "bg-secondary border-foreground/20" : "bg-background border-border text-muted-foreground hover:bg-secondary"
+                      }`}>
+                      <Icon size={20} className="mx-auto mb-1" />
+                      <span className="text-[10px] font-medium block">{g.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Theme */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">Theme / Topic</label>
-              <input
-                value={theme}
-                onChange={(e) => setTheme(e.target.value)}
+              <input value={theme} onChange={(e) => setTheme(e.target.value)}
                 placeholder="e.g., A lost artifact with hidden powers"
-                className="w-full h-10 px-3 bg-secondary rounded-lg border border-border focus:border-foreground/30 focus:outline-none text-foreground text-sm"
-              />
+                className="w-full h-11 px-4 bg-secondary rounded-2xl border border-border focus:border-foreground/30 focus:outline-none text-foreground text-sm" />
             </div>
 
             {/* Setting */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">Setting (optional)</label>
-              <input
-                value={setting}
-                onChange={(e) => setSetting(e.target.value)}
+              <input value={setting} onChange={(e) => setSetting(e.target.value)}
                 placeholder="e.g., Futuristic underwater city"
-                className="w-full h-10 px-3 bg-secondary rounded-lg border border-border focus:border-foreground/30 focus:outline-none text-foreground text-sm"
-              />
+                className="w-full h-11 px-4 bg-secondary rounded-2xl border border-border focus:border-foreground/30 focus:outline-none text-foreground text-sm" />
             </div>
 
             {/* Length */}
@@ -224,16 +206,11 @@ Requirements:
               <label className="text-sm font-medium text-foreground">Length</label>
               <div className="grid grid-cols-3 gap-2">
                 {lengths.map((l) => (
-                  <button
-                    key={l.value}
-                    onClick={() => setLength(l.value)}
-                    className={`p-2.5 rounded-lg text-center transition-colors border ${
-                      length === l.value
-                        ? "bg-secondary border-foreground/20"
-                        : "bg-background border-border text-muted-foreground hover:bg-secondary"
-                    }`}
-                  >
-                    <span className="text-xs font-semibold block">{l.label}</span>
+                  <button key={l.value} onClick={() => setLength(l.value)}
+                    className={`p-2.5 rounded-2xl text-center transition-colors border active:scale-[0.95] ${
+                      length === l.value ? "bg-secondary border-foreground/20" : "bg-background border-border text-muted-foreground hover:bg-secondary"
+                    }`}>
+                    <span className="text-xs font-medium block">{l.label}</span>
                     <span className="text-[10px]">{l.desc}</span>
                   </button>
                 ))}
@@ -243,11 +220,8 @@ Requirements:
             {/* Characters */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">Main Characters</label>
-              <select
-                value={characters}
-                onChange={(e) => setCharacters(e.target.value)}
-                className="w-full h-10 px-3 bg-secondary rounded-lg border border-border focus:border-foreground/30 focus:outline-none text-foreground text-sm"
-              >
+              <select value={characters} onChange={(e) => setCharacters(e.target.value)}
+                className="w-full h-11 px-4 bg-secondary rounded-2xl border border-border focus:border-foreground/30 focus:outline-none text-foreground text-sm">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <option key={n} value={n}>{n} character{n > 1 ? "s" : ""}</option>
                 ))}
@@ -259,15 +233,10 @@ Requirements:
               <label className="text-sm font-medium text-foreground">Tone</label>
               <div className="flex flex-wrap gap-2">
                 {tones.map((t) => (
-                  <button
-                    key={t.value}
-                    onClick={() => setTone(t.value)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors border ${
-                      tone === t.value
-                        ? "bg-foreground text-background border-foreground"
-                        : "bg-background border-border text-muted-foreground hover:bg-secondary"
-                    }`}
-                  >
+                  <button key={t.value} onClick={() => setTone(t.value)}
+                    className={`px-3.5 py-2 rounded-full text-xs font-medium transition-colors border active:scale-[0.95] ${
+                      tone === t.value ? "bg-foreground text-background border-foreground" : "bg-background border-border text-muted-foreground hover:bg-secondary"
+                    }`}>
                     {t.label}
                   </button>
                 ))}
@@ -275,21 +244,12 @@ Requirements:
             </div>
 
             {/* Generate Button */}
-            <Button
-              onClick={handleGenerate}
-              disabled={isGenerating || !theme.trim()}
-              className="w-full h-11 rounded-lg font-medium text-sm"
-            >
+            <Button onClick={handleGenerate} disabled={isGenerating || !theme.trim()}
+              className="w-full h-12 rounded-full font-medium text-sm active:scale-[0.98]">
               {isGenerating ? (
-                <>
-                  <Loader2 size={20} className="animate-spin mr-2" />
-                  Generating...
-                </>
+                <><Loader2 size={20} className="animate-spin mr-2" /> Generating...</>
               ) : (
-                <>
-                  <Sparkles size={20} className="mr-2" />
-                  Generate Story
-                </>
+                <><Sparkles size={20} className="mr-2" /> Generate Story</>
               )}
             </Button>
           </div>
@@ -298,59 +258,41 @@ Requirements:
           <div className="min-h-[400px]">
             <AnimatePresence mode="wait">
               {story ? (
-                <motion.div
-                  key="story"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-4"
-                >
-                  {/* Actions */}
+                <motion.div key="story" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">
-                      ~{story.split(/\s+/).length} words
-                    </span>
+                    <span className="text-sm text-muted-foreground">~{story.split(/\s+/).length} words</span>
                     <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5 text-xs">
-                        {copied ? <Check size={14} /> : <Copy size={14} />}
-                        {copied ? "Copied" : "Copy"}
+                      <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5 text-xs rounded-full">
+                        {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy"}
                       </Button>
-                      <Button variant="outline" size="sm" onClick={handleDownload} className="gap-1.5 text-xs">
+                      <Button variant="outline" size="sm" onClick={handleDownload} className="gap-1.5 text-xs rounded-full">
                         <Download size={14} /> Download
                       </Button>
-                      <Button variant="outline" size="sm" onClick={handleGenerate} disabled={isGenerating} className="gap-1.5 text-xs">
+                      <Button variant="outline" size="sm" onClick={handleGenerate} disabled={isGenerating} className="gap-1.5 text-xs rounded-full">
                         <RefreshCw size={14} className={isGenerating ? "animate-spin" : ""} /> Regenerate
                       </Button>
                     </div>
                   </div>
-
-                  {/* Story Content */}
-                  <div className="bg-background rounded-lg border border-border p-5 md:p-6">
+                  <div className="bg-background rounded-2xl border border-border p-5 md:p-6">
                     <div className="prose prose-sm max-w-none dark:prose-invert" style={{ lineHeight: 1.8, fontSize: "16px" }}>
                       <MarkdownMessage content={story} />
                     </div>
                   </div>
                 </motion.div>
               ) : (
-                <motion.div
-                  key="empty"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="h-full flex flex-col items-center justify-center text-center py-20"
-                >
-                  <div className="w-12 h-12 rounded-lg bg-secondary flex items-center justify-center mb-3">
+                <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                  className="h-full flex flex-col items-center justify-center text-center py-20">
+                  <div className="w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center mb-3">
                     <BookOpen size={24} className="text-muted-foreground" />
                   </div>
-                  <h3 className="text-sm font-semibold text-foreground mb-1">Your story awaits</h3>
-                  <p className="text-sm text-muted-foreground max-w-sm">
-                    Choose a genre, enter a theme, and let Matrix AI craft a unique story for you.
-                  </p>
+                  <h3 className="text-sm font-medium text-foreground mb-1">Your story awaits</h3>
+                  <p className="text-sm text-muted-foreground max-w-sm">Choose a genre, enter a theme, and let Matrix AI craft a unique story for you.</p>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
         </div>
       </main>
-      <BottomNavBar />
     </motion.div>
   );
 }

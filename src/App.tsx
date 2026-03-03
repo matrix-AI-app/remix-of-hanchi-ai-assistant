@@ -14,7 +14,7 @@ import Apps from "./pages/Apps";
 import StoryStudio from "./pages/StoryStudio";
 
 const pageVariants = {
-  initial: { opacity: 0, y: 8 },
+  initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -8 },
 };
@@ -22,7 +22,7 @@ const pageVariants = {
 const pageTransition = {
   type: "tween" as const,
   ease: "easeInOut" as const,
-  duration: 0.2,
+  duration: 0.25,
 };
 
 const AnimatedPage = ({ children }: { children: React.ReactNode }) => (
@@ -44,9 +44,9 @@ const App = () => {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<Auth />} />
+        <Route path="/" element={<Navigate to="/chat" replace />} />
         <Route path="/chat" element={<Index />} />
-        <Route path="/auth" element={<Auth />} />
+        <Route path="/auth" element={<AnimatedPage><Auth /></AnimatedPage>} />
         <Route path="/settings" element={<AnimatedPage><Settings /></AnimatedPage>} />
         <Route path="/profile" element={<AnimatedPage><Profile /></AnimatedPage>} />
         <Route path="/prompts" element={<AnimatedPage><Prompts /></AnimatedPage>} />

@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { BottomNavBar } from "@/components/BottomNavBar";
 import { 
   ArrowLeft, Search, Code, 
   MessageSquare, Sparkles, PenTool, GraduationCap,
@@ -102,51 +101,38 @@ export default function Prompts() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background pb-16 md:pb-0">
+    <div className="flex flex-col min-h-screen bg-background">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background border-b border-border py-3 px-4 md:px-6">
         <div className="max-w-6xl mx-auto flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/chat")} className="h-9 w-9">
-            <ArrowLeft size={18} />
+          <Button variant="ghost" size="icon" onClick={() => navigate("/chat")} className="h-10 w-10 rounded-full active:bg-accent">
+            <ArrowLeft size={20} />
           </Button>
-          <div className="flex-1">
-            <h1 className="text-lg font-semibold">Prompt Library</h1>
-          </div>
+          <h1 className="text-lg font-medium">Prompt Library</h1>
         </div>
       </div>
 
       <div className="flex-1 max-w-6xl mx-auto w-full">
-        {/* Search & Categories - Sidebar layout on desktop */}
         <div className="md:flex md:gap-6 p-4 md:p-6">
-          {/* Left sidebar - Categories */}
+          {/* Left sidebar */}
           <div className="md:w-48 flex-shrink-0 mb-4 md:mb-0">
-            {/* Search */}
             <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
-              <Input
-                placeholder="Search..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-10 rounded-full bg-muted border-0 text-sm"
-              />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
+              <Input placeholder="Search..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 h-10 rounded-full bg-secondary border-0 text-sm" />
             </div>
 
-            {/* Categories - horizontal scroll on mobile, vertical on desktop */}
-            <div className="overflow-x-auto md:overflow-visible pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0">
+            {/* Category chips */}
+            <div className="overflow-x-auto md:overflow-visible pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-none">
               <div className="flex md:flex-col gap-1.5 min-w-max md:min-w-0">
                 {CATEGORIES.map((category) => {
                   const Icon = category.icon;
                   const count = getCategoryCount(category.id);
                   return (
-                    <button
-                      key={category.id}
-                      onClick={() => setSelectedCategory(category.id)}
-                      className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                        selectedCategory === category.id
-                          ? "bg-foreground text-background"
-                          : "text-muted-foreground hover:text-foreground hover:bg-accent"
-                      }`}
-                    >
+                    <button key={category.id} onClick={() => setSelectedCategory(category.id)}
+                      className={`flex items-center gap-2 px-3 py-2.5 rounded-2xl text-sm font-medium transition-colors whitespace-nowrap active:scale-[0.98] ${
+                        selectedCategory === category.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-accent"
+                      }`}>
                       <Icon size={16} />
                       <span>{category.label}</span>
                       <span className="text-[11px] opacity-60 ml-auto hidden md:inline">{count}</span>
@@ -157,22 +143,17 @@ export default function Prompts() {
             </div>
           </div>
 
-          {/* Right content - Prompts Grid */}
+          {/* Prompts Grid */}
           <div className="flex-1">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-medium text-muted-foreground">
-                {filteredPrompts.length} prompts
-              </h2>
+              <h2 className="text-sm font-medium text-muted-foreground">{filteredPrompts.length} prompts</h2>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredPrompts.map((prompt) => (
-                <button
-                  key={prompt.id}
-                  onClick={() => handleOpenPrompt(prompt)}
-                  className="flex items-start gap-3 p-4 rounded-xl bg-background border border-border hover:border-foreground/20 hover:shadow-sm transition-all text-left group"
-                >
-                  <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-muted-foreground flex-shrink-0 group-hover:text-foreground transition-colors">
+                <button key={prompt.id} onClick={() => handleOpenPrompt(prompt)}
+                  className="flex items-start gap-3 p-4 rounded-2xl bg-background border border-border hover:border-foreground/20 hover:shadow-sm transition-all text-left group active:scale-[0.98]">
+                  <div className="w-10 h-10 rounded-2xl bg-secondary flex items-center justify-center text-muted-foreground flex-shrink-0 group-hover:text-foreground transition-colors">
                     {prompt.icon}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -180,9 +161,7 @@ export default function Prompts() {
                       {prompt.title}
                       <Edit3 size={12} className="text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                     </h3>
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                      {prompt.description}
-                    </p>
+                    <p className="text-xs text-muted-foreground line-clamp-2">{prompt.description}</p>
                   </div>
                 </button>
               ))}
@@ -200,50 +179,31 @@ export default function Prompts() {
 
       {/* Edit & Send Dialog */}
       <Dialog open={!!editingPrompt} onOpenChange={() => setEditingPrompt(null)}>
-        <DialogContent className="sm:max-w-lg rounded-2xl">
+        <DialogContent className="sm:max-w-lg rounded-3xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3 text-lg">
-              <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-muted-foreground">
+              <div className="w-10 h-10 rounded-2xl bg-secondary flex items-center justify-center text-muted-foreground">
                 {editingPrompt?.icon}
               </div>
               {editingPrompt?.title}
             </DialogTitle>
           </DialogHeader>
-          
           <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Edit the prompt below, then send to Matrix AI
-            </p>
-            <Textarea
-              value={editedText}
-              onChange={(e) => setEditedText(e.target.value)}
-              className="min-h-[200px] resize-none text-sm rounded-lg"
-              placeholder="Enter your prompt..."
-            />
-            <p className="text-xs text-muted-foreground">
-              Replace the [BRACKETED] parts with your details
-            </p>
+            <p className="text-sm text-muted-foreground">Edit the prompt below, then send to Matrix AI</p>
+            <Textarea value={editedText} onChange={(e) => setEditedText(e.target.value)}
+              className="min-h-[200px] resize-none text-sm rounded-2xl" placeholder="Enter your prompt..." />
+            <p className="text-xs text-muted-foreground">Replace the [BRACKETED] parts with your details</p>
           </div>
-
           <DialogFooter className="flex gap-2 sm:gap-2 pt-4">
-            <Button variant="outline" size="sm" onClick={handleCopyPrompt} className="gap-1.5">
-              {copied ? <Check size={14} /> : <Copy size={14} />}
-              Copy
+            <Button variant="outline" size="sm" onClick={handleCopyPrompt} className="gap-1.5 rounded-full">
+              {copied ? <Check size={14} /> : <Copy size={14} />} Copy
             </Button>
-            <Button 
-              onClick={handleSendPrompt} 
-              size="sm"
-              className="gap-1.5 flex-1"
-              disabled={isSending}
-            >
-              <Send size={16} />
-              Send to Matrix AI
+            <Button onClick={handleSendPrompt} size="sm" className="gap-1.5 flex-1 rounded-full" disabled={isSending}>
+              <Send size={16} /> Send to Matrix AI
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      <BottomNavBar />
     </div>
   );
 }

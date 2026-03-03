@@ -8,7 +8,7 @@ import { Button } from "./ui/button";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuTrigger, DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -105,8 +105,8 @@ export const MessageBubbleV2 = ({
         {/* AI Avatar + Content */}
         {isAI && (
           <div className="flex gap-3 w-full">
-            <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center flex-shrink-0 mt-0.5">
-              <span className="text-xs font-semibold text-primary-foreground">M</span>
+            <div className="w-8 h-8 rounded-full bg-foreground flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span className="text-xs font-medium text-background">M</span>
             </div>
             
             <div className="flex-1 min-w-0">
@@ -115,13 +115,13 @@ export const MessageBubbleV2 = ({
                 <div className="mb-2">
                   <button 
                     onClick={() => setShowThought(!showThought)}
-                    className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors active:scale-95"
                   >
                     {showThought ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                     Thought process
                   </button>
                   {showThought && (
-                    <div className="mt-1.5 p-3 bg-muted rounded-lg text-xs text-muted-foreground">
+                    <div className="mt-1.5 p-3 bg-secondary rounded-2xl text-xs text-muted-foreground">
                       <pre className="whitespace-pre-wrap font-mono">{thought}</pre>
                     </div>
                   )}
@@ -135,10 +135,10 @@ export const MessageBubbleV2 = ({
                     const imgSrc = img.startsWith('data:') || img.startsWith('http') ? img : `data:image/jpeg;base64,${img}`;
                     return (
                       <div key={i} className="relative group/img">
-                        <img src={imgSrc} alt="Image" className="rounded-xl max-h-64 object-cover cursor-pointer" onClick={() => setSelectedImage(imgSrc)} />
+                        <img src={imgSrc} alt="Image" className="rounded-2xl max-h-64 object-cover cursor-pointer" onClick={() => setSelectedImage(imgSrc)} />
                         <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/img:opacity-100 transition-opacity">
-                          <Button size="icon" variant="secondary" className="h-7 w-7 rounded-lg bg-black/50 text-white" onClick={(e) => { e.stopPropagation(); handleImageDownload(imgSrc, i); }}>
-                            <Download size={12} />
+                          <Button size="icon" variant="secondary" className="h-8 w-8 rounded-full bg-black/50 text-white active:scale-95" onClick={(e) => { e.stopPropagation(); handleImageDownload(imgSrc, i); }}>
+                            <Download size={14} />
                           </Button>
                         </div>
                       </div>
@@ -152,34 +152,34 @@ export const MessageBubbleV2 = ({
                 <MarkdownMessage content={content} />
               </div>
 
-              {/* Actions */}
-              <div className="flex items-center gap-0.5 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground" onClick={handleCopy}>
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
+              {/* Actions - always visible on mobile via CSS */}
+              <div className="flex items-center gap-0.5 mt-2 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground active:bg-accent" onClick={handleCopy}>
+                  {copied ? <Check size={16} /> : <Copy size={16} />}
                 </Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground" onClick={handleSpeak}>
-                  <Volume2 size={14} className={isPlaying ? 'text-foreground' : ''} />
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground active:bg-accent" onClick={handleSpeak}>
+                  <Volume2 size={16} className={isPlaying ? 'text-foreground' : ''} />
                 </Button>
-                <Button variant="ghost" size="icon" className={cn("h-7 w-7 rounded-lg", feedback === 'up' ? 'text-foreground' : 'text-muted-foreground')} onClick={() => handleFeedback('up')}>
-                  <ThumbsUp size={14} />
+                <Button variant="ghost" size="icon" className={cn("h-8 w-8 rounded-full active:bg-accent", feedback === 'up' ? 'text-foreground' : 'text-muted-foreground')} onClick={() => handleFeedback('up')}>
+                  <ThumbsUp size={16} />
                 </Button>
-                <Button variant="ghost" size="icon" className={cn("h-7 w-7 rounded-lg", feedback === 'down' ? 'text-foreground' : 'text-muted-foreground')} onClick={() => handleFeedback('down')}>
-                  <ThumbsDown size={14} />
+                <Button variant="ghost" size="icon" className={cn("h-8 w-8 rounded-full active:bg-accent", feedback === 'down' ? 'text-foreground' : 'text-muted-foreground')} onClick={() => handleFeedback('down')}>
+                  <ThumbsDown size={16} />
                 </Button>
                 {onRegenerate && (
-                  <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground" onClick={onRegenerate}>
-                    <RefreshCw size={14} />
+                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground active:bg-accent" onClick={onRegenerate}>
+                    <RefreshCw size={16} />
                   </Button>
                 )}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground">
-                      <MoreHorizontal size={14} />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground active:bg-accent">
+                      <MoreHorizontal size={16} />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-40">
-                    <DropdownMenuItem onClick={handleShare}><Share2 size={14} className="mr-2" /> Share</DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleCopy}><Copy size={14} className="mr-2" /> Copy all</DropdownMenuItem>
+                  <DropdownMenuContent align="start" className="w-44 rounded-2xl">
+                    <DropdownMenuItem onClick={handleShare} className="rounded-xl"><Share2 size={14} className="mr-2" /> Share</DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleCopy} className="rounded-xl"><Copy size={14} className="mr-2" /> Copy all</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -189,7 +189,7 @@ export const MessageBubbleV2 = ({
                 <div className="mt-3 flex flex-wrap gap-2">
                   {sources.slice(0, 4).map((source, i) => (
                     <a key={i} href={source.url} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-xs px-2.5 py-1 bg-muted hover:bg-accent rounded-lg text-muted-foreground hover:text-foreground transition-colors">
+                      className="flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary hover:bg-accent rounded-full text-muted-foreground hover:text-foreground transition-colors active:scale-95">
                       <ExternalLink size={10} />
                       {source.title}
                     </a>
@@ -207,38 +207,39 @@ export const MessageBubbleV2 = ({
               <div className="mb-2 flex justify-end">
                 {images.map((img, i) => {
                   const imgSrc = img.startsWith('data:') || img.startsWith('http') ? img : `data:image/jpeg;base64,${img}`;
-                  return <img key={i} src={imgSrc} alt="Image" className="rounded-xl max-h-48 object-cover" />;
+                  return <img key={i} src={imgSrc} alt="Image" className="rounded-2xl max-h-48 object-cover" />;
                 })}
               </div>
             )}
             
             {isEditing ? (
-              <div className="bg-muted rounded-2xl p-4 space-y-3">
+              <div className="bg-secondary rounded-2xl p-4 space-y-3">
                 <textarea
                   value={editContent}
                   onChange={(e) => setEditContent(e.target.value)}
                   className="w-full bg-transparent border-0 resize-none focus:outline-none min-h-[60px] text-foreground text-[15px]"
+                  style={{ fontFamily: "'Roboto', system-ui, sans-serif" }}
                   autoFocus
                 />
                 <div className="flex gap-2 justify-end">
-                  <Button size="sm" variant="ghost" onClick={() => setIsEditing(false)} className="text-xs h-7">Cancel</Button>
-                  <Button size="sm" onClick={handleEditSubmit} className="text-xs h-7">Save</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setIsEditing(false)} className="text-xs h-8 rounded-full px-4">Cancel</Button>
+                  <Button size="sm" onClick={handleEditSubmit} className="text-xs h-8 rounded-full px-4">Save</Button>
                 </div>
               </div>
             ) : (
-              <div className="bg-muted rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed text-foreground">
+              <div className="bg-secondary rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed text-foreground">
                 <p className="whitespace-pre-wrap">{content}</p>
               </div>
             )}
             
-            <div className="flex items-center gap-0.5 mt-1 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex items-center gap-0.5 mt-1 justify-end md:opacity-0 md:group-hover:opacity-100 transition-opacity">
               {onEdit && (
-                <Button variant="ghost" size="icon" className="h-6 w-6 rounded text-muted-foreground hover:text-foreground" onClick={() => setIsEditing(true)}>
-                  <Edit3 size={12} />
+                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground active:bg-accent" onClick={() => setIsEditing(true)}>
+                  <Edit3 size={14} />
                 </Button>
               )}
-              <Button variant="ghost" size="icon" className="h-6 w-6 rounded text-muted-foreground hover:text-foreground" onClick={handleCopy}>
-                {copied ? <Check size={12} /> : <Copy size={12} />}
+              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground active:bg-accent" onClick={handleCopy}>
+                {copied ? <Check size={14} /> : <Copy size={14} />}
               </Button>
             </div>
           </div>
@@ -248,7 +249,7 @@ export const MessageBubbleV2 = ({
       {/* Image Preview Modal */}
       {selectedImage && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={() => setSelectedImage(null)}>
-          <img src={selectedImage} alt="Preview" className="max-w-full max-h-[90vh] object-contain rounded-xl" />
+          <img src={selectedImage} alt="Preview" className="max-w-full max-h-[90vh] object-contain rounded-2xl" />
         </div>
       )}
     </div>
