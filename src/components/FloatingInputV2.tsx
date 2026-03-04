@@ -1,5 +1,5 @@
 import { useState, useRef, KeyboardEvent } from "react";
-import { Mic, Loader2, X, ArrowUp, Paperclip } from "lucide-react";
+import { Mic, Loader2, X, ArrowUp, Plus } from "lucide-react";
 import { Button } from "./ui/button";
 import { useVoiceRecording } from "@/hooks/useVoiceRecording";
 import { useImageUpload } from "@/hooks/useImageUpload";
@@ -75,7 +75,7 @@ export const FloatingInputV2 = ({
   const adjustTextareaHeight = () => {
     if (textareaRef.current) {
       textareaRef.current.style.height = "44px";
-      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 200) + "px";
+      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 160) + "px";
     }
   };
 
@@ -104,12 +104,11 @@ export const FloatingInputV2 = ({
   const hasContent = input.trim() || imageBase64;
 
   return (
-    <div className="w-full max-w-3xl mx-auto space-y-2">
+    <div className="w-full space-y-2">
       <AddonChips activeAddons={activeAddons} onRemove={handleRemoveAddon} />
 
-      {/* Material Design 3 rounded input */}
       <div className={cn(
-        "relative bg-secondary rounded-[28px] border transition-colors duration-150",
+        "relative bg-secondary rounded-3xl border transition-colors duration-150",
         hasContent ? "border-border" : "border-transparent"
       )}>
         {/* Image Preview */}
@@ -132,26 +131,7 @@ export const FloatingInputV2 = ({
         )}
 
         <div className="flex items-end gap-1 px-2 py-1.5">
-          {/* Attach button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground active:bg-accent flex-shrink-0"
-            onClick={handleImageClick}
-            disabled={disabled}
-          >
-            <Paperclip size={20} />
-          </Button>
-
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileChange}
-            accept="image/*,audio/*,.pdf,.doc,.docx,.txt"
-            className="hidden"
-          />
-
-          {/* Plus Menu for addons */}
+          {/* Plus Menu */}
           <EnhancedPlusMenu
             disabled={disabled}
             activeAddons={activeAddons}
@@ -159,6 +139,14 @@ export const FloatingInputV2 = ({
             onImageUpload={handleImageClick}
             onFileUpload={handleImageClick}
             onAction={handleAction}
+          />
+
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept="image/*,audio/*,.pdf,.doc,.docx,.txt"
+            className="hidden"
           />
 
           {/* Textarea */}
@@ -173,13 +161,13 @@ export const FloatingInputV2 = ({
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
               disabled={disabled}
-              className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-2.5 px-1 text-foreground placeholder-muted-foreground text-[15px] leading-relaxed max-h-[200px] scrollbar-thin"
+              className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-2.5 px-1 text-foreground placeholder-muted-foreground text-[15px] leading-relaxed max-h-[160px] scrollbar-thin"
               rows={1}
               style={{ minHeight: '44px', fontFamily: "'Roboto', system-ui, sans-serif" }}
             />
           </div>
           
-          {/* Right buttons - 48dp touch targets */}
+          {/* Right buttons */}
           <div className="flex items-center gap-0.5 pb-0.5">
             {!hasContent && (
               <Button

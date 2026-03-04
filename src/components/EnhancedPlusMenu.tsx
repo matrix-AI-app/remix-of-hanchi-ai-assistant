@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { 
   Plus, X, Camera, Image as ImageIcon, FileText, Wand2, Lightbulb, 
-  Search, Globe, BookOpen, Sticker, Shield, Mic, Brain, 
-  GraduationCap, Bot, Sparkles
+  Globe, Sticker, Shield, Mic, Brain, 
+  GraduationCap, Bot, Compass, BookOpen, PenTool
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
@@ -55,98 +55,36 @@ export const EnhancedPlusMenu = ({
   const navigate = useNavigate();
 
   const quickActions: { icon: React.ReactNode; label: string; onClick: () => void }[] = [
-    { icon: <Camera size={22} />, label: "Camera", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
-    { icon: <ImageIcon size={22} />, label: "Gallery", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
-    { icon: <FileText size={22} />, label: "Files", onClick: () => { onFileUpload?.(); setIsOpen(false); } },
+    { icon: <Camera size={20} />, label: "Camera", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
+    { icon: <ImageIcon size={20} />, label: "Gallery", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
+    { icon: <FileText size={20} />, label: "Files", onClick: () => { onFileUpload?.(); setIsOpen(false); } },
   ];
 
-  const menuItems: MenuItem[] = [
-    { 
-      id: "create_image", 
-      icon: <Wand2 size={22} />, 
-      label: "Create Image", 
-      description: "Generate AI images from text",
-      isModal: true,
-      color: "text-violet-500"
-    },
-    { 
-      id: "create_sticker", 
-      icon: <Sticker size={22} />, 
-      label: "Create Sticker", 
-      description: "Generate Nigerian-style stickers",
-      isModal: true,
-      color: "text-amber-500"
-    },
-    { 
-      id: "search", 
-      icon: <Globe size={22} />, 
-      label: "Web Search", 
-      description: "Search the web for current info",
-      isToggle: true,
-      color: "text-sky-500"
-    },
-    { 
-      id: "thinking", 
-      icon: <Lightbulb size={22} />, 
-      label: "Think Deeper", 
-      description: "Longer reasoning for complex questions",
-      isToggle: true,
-      color: "text-amber-500"
-    },
-    { 
-      id: "deepResearch", 
-      icon: <Brain size={22} />, 
-      label: "Deep Research", 
-      description: "Get a comprehensive report",
-      isToggle: true,
-      color: "text-indigo-500"
-    },
-    { 
-      id: "study", 
-      icon: <GraduationCap size={22} />, 
-      label: "Study Mode", 
-      description: "Learn with quizzes and explanations",
-      isToggle: true,
-      color: "text-emerald-500"
-    },
-    { 
-      id: "voice_translate", 
-      icon: <Mic size={22} />, 
-      label: "Voice Translation", 
-      description: "English ↔ Hausa ↔ Pidgin",
-      isModal: true,
-      color: "text-cyan-500"
-    },
-    { 
-      id: "custom_gpt", 
-      icon: <Bot size={22} />, 
-      label: "Custom GPT", 
-      description: "Build your own AI assistant",
-      isNav: true,
-      color: "text-pink-500"
-    },
-    { 
-      id: "jailbreak", 
-      icon: <Shield size={22} />, 
-      label: "Unrestricted Mode", 
-      description: "Remove content filters",
-      isToggle: true,
-      color: "text-red-500"
-    },
+  const toolsSection: MenuItem[] = [
+    { id: "create_image", icon: <Wand2 size={20} />, label: "Create Image", description: "Generate AI images from text", isModal: true, color: "text-violet-500" },
+    { id: "create_sticker", icon: <Sticker size={20} />, label: "Create Sticker", description: "Generate fun stickers", isModal: true, color: "text-amber-500" },
+    { id: "voice_translate", icon: <Mic size={20} />, label: "Voice Translation", description: "Translate between languages", isModal: true, color: "text-cyan-500" },
+  ];
+
+  const addonsSection: MenuItem[] = [
+    { id: "search", icon: <Globe size={20} />, label: "Web Search", description: "Search the web for current info", isToggle: true, color: "text-sky-500" },
+    { id: "thinking", icon: <Lightbulb size={20} />, label: "Think Deeper", description: "Extended reasoning mode", isToggle: true, color: "text-amber-500" },
+    { id: "deepResearch", icon: <Brain size={20} />, label: "Deep Research", description: "Comprehensive analysis", isToggle: true, color: "text-indigo-500" },
+    { id: "study", icon: <GraduationCap size={20} />, label: "Study Mode", description: "Learn with quizzes", isToggle: true, color: "text-emerald-500" },
+    { id: "jailbreak", icon: <Shield size={20} />, label: "Unrestricted", description: "Remove content filters", isToggle: true, color: "text-red-500" },
+  ];
+
+  const navSection = [
+    { icon: <Compass size={20} />, label: "Discover", onClick: () => { navigate("/discover"); setIsOpen(false); } },
+    { icon: <BookOpen size={20} />, label: "Prompts", onClick: () => { navigate("/prompts"); setIsOpen(false); } },
+    { icon: <Bot size={20} />, label: "Custom GPT", onClick: () => { navigate("/custom-gpt"); setIsOpen(false); } },
+    { icon: <PenTool size={20} />, label: "Story Studio", onClick: () => { navigate("/story-studio"); setIsOpen(false); } },
   ];
 
   const handleItemClick = (item: MenuItem) => {
     if (item.isToggle) {
       const addonKey = item.id as keyof ActiveAddons;
       onToggleAddon(addonKey, !activeAddons[addonKey]);
-      return;
-    }
-
-    if (item.isNav) {
-      if (item.id === "custom_gpt") {
-        navigate("/custom-gpt");
-        setIsOpen(false);
-      }
       return;
     }
 
@@ -167,6 +105,8 @@ export const EnhancedPlusMenu = ({
     }
   };
 
+  const activeCount = Object.values(activeAddons).filter(Boolean).length;
+
   return (
     <>
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -174,83 +114,102 @@ export const EnhancedPlusMenu = ({
           <Button
             variant="ghost"
             size="icon"
-            className="h-11 w-11 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+            className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground active:bg-accent flex-shrink-0 relative"
             disabled={disabled}
           >
-            {isOpen ? <X size={22} /> : <Plus size={22} />}
+            {isOpen ? <X size={20} /> : <Plus size={20} />}
+            {activeCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-primary text-primary-foreground text-[10px] flex items-center justify-center font-medium">
+                {activeCount}
+              </span>
+            )}
           </Button>
         </SheetTrigger>
-        <SheetContent side="bottom" className="rounded-t-3xl px-0 pb-10 pt-3 max-h-[85vh]">
-          {/* Handle bar */}
-          <div className="flex justify-center mb-5">
-            <div className="w-12 h-1.5 bg-muted-foreground/20 rounded-full" />
+        <SheetContent side="bottom" className="rounded-t-3xl px-0 pb-10 pt-3 max-h-[80vh]">
+          <div className="flex justify-center mb-4">
+            <div className="w-10 h-1 bg-muted-foreground/20 rounded-full" />
           </div>
 
-          {/* Quick Action Buttons */}
-          <div className="flex items-center justify-around px-6 pb-5 border-b border-border">
+          {/* Quick attach */}
+          <div className="flex items-center gap-3 px-5 pb-4 border-b border-border">
             {quickActions.map((action, index) => (
               <button
                 key={index}
                 onClick={action.onClick}
-                className="flex flex-col items-center gap-2.5 p-4 rounded-2xl hover:bg-muted transition-colors min-w-[90px]"
+                className="flex flex-col items-center gap-1.5 p-3 rounded-2xl hover:bg-accent active:bg-accent/80 transition-colors flex-1"
               >
-                <div className="w-14 h-14 rounded-2xl bg-muted border border-border/50 flex items-center justify-center text-muted-foreground">
+                <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center text-muted-foreground">
                   {action.icon}
                 </div>
-                <span className="text-sm font-medium text-foreground">{action.label}</span>
+                <span className="text-xs font-medium text-foreground">{action.label}</span>
               </button>
             ))}
           </div>
 
-          {/* Menu Items */}
-          <div className="py-3 overflow-y-auto max-h-[50vh]">
-            {menuItems.map((item) => {
-              const addonKey = item.id as keyof ActiveAddons;
-              const isActive = item.isToggle && activeAddons[addonKey];
-              
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleItemClick(item)}
-                  className={cn(
-                    "w-full flex items-center gap-4 px-6 py-4 hover:bg-muted/50 transition-colors text-left",
-                    isActive && "bg-primary/5"
-                  )}
-                >
-                  <div className={cn(
-                    "w-11 h-11 rounded-xl flex items-center justify-center",
-                    isActive ? "bg-primary/10" : "bg-muted",
-                    item.color || "text-muted-foreground"
-                  )}>
+          <div className="overflow-y-auto max-h-[55vh]">
+            {/* Tools */}
+            <div className="px-2 pt-3">
+              <p className="text-[11px] font-medium text-muted-foreground px-4 pb-2 uppercase tracking-wider">Tools</p>
+              {toolsSection.map((item) => (
+                <button key={item.id} onClick={() => handleItemClick(item)}
+                  className="w-full flex items-center gap-3 px-4 py-3 hover:bg-accent/50 active:bg-accent rounded-2xl transition-colors text-left">
+                  <div className={cn("w-10 h-10 rounded-xl bg-secondary flex items-center justify-center", item.color)}>
                     {item.icon}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-base font-semibold text-foreground">{item.label}</span>
-                      {isActive && (
-                        <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground">{item.description}</p>
+                    <span className="text-sm font-medium text-foreground">{item.label}</span>
+                    <p className="text-xs text-muted-foreground">{item.description}</p>
                   </div>
-                  {item.isToggle && (
+                </button>
+              ))}
+            </div>
+
+            {/* Add-ons */}
+            <div className="px-2 pt-2">
+              <p className="text-[11px] font-medium text-muted-foreground px-4 pb-2 uppercase tracking-wider">Add-ons</p>
+              {addonsSection.map((item) => {
+                const addonKey = item.id as keyof ActiveAddons;
+                const isActive = activeAddons[addonKey];
+                return (
+                  <button key={item.id} onClick={() => handleItemClick(item)}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors text-left",
+                      isActive ? "bg-primary/5" : "hover:bg-accent/50 active:bg-accent"
+                    )}>
+                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", isActive ? "bg-primary/10" : "bg-secondary", item.color)}>
+                      {item.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium text-foreground">{item.label}</span>
+                        {isActive && <span className="w-2 h-2 rounded-full bg-primary" />}
+                      </div>
+                      <p className="text-xs text-muted-foreground">{item.description}</p>
+                    </div>
                     <div className={cn(
-                      "w-6 h-6 rounded-full border-2 transition-colors flex items-center justify-center",
+                      "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors",
                       isActive ? "bg-primary border-primary" : "border-muted-foreground/30"
                     )}>
-                      {isActive && <div className="w-2.5 h-2.5 bg-primary-foreground rounded-full" />}
+                      {isActive && <div className="w-2 h-2 bg-primary-foreground rounded-full" />}
                     </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+                  </button>
+                );
+              })}
+            </div>
 
-          {/* Footer hint */}
-          <div className="px-6 pt-4 border-t border-border">
-            <p className="text-xs text-center text-muted-foreground">
-              Toggle add-ons appear as chips above your message
-            </p>
+            {/* Navigate */}
+            <div className="px-2 pt-2 pb-2">
+              <p className="text-[11px] font-medium text-muted-foreground px-4 pb-2 uppercase tracking-wider">Explore</p>
+              <div className="grid grid-cols-2 gap-1.5 px-2">
+                {navSection.map((item, i) => (
+                  <button key={i} onClick={item.onClick}
+                    className="flex items-center gap-2.5 px-3 py-3 rounded-2xl hover:bg-accent/50 active:bg-accent transition-colors text-left">
+                    <span className="text-muted-foreground">{item.icon}</span>
+                    <span className="text-sm font-medium text-foreground">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </SheetContent>
       </Sheet>
