@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { MessageSquare, Settings, LogOut, X, Plus, Search, Trash2 } from "lucide-react";
+import { Settings, LogOut, X, Plus, Search, Trash2, Hash, Compass, BookOpen, Wand2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { ScrollArea } from "./ui/scroll-area";
 import { Input } from "./ui/input";
@@ -76,6 +76,12 @@ export const AppSidebar = ({
     return groups.filter(g => g.conversations.length > 0);
   }, [filteredConversations]);
 
+  const quickLinks = [
+    { icon: <Compass size={18} />, label: "Discover", onClick: () => { navigate("/discover"); onClose(); } },
+    { icon: <BookOpen size={18} />, label: "Prompts", onClick: () => { navigate("/prompts"); onClose(); } },
+    { icon: <Wand2 size={18} />, label: "Custom GPT", onClick: () => { navigate("/custom-gpt"); onClose(); } },
+  ];
+
   return (
     <div className={`fixed inset-y-0 left-0 z-50 w-[300px] bg-background transform transition-transform duration-250 ease-out ${
       isOpen ? 'translate-x-0' : '-translate-x-full'
@@ -104,6 +110,20 @@ export const AppSidebar = ({
         >
           <Plus size={18} /> New chat
         </Button>
+      </div>
+
+      {/* Quick links */}
+      <div className="px-3 pb-2 flex gap-1">
+        {quickLinks.map((link, i) => (
+          <button
+            key={i}
+            onClick={link.onClick}
+            className="flex-1 flex flex-col items-center gap-1 py-2 px-1 rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent active:bg-accent/80 transition-colors text-[11px]"
+          >
+            {link.icon}
+            <span>{link.label}</span>
+          </button>
+        ))}
       </div>
 
       {/* Search */}
@@ -138,7 +158,7 @@ export const AppSidebar = ({
                     }`}
                     onClick={() => onSelectConversation(conv.id)}
                   >
-                    <MessageSquare size={16} className="mr-3 flex-shrink-0 opacity-50" />
+                    <Hash size={14} className="mr-3 flex-shrink-0 opacity-40" />
                     <span className="truncate flex-1 text-[13px]">{conv.title}</span>
                     <Button
                       variant="ghost"
@@ -155,7 +175,6 @@ export const AppSidebar = ({
           ))
         ) : (
           <div className="text-center py-10 px-4">
-            <MessageSquare size={20} className="mx-auto mb-2 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">{searchQuery ? 'No results' : 'No conversations yet'}</p>
           </div>
         )}

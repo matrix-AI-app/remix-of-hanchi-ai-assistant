@@ -14,7 +14,7 @@ import { SmartReplySuggestions } from "@/components/SmartReplySuggestions";
 import { AIModelSelector } from "@/components/AIModelSelector";
 import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
-import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus } from "lucide-react";
+import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus, Download, Trash2, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -30,6 +30,11 @@ interface CustomGPT {
   emoji: string;
 }
 
+interface GeneratedImageInChat {
+  url: string;
+  prompt: string;
+}
+
 export default function Index() {
   const [language, setLanguage] = useState("en");
   const [selectedModel, setSelectedModel] = useState('gemini-flash');
@@ -43,6 +48,7 @@ export default function Index() {
   const [activeAddons, setActiveAddons] = useState<ActiveAddons>({});
   const [showVoiceMode, setShowVoiceMode] = useState(false);
   const [canvasState, setCanvasState] = useState<{ open: boolean; content: string; type: "code" | "document" } | null>(null);
+  const [generatedImages, setGeneratedImages] = useState<GeneratedImageInChat[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -111,7 +117,7 @@ export default function Index() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, generatedImages]);
 
   useEffect(() => {
     if (!isInitialized || !user) return;
@@ -122,40 +128,56 @@ export default function Index() {
     }
   }, [isInitialized, user]);
 
+  // Clear generated images when switching conversations
+  useEffect(() => {
+    setGeneratedImages([]);
+  }, [currentConversationId]);
+
   const handleNewConversation = async () => {
-    setIsCreatingConversation(true);
     setCurrentConversationId(null);
     setActiveCustomGPT(null);
-    setTimeout(() => setIsCreatingConversation(false), 100);
+    setGeneratedImages([]);
+  };
+
+  const handleSelectConversation = (id: string) => {
+    setCurrentConversationId(id);
+    setSidebarOpen(false);
   };
 
   const handleSend = async (content: string, images?: string[], addons?: ActiveAddons) => {
     if (addons) setActiveAddons(addons);
     
     const imageCommand = detectImageCommand(content);
+    
+    // Ensure conversation exists first
+    let convId = currentConversationId;
+    if (!convId) {
+      const title = content.slice(0, 50) + (content.length > 50 ? "..." : "");
+      convId = await createConversation(title, language);
+      if (convId) {
+        setCurrentConversationId(convId);
+        // Wait for state to propagate
+        await new Promise(resolve => setTimeout(resolve, 50));
+      } else {
+        return;
+      }
+    }
+
     if (imageCommand.type) {
       const isSticker = imageCommand.type === 'sticker';
+      // Send the user message to chat first
+      await sendMessage(content, images);
+      
+      // Then generate the image
       toast({
         title: isSticker ? "Creating sticker..." : "Generating image...",
         description: `"${imageCommand.prompt}"`,
       });
       const result = await generateImage(imageCommand.prompt, isSticker ? 'sticker' : 'default', isSticker);
       if (result) {
-        await sendMessage(content, images);
+        setGeneratedImages(prev => [...prev, { url: result.url, prompt: imageCommand.prompt }]);
       }
       return;
-    }
-    
-    if (!currentConversationId) {
-      const title = content.slice(0, 50) + (content.length > 50 ? "..." : "");
-      const convId = await createConversation(title, language);
-      if (convId) {
-        setCurrentConversationId(convId);
-        setTimeout(async () => {
-          await sendMessage(content, images);
-        }, 50);
-        return;
-      }
     }
     
     await sendMessage(content, images);
@@ -175,6 +197,40 @@ export default function Index() {
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     navigate("/auth");
+  };
+
+  const handleDeleteImage = (index: number) => {
+    setGeneratedImages(prev => prev.filter((_, i) => i !== index));
+    toast({ title: "Image removed" });
+  };
+
+  const handleDownloadImage = async (imageUrl: string) => {
+    try {
+      if (imageUrl.startsWith('data:')) {
+        const link = document.createElement('a');
+        link.href = imageUrl;
+        link.download = `matrix-image-${Date.now()}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        window.open(imageUrl, '_blank');
+      }
+      toast({ title: "Image downloaded" });
+    } catch {
+      toast({ title: "Download failed", variant: "destructive" });
+    }
+  };
+
+  const handleShareImage = async (imageUrl: string) => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Matrix AI Image', url: imageUrl });
+      } else {
+        await navigator.clipboard.writeText(imageUrl);
+        toast({ title: "Image URL copied" });
+      }
+    } catch {}
   };
 
   const detectMessageType = (content: string): 'code' | 'text' | 'list' | 'table' | 'explanation' => {
@@ -208,7 +264,7 @@ export default function Index() {
   if (!user) return null;
 
   const lastAIMessage = getLastAIMessage();
-  const showEmptyState = messages.length === 0 && !isCreatingConversation;
+  const showEmptyState = messages.length === 0 && !isCreatingConversation && generatedImages.length === 0;
   const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User";
 
   return (
@@ -242,7 +298,7 @@ export default function Index() {
       <AppSidebar
         conversations={conversations}
         currentConversationId={currentConversationId}
-        onSelectConversation={(id) => { setCurrentConversationId(id); setSidebarOpen(false); }}
+        onSelectConversation={handleSelectConversation}
         onNewConversation={() => { handleNewConversation(); setSidebarOpen(false); }}
         onDeleteConversation={deleteConversation}
         onOpenSettings={() => navigate("/settings")}
@@ -301,7 +357,7 @@ export default function Index() {
                   How can I help you today?
                 </p>
                 
-                {/* Android-style suggestion chips in 2-column grid */}
+                {/* Suggestion chips */}
                 <div className="grid grid-cols-2 gap-3 w-full max-w-sm">
                   {[
                     { icon: <ImagePlus className="w-5 h-5" />, label: "Create image", action: () => handleSend("Create an image of a beautiful landscape") },
@@ -318,10 +374,10 @@ export default function Index() {
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-36"
+              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-32"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 {messages.map((msg, index) => (
-                  <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15, delay: index * 0.02 }}>
+                  <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15, delay: Math.min(index * 0.02, 0.3) }}>
                     <MessageBubbleV2
                       role={msg.role}
                       content={msg.content}
@@ -335,8 +391,41 @@ export default function Index() {
                     />
                   </motion.div>
                 ))}
-                
-                {isLoading && (
+
+                {/* Generated Images inline */}
+                {generatedImages.map((img, index) => (
+                  <motion.div key={`img-${index}`} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.2 }}
+                    className="mb-6">
+                    <div className="flex gap-3">
+                      <div className="w-8 h-8 rounded-full bg-foreground flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <span className="text-xs font-medium text-background">M</span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-muted-foreground mb-2">Generated image for "{img.prompt}"</p>
+                        <div className="relative rounded-2xl overflow-hidden border border-border bg-secondary max-w-sm">
+                          <img src={img.url} alt={img.prompt} className="w-full h-auto max-h-[300px] object-contain" />
+                        </div>
+                        <div className="flex items-center gap-1 mt-2">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground active:bg-accent"
+                            onClick={() => handleDownloadImage(img.url)}>
+                            <Download size={16} />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground active:bg-accent"
+                            onClick={() => handleShareImage(img.url)}>
+                            <Share2 size={16} />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive active:bg-accent"
+                            onClick={() => handleDeleteImage(index)}>
+                            <Trash2 size={16} />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+
+                {/* Loading / generating indicator */}
+                {(isLoading || isGeneratingImage) && (
                   <div className="flex items-center gap-3 mb-4 py-2">
                     <div className="w-8 h-8 rounded-full bg-foreground flex items-center justify-center flex-shrink-0">
                       <span className="text-xs font-medium text-background">M</span>
@@ -362,7 +451,7 @@ export default function Index() {
         </div>
 
         {/* Input - pinned to bottom */}
-        <div className="px-4 md:px-6 pb-4 pt-2 bg-background safe-area-bottom">
+        <div className="absolute bottom-0 left-0 right-0 px-4 md:px-6 pb-3 pt-2 bg-gradient-to-t from-background via-background to-transparent safe-area-bottom">
           <div className="max-w-3xl mx-auto">
             <FloatingInputV2
               onSend={handleSend}
