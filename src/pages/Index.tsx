@@ -14,7 +14,8 @@ import { SmartReplySuggestions } from "@/components/SmartReplySuggestions";
 import { AIModelSelector } from "@/components/AIModelSelector";
 import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
-import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus, Download, Trash2, Share2 } from "lucide-react";
+import { PromptQuickAccess } from "@/components/PromptQuickAccess";
+import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus, Download, Trash2, Share2, Edit3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -43,12 +44,12 @@ export default function Index() {
   const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
-  const [isCreatingConversation, setIsCreatingConversation] = useState(false);
   const [activeCustomGPT, setActiveCustomGPT] = useState<CustomGPT | null>(null);
   const [activeAddons, setActiveAddons] = useState<ActiveAddons>({});
   const [showVoiceMode, setShowVoiceMode] = useState(false);
   const [canvasState, setCanvasState] = useState<{ open: boolean; content: string; type: "code" | "document" } | null>(null);
   const [generatedImages, setGeneratedImages] = useState<GeneratedImageInChat[]>([]);
+  const [showPromptAccess, setShowPromptAccess] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -128,7 +129,6 @@ export default function Index() {
     }
   }, [isInitialized, user]);
 
-  // Clear generated images when switching conversations
   useEffect(() => {
     setGeneratedImages([]);
   }, [currentConversationId]);
@@ -149,15 +149,13 @@ export default function Index() {
     
     const imageCommand = detectImageCommand(content);
     
-    // Ensure conversation exists first
+    // Create conversation if needed, get the ID directly
     let convId = currentConversationId;
     if (!convId) {
       const title = content.slice(0, 50) + (content.length > 50 ? "..." : "");
       convId = await createConversation(title, language);
       if (convId) {
         setCurrentConversationId(convId);
-        // Wait for state to propagate
-        await new Promise(resolve => setTimeout(resolve, 50));
       } else {
         return;
       }
@@ -165,10 +163,9 @@ export default function Index() {
 
     if (imageCommand.type) {
       const isSticker = imageCommand.type === 'sticker';
-      // Send the user message to chat first
-      await sendMessage(content, images);
+      // Send user message with override convId to avoid race condition
+      await sendMessage(content, images, convId);
       
-      // Then generate the image
       toast({
         title: isSticker ? "Creating sticker..." : "Generating image...",
         description: `"${imageCommand.prompt}"`,
@@ -180,7 +177,8 @@ export default function Index() {
       return;
     }
     
-    await sendMessage(content, images);
+    // Pass convId directly to sendMessage to avoid stale closure
+    await sendMessage(content, images, convId);
   };
 
   const handleOpenCanvas = useCallback(() => {
@@ -233,6 +231,21 @@ export default function Index() {
     } catch {}
   };
 
+  const handleEditImage = async (imageUrl: string, prompt: string) => {
+    const editPrompt = window.prompt("Describe how to edit this image:", "");
+    if (!editPrompt) return;
+    toast({ title: "Editing image...", description: editPrompt });
+    const result = await generateImage(`${editPrompt}. Original: ${prompt}`, 'creative');
+    if (result) {
+      setGeneratedImages(prev => [...prev, { url: result.url, prompt: editPrompt }]);
+    }
+  };
+
+  const handlePromptSelect = (promptText: string) => {
+    setShowPromptAccess(false);
+    handleSend(promptText);
+  };
+
   const detectMessageType = (content: string): 'code' | 'text' | 'list' | 'table' | 'explanation' => {
     if (content.includes('```')) return 'code';
     if (content.includes('|') && content.includes('---')) return 'table';
@@ -264,7 +277,7 @@ export default function Index() {
   if (!user) return null;
 
   const lastAIMessage = getLastAIMessage();
-  const showEmptyState = messages.length === 0 && !isCreatingConversation && generatedImages.length === 0;
+  const showEmptyState = messages.length === 0 && generatedImages.length === 0;
   const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User";
 
   return (
@@ -290,7 +303,6 @@ export default function Index() {
         />
       )}
       
-      {/* Scrim overlay for sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />
       )}
@@ -308,9 +320,15 @@ export default function Index() {
         user={user}
       />
 
+      <PromptQuickAccess
+        isOpen={showPromptAccess}
+        onClose={() => setShowPromptAccess(false)}
+        onSelectPrompt={handlePromptSelect}
+      />
+
       <div className="flex-1 flex flex-col relative w-full max-w-full">
-        {/* Android-style top app bar */}
-        <header className="h-14 flex items-center justify-between px-2 md:px-4 z-20 bg-background border-b border-border">
+        {/* Top app bar */}
+        <header className="h-14 flex items-center justify-between px-2 md:px-4 z-20 bg-background border-b border-border flex-shrink-0">
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="rounded-full h-10 w-10 text-foreground active:bg-accent">
               <Menu size={22} />
@@ -345,7 +363,6 @@ export default function Index() {
               <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-6"
                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
                 
-                {/* Logo */}
                 <div className="w-14 h-14 rounded-full bg-foreground flex items-center justify-center mb-5">
                   <span className="text-2xl font-medium text-background">M</span>
                 </div>
@@ -357,7 +374,6 @@ export default function Index() {
                   How can I help you today?
                 </p>
                 
-                {/* Suggestion chips */}
                 <div className="grid grid-cols-2 gap-3 w-full max-w-sm">
                   {[
                     { icon: <ImagePlus className="w-5 h-5" />, label: "Create image", action: () => handleSend("Create an image of a beautiful landscape") },
@@ -374,7 +390,7 @@ export default function Index() {
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-32"
+              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-36"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 {messages.map((msg, index) => (
                   <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15, delay: Math.min(index * 0.02, 0.3) }}>
@@ -403,19 +419,23 @@ export default function Index() {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-muted-foreground mb-2">Generated image for "{img.prompt}"</p>
                         <div className="relative rounded-2xl overflow-hidden border border-border bg-secondary max-w-sm">
-                          <img src={img.url} alt={img.prompt} className="w-full h-auto max-h-[300px] object-contain" />
+                          <img src={img.url} alt={img.prompt} className="w-full h-auto max-h-[400px] object-contain" />
                         </div>
                         <div className="flex items-center gap-1 mt-2">
                           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground active:bg-accent"
-                            onClick={() => handleDownloadImage(img.url)}>
+                            onClick={() => handleEditImage(img.url, img.prompt)} title="Edit image">
+                            <Edit3 size={16} />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground active:bg-accent"
+                            onClick={() => handleDownloadImage(img.url)} title="Download">
                             <Download size={16} />
                           </Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground active:bg-accent"
-                            onClick={() => handleShareImage(img.url)}>
+                            onClick={() => handleShareImage(img.url)} title="Share">
                             <Share2 size={16} />
                           </Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive active:bg-accent"
-                            onClick={() => handleDeleteImage(index)}>
+                            onClick={() => handleDeleteImage(index)} title="Delete">
                             <Trash2 size={16} />
                           </Button>
                         </div>
@@ -424,7 +444,6 @@ export default function Index() {
                   </motion.div>
                 ))}
 
-                {/* Loading / generating indicator */}
                 {(isLoading || isGeneratingImage) && (
                   <div className="flex items-center gap-3 mb-4 py-2">
                     <div className="w-8 h-8 rounded-full bg-foreground flex items-center justify-center flex-shrink-0">
@@ -450,14 +469,15 @@ export default function Index() {
           </AnimatePresence>
         </div>
 
-        {/* Input - pinned to bottom */}
-        <div className="absolute bottom-0 left-0 right-0 px-4 md:px-6 pb-3 pt-2 bg-gradient-to-t from-background via-background to-transparent safe-area-bottom">
+        {/* Input - sticky bottom */}
+        <div className="sticky bottom-0 left-0 right-0 px-4 md:px-6 pb-3 pt-2 bg-gradient-to-t from-background via-background/95 to-transparent">
           <div className="max-w-3xl mx-auto">
             <FloatingInputV2
               onSend={handleSend}
               disabled={isLoading || isGeneratingImage}
               language={language}
               placeholder={activeCustomGPT ? `Message ${activeCustomGPT.name}...` : "Message Matrix AI..."}
+              onPromptLibrary={() => setShowPromptAccess(true)}
             />
           </div>
         </div>

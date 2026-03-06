@@ -12,6 +12,8 @@ import NotFound from "./pages/NotFound";
 import Projects from "./pages/Projects";
 import Apps from "./pages/Apps";
 import StoryStudio from "./pages/StoryStudio";
+import Gallery from "./pages/Gallery";
+import WhatsNew from "./pages/WhatsNew";
 
 const pageVariants = {
   initial: { opacity: 0, y: 12 },
@@ -56,6 +58,8 @@ const App = () => {
         <Route path="/projects" element={<AnimatedPage><Projects /></AnimatedPage>} />
         <Route path="/apps" element={<AnimatedPage><Apps /></AnimatedPage>} />
         <Route path="/story-studio" element={<AnimatedPage><StoryStudio /></AnimatedPage>} />
+        <Route path="/gallery" element={<AnimatedPage><Gallery /></AnimatedPage>} />
+        <Route path="/whats-new" element={<AnimatedPage><WhatsNew /></AnimatedPage>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>

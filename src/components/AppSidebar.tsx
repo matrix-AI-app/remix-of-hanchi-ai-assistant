@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Settings, LogOut, X, Plus, Search, Trash2, Hash, Compass, BookOpen, Wand2 } from "lucide-react";
+import { Settings, LogOut, X, Plus, Search, Trash2, Hash, Compass, BookOpen, Wand2, ImageIcon, Sparkles } from "lucide-react";
 import { Button } from "./ui/button";
 import { ScrollArea } from "./ui/scroll-area";
 import { Input } from "./ui/input";
@@ -79,7 +79,8 @@ export const AppSidebar = ({
   const quickLinks = [
     { icon: <Compass size={18} />, label: "Discover", onClick: () => { navigate("/discover"); onClose(); } },
     { icon: <BookOpen size={18} />, label: "Prompts", onClick: () => { navigate("/prompts"); onClose(); } },
-    { icon: <Wand2 size={18} />, label: "Custom GPT", onClick: () => { navigate("/custom-gpt"); onClose(); } },
+    { icon: <ImageIcon size={18} />, label: "Gallery", onClick: () => { navigate("/gallery"); onClose(); } },
+    { icon: <Sparkles size={18} />, label: "New", onClick: () => { navigate("/whats-new"); onClose(); } },
   ];
 
   return (
