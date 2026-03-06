@@ -109,17 +109,10 @@ export const useChat = (
 
   const generateTitle = async (content: string, convId: string) => {
     if (!convId) return;
-    
     let title = content.trim();
-    if (title.length > 50) {
-      title = title.substring(0, 47) + '...';
-    }
-    
+    if (title.length > 50) title = title.substring(0, 47) + '...';
     try {
-      await supabase
-        .from('conversations')
-        .update({ title })
-        .eq('id', convId);
+      await supabase.from('conversations').update({ title }).eq('id', convId);
     } catch (error) {
       console.error('Error updating title:', error);
     }
@@ -134,8 +127,11 @@ export const useChat = (
     }
   }, []);
 
+  // Accept optional overrideConversationId to fix race condition
   const sendMessage = useCallback(
-    async (content: string, images?: string[]) => {
+    async (content: string, images?: string[], overrideConversationId?: string) => {
+      const activeConvId = overrideConversationId || conversationId;
+      
       analytics.trackChatMessage('user', content.length);
       performanceMonitor.startTimer('chat_response');
       
@@ -147,11 +143,11 @@ export const useChat = (
       abortControllerRef.current = new AbortController();
 
       try {
-        if (conversationId && userId) {
-          await saveMessage(userMessage, conversationId);
+        if (activeConvId && userId) {
+          await saveMessage(userMessage, activeConvId);
           
           if (messages.length === 0) {
-            await generateTitle(content, conversationId);
+            await generateTitle(content, activeConvId);
           }
         }
 
@@ -181,29 +177,19 @@ export const useChat = (
 
         if (!response.ok) {
           if (response.status === 429) {
-            toast({
-              title: "Rate limit exceeded",
-              description: "Please wait a moment and try again.",
-              variant: "destructive",
-            });
+            toast({ title: "Rate limit exceeded", description: "Please wait a moment and try again.", variant: "destructive" });
             setMessages((prev) => prev.slice(0, -1));
             return;
           }
           if (response.status === 402) {
-            toast({
-              title: "Service limit reached",
-              description: "Please contact support to continue.",
-              variant: "destructive",
-            });
+            toast({ title: "Service limit reached", description: "Please contact support to continue.", variant: "destructive" });
             setMessages((prev) => prev.slice(0, -1));
             return;
           }
           throw new Error("Failed to get response");
         }
 
-        if (!response.body) {
-          throw new Error("No response body");
-        }
+        if (!response.body) throw new Error("No response body");
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -229,20 +215,12 @@ export const useChat = (
                 const content = parsed.choices?.[0]?.delta?.content;
                 const metadata = parsed.metadata;
                 
-                if (content) {
-                  assistantContent += content;
-                }
+                if (content) assistantContent += content;
                 
                 if (metadata) {
-                  if (metadata.confidence !== undefined) {
-                    assistantMetadata.confidence = metadata.confidence;
-                  }
-                  if (metadata.sources) {
-                    assistantMetadata.sources = metadata.sources;
-                  }
-                  if (metadata.thought) {
-                    assistantMetadata.thought = metadata.thought;
-                  }
+                  if (metadata.confidence !== undefined) assistantMetadata.confidence = metadata.confidence;
+                  if (metadata.sources) assistantMetadata.sources = metadata.sources;
+                  if (metadata.thought) assistantMetadata.thought = metadata.thought;
                 }
                 
                 setMessages((prev) => {
@@ -254,35 +232,22 @@ export const useChat = (
                   };
                   return newMessages;
                 });
-              } catch (e) {
-                // Skip invalid JSON
-              }
+              } catch (e) {}
             }
           }
         }
 
-        if (conversationId && userId && assistantContent) {
-          await saveMessage({ 
-            role: "assistant", 
-            content: assistantContent,
-            ...assistantMetadata,
-          }, conversationId);
+        if (activeConvId && userId && assistantContent) {
+          await saveMessage({ role: "assistant", content: assistantContent, ...assistantMetadata }, activeConvId);
         }
         
         performanceMonitor.endTimer('chat_response');
         analytics.trackChatMessage('assistant', assistantContent.length);
       } catch (error) {
-        if ((error as Error).name === 'AbortError') {
-          console.log('Request was aborted');
-          return;
-        }
+        if ((error as Error).name === 'AbortError') return;
         analytics.trackError('chat_send_failed', { error: String(error) });
         console.error("Chat error:", error);
-        toast({
-          title: "Error",
-          description: "Failed to send message. Please try again.",
-          variant: "destructive",
-        });
+        toast({ title: "Error", description: "Failed to send message. Please try again.", variant: "destructive" });
         setMessages((prev) => prev.slice(0, -1));
       } finally {
         setIsLoading(false);
@@ -293,40 +258,24 @@ export const useChat = (
     [messages, language, toast, conversationId, userId, options]
   );
 
-  const clearMessages = useCallback(() => {
-    setMessages([]);
-  }, []);
+  const clearMessages = useCallback(() => { setMessages([]); }, []);
 
   const regenerateLastMessage = useCallback(async () => {
     if (messages.length < 2) return;
-
     const messagesWithoutLast = messages.slice(0, -1);
     setMessages(messagesWithoutLast);
-
     const lastUserMessage = messagesWithoutLast[messagesWithoutLast.length - 1];
     if (lastUserMessage.role !== 'user') return;
-
     await sendMessage(lastUserMessage.content, lastUserMessage.images);
   }, [messages, sendMessage]);
 
   const editMessage = useCallback(async (index: number, newContent: string) => {
     if (index < 0 || index >= messages.length) return;
     if (messages[index].role !== 'user') return;
-
     const messagesUpToEdit = messages.slice(0, index);
     setMessages(messagesUpToEdit);
-
     await sendMessage(newContent, messages[index].images);
   }, [messages, sendMessage]);
 
-  return {
-    messages,
-    isLoading,
-    isStreaming,
-    sendMessage,
-    clearMessages,
-    regenerateLastMessage,
-    editMessage,
-    stopGeneration,
-  };
+  return { messages, isLoading, isStreaming, sendMessage, clearMessages, regenerateLastMessage, editMessage, stopGeneration };
 };
