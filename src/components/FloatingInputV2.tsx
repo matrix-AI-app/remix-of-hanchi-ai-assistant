@@ -13,6 +13,7 @@ interface FloatingInputV2Props {
   disabled?: boolean;
   language?: string;
   placeholder?: string;
+  onPromptLibrary?: () => void;
 }
 
 export const FloatingInputV2 = ({ 
