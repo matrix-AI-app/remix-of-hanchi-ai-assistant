@@ -133,6 +133,10 @@ export default function Gallery() {
             <p className="text-white/80 text-sm">{selectedImage.prompt}</p>
             <p className="text-white/40 text-xs mt-1">{selectedImage.style} • {selectedImage.created_at ? new Date(selectedImage.created_at).toLocaleDateString() : ''}</p>
           </div>
+          <div className="p-4 text-center">
+            <p className="text-white/80 text-sm">{selectedImage.prompt}</p>
+            <p className="text-white/40 text-xs mt-1">{selectedImage.style} • {selectedImage.created_at ? new Date(selectedImage.created_at).toLocaleDateString() : ''}</p>
+          </div>
         </div>
       )}
     </div>

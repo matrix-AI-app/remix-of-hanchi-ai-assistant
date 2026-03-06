@@ -20,7 +20,8 @@ export const FloatingInputV2 = ({
   onSend, 
   disabled, 
   language = "en",
-  placeholder = "Message Matrix AI..."
+  placeholder = "Message Matrix AI...",
+  onPromptLibrary,
 }: FloatingInputV2Props) => {
   const [input, setInput] = useState("");
   const [activeAddons, setActiveAddons] = useState<ActiveAddons>({});
