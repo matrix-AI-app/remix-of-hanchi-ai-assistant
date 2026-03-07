@@ -120,7 +120,11 @@ export const FloatingInputV2 = ({
     setActiveAddons(prev => ({ ...prev, [addon]: false }));
   };
 
-  const handleAction = (action: string, data?: any) => {};
+  const handleAction = (action: string, data?: any) => {
+    if (action === "prompt_library") {
+      onPromptLibrary?.();
+    }
+  };
 
   const hasContent = input.trim() || imageBase64;
 
