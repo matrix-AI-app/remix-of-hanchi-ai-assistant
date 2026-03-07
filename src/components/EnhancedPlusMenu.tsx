@@ -76,9 +76,9 @@ export const EnhancedPlusMenu = ({
 
   const navSection = [
     { icon: <Compass size={20} />, label: "Discover", onClick: () => { navigate("/discover"); setIsOpen(false); } },
-    { icon: <BookOpen size={20} />, label: "Prompts", onClick: () => { navigate("/prompts"); setIsOpen(false); } },
     { icon: <Bot size={20} />, label: "Custom GPT", onClick: () => { navigate("/custom-gpt"); setIsOpen(false); } },
     { icon: <PenTool size={20} />, label: "Story Studio", onClick: () => { navigate("/story-studio"); setIsOpen(false); } },
+    { icon: <Sticker size={20} />, label: "Sticker Studio", onClick: () => { navigate("/sticker-studio"); setIsOpen(false); } },
   ];
 
   const handleItemClick = (item: MenuItem) => {
