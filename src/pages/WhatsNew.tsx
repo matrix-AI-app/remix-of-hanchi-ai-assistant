@@ -1,14 +1,35 @@
-import { ArrowLeft, Sparkles, Zap, Image, Brain, Globe, Shield } from "lucide-react";
+import { ArrowLeft, Sparkles, Zap, Image, Brain, Globe, Shield, Sticker, BookOpen, FolderHeart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
 const updates = [
   {
+    version: "3.0",
+    date: "March 2026",
+    icon: <Sticker size={20} />,
+    title: "Sticker Studio",
+    description: "Create WhatsApp-style stickers with AI. Choose from 6 style presets — Emoji, Chibi, Meme, Cartoon, Realistic, and Pixel Art.",
+  },
+  {
+    version: "2.8",
+    date: "March 2026",
+    icon: <FolderHeart size={20} />,
+    title: "Collections",
+    description: "Save your favorite messages, images, and prompts into named collections. Organize your best AI interactions.",
+  },
+  {
+    version: "2.7",
+    date: "March 2026",
+    icon: <BookOpen size={20} />,
+    title: "Prompt Library v2",
+    description: "Redesigned prompt library with social media templates, real platform icons, recently used section, and 24+ built-in prompts.",
+  },
+  {
     version: "2.5",
     date: "March 2026",
     icon: <Sparkles size={20} />,
-    title: "Prompt Library",
-    description: "Quick-access prompt templates from the chat input. Browse by category, search, and instantly use saved prompts.",
+    title: "Keyboard Shortcuts",
+    description: "Power user shortcuts: Ctrl+K for search, Ctrl+N for new chat, / to focus the input. Work faster than ever.",
   },
   {
     version: "2.4",
@@ -22,7 +43,7 @@ const updates = [
     date: "March 2026",
     icon: <Image size={20} />,
     title: "Image Gallery",
-    description: "View all your generated images in one place. Download, share, or delete with a tap.",
+    description: "View all your generated images in one place. Filter by style, download, or delete with a tap.",
   },
   {
     version: "2.2",
