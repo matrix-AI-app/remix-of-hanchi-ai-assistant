@@ -2,7 +2,7 @@ import { useState } from "react";
 import { 
   Plus, X, Camera, Image as ImageIcon, FileText, Wand2, Lightbulb, 
   Globe, Sticker, Shield, Mic, Brain, 
-  GraduationCap, Bot, Compass, BookOpen, PenTool
+  GraduationCap, Bot, Compass, PenTool
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
