@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Settings, LogOut, X, Plus, Search, Trash2, Hash, Compass, BookOpen, Wand2, ImageIcon, Sparkles } from "lucide-react";
+import { Settings, LogOut, X, Plus, Search, Trash2, Hash, Compass, BookOpen, ImageIcon, Sticker } from "lucide-react";
 import { Button } from "./ui/button";
 import { ScrollArea } from "./ui/scroll-area";
 import { Input } from "./ui/input";
