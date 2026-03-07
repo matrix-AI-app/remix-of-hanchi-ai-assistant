@@ -14,6 +14,8 @@ import Apps from "./pages/Apps";
 import StoryStudio from "./pages/StoryStudio";
 import Gallery from "./pages/Gallery";
 import WhatsNew from "./pages/WhatsNew";
+import StickerStudio from "./pages/StickerStudio";
+import SharedChat from "./pages/SharedChat";
 
 const pageVariants = {
   initial: { opacity: 0, y: 12 },
