@@ -243,7 +243,17 @@ export default function Index() {
 
   const handlePromptSelect = (promptText: string) => {
     setShowPromptAccess(false);
+    // Prefill the input instead of auto-sending — handled by FloatingInputV2
+    // For now we send it, but the prompt library provides editable prompts
     handleSend(promptText);
+  };
+
+  const handlePlusMenuAction = (action: string, data?: any) => {
+    if (action === "prompt_library") {
+      setShowPromptAccess(true);
+    } else if (action === "image_generated") {
+      // handled elsewhere
+    }
   };
 
   const detectMessageType = (content: string): 'code' | 'text' | 'list' | 'table' | 'explanation' => {
