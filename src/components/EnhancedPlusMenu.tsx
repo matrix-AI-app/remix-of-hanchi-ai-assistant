@@ -62,7 +62,7 @@ export const EnhancedPlusMenu = ({
 
   const toolsSection: MenuItem[] = [
     { id: "create_image", icon: <Wand2 size={20} />, label: "Create Image", description: "Generate AI images from text", isModal: true, color: "text-violet-500" },
-    { id: "create_sticker", icon: <Sticker size={20} />, label: "Create Sticker", description: "Generate fun stickers", isModal: true, color: "text-amber-500" },
+    { id: "prompt_library", icon: <Lightbulb size={20} />, label: "Prompt Library", description: "Browse prompt templates", isModal: true, color: "text-amber-500" },
     { id: "voice_translate", icon: <Mic size={20} />, label: "Voice Translation", description: "Translate between languages", isModal: true, color: "text-cyan-500" },
   ];
 
