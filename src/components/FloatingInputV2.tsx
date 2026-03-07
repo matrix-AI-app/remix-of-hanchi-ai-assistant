@@ -1,4 +1,4 @@
-import { useState, useRef, KeyboardEvent } from "react";
+import { useState, useRef, useEffect, KeyboardEvent } from "react";
 import { Mic, Loader2, X, ArrowUp, Plus } from "lucide-react";
 import { Button } from "./ui/button";
 import { useVoiceRecording } from "@/hooks/useVoiceRecording";
@@ -28,6 +28,25 @@ export const FloatingInputV2 = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: globalThis.KeyboardEvent) => {
+      // Ctrl+K or Cmd+K -> prompt library
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        onPromptLibrary?.();
+      }
+      // Ctrl+N or Cmd+N -> would need parent handler
+      // / to focus input (when not already focused)
+      if (e.key === '/' && document.activeElement?.tagName !== 'TEXTAREA' && document.activeElement?.tagName !== 'INPUT') {
+        e.preventDefault();
+        textareaRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [onPromptLibrary]);
   
   const { isRecording, isTranscribing, startRecording, stopRecording } = useVoiceRecording(language);
   const { imagePreview, imageBase64, isUploading, handleImageUpload, clearImage } = useImageUpload();
@@ -101,7 +120,11 @@ export const FloatingInputV2 = ({
     setActiveAddons(prev => ({ ...prev, [addon]: false }));
   };
 
-  const handleAction = (action: string, data?: any) => {};
+  const handleAction = (action: string, data?: any) => {
+    if (action === "prompt_library") {
+      onPromptLibrary?.();
+    }
+  };
 
   const hasContent = input.trim() || imageBase64;
 

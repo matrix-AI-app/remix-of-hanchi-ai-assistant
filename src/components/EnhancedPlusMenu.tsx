@@ -2,7 +2,7 @@ import { useState } from "react";
 import { 
   Plus, X, Camera, Image as ImageIcon, FileText, Wand2, Lightbulb, 
   Globe, Sticker, Shield, Mic, Brain, 
-  GraduationCap, Bot, Compass, BookOpen, PenTool
+  GraduationCap, Bot, Compass, PenTool
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
@@ -62,7 +62,7 @@ export const EnhancedPlusMenu = ({
 
   const toolsSection: MenuItem[] = [
     { id: "create_image", icon: <Wand2 size={20} />, label: "Create Image", description: "Generate AI images from text", isModal: true, color: "text-violet-500" },
-    { id: "create_sticker", icon: <Sticker size={20} />, label: "Create Sticker", description: "Generate fun stickers", isModal: true, color: "text-amber-500" },
+    { id: "prompt_library", icon: <Lightbulb size={20} />, label: "Prompt Library", description: "Browse prompt templates", isModal: true, color: "text-amber-500" },
     { id: "voice_translate", icon: <Mic size={20} />, label: "Voice Translation", description: "Translate between languages", isModal: true, color: "text-cyan-500" },
   ];
 
@@ -76,9 +76,9 @@ export const EnhancedPlusMenu = ({
 
   const navSection = [
     { icon: <Compass size={20} />, label: "Discover", onClick: () => { navigate("/discover"); setIsOpen(false); } },
-    { icon: <BookOpen size={20} />, label: "Prompts", onClick: () => { navigate("/prompts"); setIsOpen(false); } },
     { icon: <Bot size={20} />, label: "Custom GPT", onClick: () => { navigate("/custom-gpt"); setIsOpen(false); } },
     { icon: <PenTool size={20} />, label: "Story Studio", onClick: () => { navigate("/story-studio"); setIsOpen(false); } },
+    { icon: <Sticker size={20} />, label: "Sticker Studio", onClick: () => { navigate("/sticker-studio"); setIsOpen(false); } },
   ];
 
   const handleItemClick = (item: MenuItem) => {
@@ -93,10 +93,9 @@ export const EnhancedPlusMenu = ({
         setStickerMode(false);
         setShowImageGen(true);
         setIsOpen(false);
-      } else if (item.id === "create_sticker") {
-        setStickerMode(true);
-        setShowImageGen(true);
+      } else if (item.id === "prompt_library") {
         setIsOpen(false);
+        onAction?.("prompt_library");
       } else if (item.id === "voice_translate") {
         setShowTranslation(true);
         setIsOpen(false);
