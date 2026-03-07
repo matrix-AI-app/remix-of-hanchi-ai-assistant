@@ -93,10 +93,9 @@ export const EnhancedPlusMenu = ({
         setStickerMode(false);
         setShowImageGen(true);
         setIsOpen(false);
-      } else if (item.id === "create_sticker") {
-        setStickerMode(true);
-        setShowImageGen(true);
+      } else if (item.id === "prompt_library") {
         setIsOpen(false);
+        onAction?.("prompt_library");
       } else if (item.id === "voice_translate") {
         setShowTranslation(true);
         setIsOpen(false);

@@ -62,6 +62,8 @@ const App = () => {
         <Route path="/story-studio" element={<AnimatedPage><StoryStudio /></AnimatedPage>} />
         <Route path="/gallery" element={<AnimatedPage><Gallery /></AnimatedPage>} />
         <Route path="/whats-new" element={<AnimatedPage><WhatsNew /></AnimatedPage>} />
+        <Route path="/sticker-studio" element={<AnimatedPage><StickerStudio /></AnimatedPage>} />
+        <Route path="/shared" element={<AnimatedPage><SharedChat /></AnimatedPage>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>

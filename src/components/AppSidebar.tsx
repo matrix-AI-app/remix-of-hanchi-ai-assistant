@@ -80,7 +80,7 @@ export const AppSidebar = ({
     { icon: <Compass size={18} />, label: "Discover", onClick: () => { navigate("/discover"); onClose(); } },
     { icon: <BookOpen size={18} />, label: "Prompts", onClick: () => { navigate("/prompts"); onClose(); } },
     { icon: <ImageIcon size={18} />, label: "Gallery", onClick: () => { navigate("/gallery"); onClose(); } },
-    { icon: <Sparkles size={18} />, label: "New", onClick: () => { navigate("/whats-new"); onClose(); } },
+    { icon: <Sticker size={18} />, label: "Stickers", onClick: () => { navigate("/sticker-studio"); onClose(); } },
   ];
 
   return (
