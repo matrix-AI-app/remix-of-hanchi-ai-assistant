@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { 
   ChevronDown, ChevronRight, Copy, Check, RefreshCw, Volume2, 
-  ThumbsUp, ThumbsDown, Edit3, Share2, MoreHorizontal, Download, ExternalLink
+  ThumbsUp, ThumbsDown, Edit3, Share2, MoreHorizontal, Download, ExternalLink, Bookmark
 } from "lucide-react";
 import { MarkdownMessage } from "./MarkdownMessage";
 import { Button } from "./ui/button";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -30,12 +29,13 @@ interface MessageBubbleV2Props {
   sources?: Source[];
   onRegenerate?: () => void;
   onEdit?: (newContent: string) => void;
+  onSaveToCollection?: (content: string) => void;
   language?: string;
 }
 
 export const MessageBubbleV2 = ({
   role, content, thought, images, timestamp, confidence,
-  sources, onRegenerate, onEdit, language = "en",
+  sources, onRegenerate, onEdit, onSaveToCollection, language = "en",
 }: MessageBubbleV2Props) => {
   const [showThought, setShowThought] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -72,7 +72,7 @@ export const MessageBubbleV2 = ({
         await navigator.clipboard.writeText(content);
         toast({ title: "Copied for sharing" });
       }
-    } catch (error) {}
+    } catch {}
   };
 
   const handleEditSubmit = () => {
@@ -93,7 +93,7 @@ export const MessageBubbleV2 = ({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       toast({ title: "Image downloaded" });
-    } catch (error) {
+    } catch {
       toast({ title: "Download failed", variant: "destructive" });
     }
   };
@@ -102,7 +102,6 @@ export const MessageBubbleV2 = ({
     <div className={cn("flex w-full mb-6 group", isAI ? 'justify-start' : 'justify-end')}>
       <div className={cn("flex flex-col", isAI ? 'items-start max-w-[90%] md:max-w-[85%]' : 'items-end max-w-[85%] md:max-w-[75%]')}>
         
-        {/* AI Avatar + Content */}
         {isAI && (
           <div className="flex gap-3 w-full">
             <div className="w-8 h-8 rounded-full bg-foreground flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -110,13 +109,10 @@ export const MessageBubbleV2 = ({
             </div>
             
             <div className="flex-1 min-w-0">
-              {/* Thought Process */}
               {thought && (
                 <div className="mb-2">
-                  <button 
-                    onClick={() => setShowThought(!showThought)}
-                    className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors active:scale-95"
-                  >
+                  <button onClick={() => setShowThought(!showThought)}
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors active:scale-95">
                     {showThought ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                     Thought process
                   </button>
@@ -128,7 +124,6 @@ export const MessageBubbleV2 = ({
                 </div>
               )}
 
-              {/* Images */}
               {images && images.length > 0 && (
                 <div className="mb-3 grid gap-2">
                   {images.map((img, i) => {
@@ -147,12 +142,10 @@ export const MessageBubbleV2 = ({
                 </div>
               )}
 
-              {/* Content */}
               <div className="text-[15px] leading-relaxed text-foreground">
                 <MarkdownMessage content={content} />
               </div>
 
-              {/* Actions - always visible on mobile via CSS */}
               <div className="flex items-center gap-0.5 mt-2 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground active:bg-accent" onClick={handleCopy}>
                   {copied ? <Check size={16} /> : <Copy size={16} />}
@@ -177,14 +170,16 @@ export const MessageBubbleV2 = ({
                       <MoreHorizontal size={16} />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-44 rounded-2xl">
+                  <DropdownMenuContent align="start" className="w-48 rounded-2xl">
                     <DropdownMenuItem onClick={handleShare} className="rounded-xl"><Share2 size={14} className="mr-2" /> Share</DropdownMenuItem>
                     <DropdownMenuItem onClick={handleCopy} className="rounded-xl"><Copy size={14} className="mr-2" /> Copy all</DropdownMenuItem>
+                    {onSaveToCollection && (
+                      <DropdownMenuItem onClick={() => onSaveToCollection(content)} className="rounded-xl"><Bookmark size={14} className="mr-2" /> Save to Collection</DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
 
-              {/* Sources */}
               {sources && sources.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {sources.slice(0, 4).map((source, i) => (
@@ -200,7 +195,6 @@ export const MessageBubbleV2 = ({
           </div>
         )}
 
-        {/* User Message */}
         {!isAI && (
           <div>
             {images && images.length > 0 && (
@@ -214,13 +208,10 @@ export const MessageBubbleV2 = ({
             
             {isEditing ? (
               <div className="bg-secondary rounded-2xl p-4 space-y-3">
-                <textarea
-                  value={editContent}
-                  onChange={(e) => setEditContent(e.target.value)}
+                <textarea value={editContent} onChange={(e) => setEditContent(e.target.value)}
                   className="w-full bg-transparent border-0 resize-none focus:outline-none min-h-[60px] text-foreground text-[15px]"
                   style={{ fontFamily: "'Roboto', system-ui, sans-serif" }}
-                  autoFocus
-                />
+                  autoFocus />
                 <div className="flex gap-2 justify-end">
                   <Button size="sm" variant="ghost" onClick={() => setIsEditing(false)} className="text-xs h-8 rounded-full px-4">Cancel</Button>
                   <Button size="sm" onClick={handleEditSubmit} className="text-xs h-8 rounded-full px-4">Save</Button>
@@ -246,7 +237,6 @@ export const MessageBubbleV2 = ({
         )}
       </div>
 
-      {/* Image Preview Modal */}
       {selectedImage && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={() => setSelectedImage(null)}>
           <img src={selectedImage} alt="Preview" className="max-w-full max-h-[90vh] object-contain rounded-2xl" />

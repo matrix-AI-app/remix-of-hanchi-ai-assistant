@@ -56,8 +56,11 @@ export default function Index() {
   
   const { isGenerating: isGeneratingImage, generateImage } = useImageGeneration();
 
-  const { conversations, isLoading: loadingHistory, createConversation, deleteConversation } = 
+  const { conversations, isLoading: loadingHistory, createConversation, deleteConversation, pinConversation } = 
     useConversationHistory(user?.id || null);
+  
+  const [announcements, setAnnouncements] = useState<{ id: string; title: string; content: string; priority: string }[]>([]);
+  const [dismissedAnnouncements, setDismissedAnnouncements] = useState<Set<string>>(new Set());
   
   const chatOptions = {
     model: selectedModel,
@@ -80,6 +83,10 @@ export default function Index() {
         sessionStorage.removeItem('matrix_active_custom_gpt');
       } catch (e) {}
     }
+    // Load announcements
+    supabase.from('announcements').select('id, title, content, priority').eq('is_active', true)
+      .order('created_at', { ascending: false }).limit(3)
+      .then(({ data }) => { if (data) setAnnouncements(data); });
   }, []);
 
   useEffect(() => {
@@ -323,10 +330,12 @@ export default function Index() {
         onSelectConversation={handleSelectConversation}
         onNewConversation={() => { handleNewConversation(); setSidebarOpen(false); }}
         onDeleteConversation={deleteConversation}
+        onPinConversation={pinConversation}
         onOpenSettings={() => navigate("/settings")}
         onSignOut={handleSignOut}
         onClose={() => setSidebarOpen(false)}
         isOpen={sidebarOpen}
+        onOpenPromptLibrary={() => setShowPromptAccess(true)}
         user={user}
       />
 
@@ -365,6 +374,17 @@ export default function Index() {
             </Button>
           </div>
         </header>
+
+        {/* Announcement Banner */}
+        {announcements.filter(a => !dismissedAnnouncements.has(a.id)).slice(0, 1).map(a => (
+          <div key={a.id} className={`flex items-center gap-3 px-4 py-2.5 text-sm border-b border-border ${
+            a.priority === 'urgent' ? 'bg-destructive/10 text-destructive' : 'bg-primary/5 text-foreground'
+          }`}>
+            <span className="flex-1">{a.title}: {a.content}</span>
+            <button onClick={() => setDismissedAnnouncements(prev => new Set([...prev, a.id]))}
+              className="text-muted-foreground hover:text-foreground text-xs">✕</button>
+          </div>
+        ))}
 
         {/* Chat Area */}
         <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth">
