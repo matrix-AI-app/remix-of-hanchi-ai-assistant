@@ -420,7 +420,7 @@ export default function Index() {
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-36"
+              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-6"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 {messages.map((msg, index) => (
                   <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15, delay: Math.min(index * 0.02, 0.3) }}>
