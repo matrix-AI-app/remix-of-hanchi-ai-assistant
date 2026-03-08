@@ -4,11 +4,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
+import { Input } from "@/components/ui/input";
 import { 
   ArrowLeft, Brain, Globe, Moon, Sun, Volume2, 
   Trash2, Check, Sparkles, PenTool, Mic, Bell,
   Shield, HelpCircle, ExternalLink, Download, Palette,
-  MessageSquare, Code, Zap, Eye, Database, Key
+  MessageSquare, Code, Zap, Eye, Database, Key, Plus
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { 
@@ -18,6 +19,9 @@ import {
   WritingStyleSelector 
 } from "@/components/settings";
 import { useTheme } from "next-themes";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 
 const LANGUAGES = [
   { code: "en", name: "English (Nigeria)", flag: "NG" },
