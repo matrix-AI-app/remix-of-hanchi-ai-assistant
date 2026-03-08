@@ -370,3 +370,53 @@ export default function Settings() {
     </div>
   );
 }
+
+// Manual memory creation component
+function AddMemoryButton({ userId, onMemoryAdded }: { userId: string | null; onMemoryAdded: (mem: any) => void }) {
+  const [open, setOpen] = useState(false);
+  const [key, setKey] = useState("");
+  const [value, setValue] = useState("");
+  const [category, setCategory] = useState("general");
+  const { toast } = useToast();
+
+  const handleAdd = async () => {
+    if (!userId || !key.trim() || !value.trim()) return;
+    const { data, error } = await supabase.from("user_memory").insert({
+      user_id: userId, memory_key: key.trim(), memory_value: value.trim(), category,
+    }).select().single();
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Memory added" });
+    onMemoryAdded(data);
+    setKey(""); setValue(""); setCategory("general"); setOpen(false);
+  };
+
+  const categories = ["general", "personal", "preferences", "work", "education", "interests"];
+
+  return (
+    <>
+      <Button variant="outline" size="sm" className="w-full rounded-full mb-3" onClick={() => setOpen(true)}>
+        <Plus size={14} className="mr-2" /> Add Memory
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>Add Memory</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 pt-2">
+            <Input placeholder="What to remember (e.g. My name)" value={key} onChange={(e) => setKey(e.target.value)} className="rounded-xl" />
+            <Input placeholder="Value (e.g. John)" value={value} onChange={(e) => setValue(e.target.value)} className="rounded-xl" />
+            <div className="flex flex-wrap gap-2">
+              {categories.map((c) => (
+                <button key={c} onClick={() => setCategory(c)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium capitalize ${
+                    category === c ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"
+                  }`}>{c}</button>
+              ))}
+            </div>
+            <Button onClick={handleAdd} className="w-full rounded-full" disabled={!key.trim() || !value.trim()}>Save Memory</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
