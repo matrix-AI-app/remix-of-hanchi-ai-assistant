@@ -401,14 +401,27 @@ export default function Index() {
             )}
           </div>
           
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
+            {messages.length > 1 && (
+              <>
+                <Button variant="ghost" size="icon" onClick={() => setShowSearchDialog(true)} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Smart Search">
+                  <Search size={18} />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleSummarize} disabled={isMediaProcessing} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Summarize">
+                  <BookOpen size={18} />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleAutoTag} disabled={isMediaProcessing} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Auto-tag">
+                  <Tag size={18} />
+                </Button>
+              </>
+            )}
             {messages.length > 0 && (
-              <Button variant="ghost" size="icon" onClick={handleOpenCanvas} className="rounded-full h-10 w-10 text-muted-foreground active:bg-accent" title="Canvas">
-                <Columns size={20} />
+              <Button variant="ghost" size="icon" onClick={handleOpenCanvas} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Canvas">
+                <Columns size={18} />
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-full h-10 w-10 text-muted-foreground active:bg-accent" title="New chat">
-              <Plus size={22} />
+            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="New chat">
+              <Plus size={20} />
             </Button>
           </div>
         </header>
