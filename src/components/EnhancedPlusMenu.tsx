@@ -95,7 +95,7 @@ export const EnhancedPlusMenu = ({
           {addonsSection.map((item) => {
             const isActive = activeAddons[item.id];
             return (
-              <button key={item.id} onClick={() => onToggleAddon(item.id, !isActive)}
+              <button key={item.id} onClick={() => { onToggleAddon(item.id, !isActive); setIsOpen(false); }}
                 className={cn(
                   "w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors text-left",
                   isActive ? "bg-primary/5" : "hover:bg-accent/50 active:bg-accent"

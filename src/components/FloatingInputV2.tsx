@@ -138,7 +138,7 @@ export const FloatingInputV2 = ({
           <EnhancedPlusMenu disabled={disabled} activeAddons={activeAddons} onToggleAddon={handleToggleAddon}
             onImageUpload={handleImageClick} onFileUpload={handleImageClick} />
 
-          <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*,audio/*,.pdf,.doc,.docx,.txt" className="hidden" />
+          <input type="file" ref={fileInputRef} onChange={(e) => { handleFileChange(e); e.target.value = ''; }} accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.txt,.opus,.ogg,.mp3,.wav,.m4a,.mp4,.webm,.avi,.mov,.mkv" className="hidden" />
 
           <div className="flex-1 relative">
             <textarea ref={textareaRef} value={input}
