@@ -304,11 +304,14 @@ export default function Settings() {
         {/* Memory */}
         <SettingsSection title="Your Memory" icon={Database}>
           <p className="text-xs text-muted-foreground mb-4">Matrix AI remembers these facts to personalize responses.</p>
+          
+          <AddMemoryButton userId={userId} onMemoryAdded={(mem) => setMemories(prev => [mem, ...prev])} />
+          
           {memories.length === 0 ? (
             <div className="text-center py-6 text-muted-foreground">
               <Brain className="mx-auto mb-2 opacity-50" size={28} />
               <p className="text-sm">No memories yet</p>
-              <p className="text-xs">Chat with Matrix AI to build your profile</p>
+              <p className="text-xs">Chat with Matrix AI or add memories manually</p>
             </div>
           ) : (
             <>
