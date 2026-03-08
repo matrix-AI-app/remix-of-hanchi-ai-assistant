@@ -196,6 +196,29 @@ export default function Index() {
       return;
     }
     
+    // Process media files (audio/video) before sending
+    if (mediaFilesArg && mediaFilesArg.length > 0) {
+      const mediaContextParts: string[] = [];
+      for (const mf of mediaFilesArg) {
+        if (mf.mediaType === 'audio') {
+          toast({ title: "🎵 Transcribing audio...", description: mf.name });
+          const result = await transcribeAudio(mf.base64, mf.type, mf.name);
+          if (result?.text) {
+            mediaContextParts.push(`[Audio transcription of "${mf.name}"]: ${result.text}`);
+          }
+        } else if (mf.mediaType === 'video') {
+          toast({ title: "🎬 Analyzing video...", description: mf.name });
+          const result = await analyzeVideo(mf.base64, mf.type);
+          if (result?.text) {
+            mediaContextParts.push(`[Video analysis of "${mf.name}"]: ${result.text}`);
+          }
+        }
+      }
+      if (mediaContextParts.length > 0) {
+        content = content + "\n\n" + mediaContextParts.join("\n\n");
+      }
+    }
+
     // Pass convId directly to sendMessage to avoid stale closure
     await sendMessage(content, images, convId);
   };
