@@ -59,6 +59,13 @@ export default function Index() {
   const { toast } = useToast();
   
   const { isGenerating: isGeneratingImage, generateImage } = useImageGeneration();
+  const { isProcessing: isMediaProcessing, summarizeConversation, autoTagConversation, smartSearch } = useMediaProcessing();
+  const [showSearchDialog, setShowSearchDialog] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<string>("");
+  const [showSummaryDialog, setShowSummaryDialog] = useState(false);
+  const [summaryText, setSummaryText] = useState("");
+  const [conversationTags, setConversationTags] = useState<string[]>([]);
 
   const { conversations, isLoading: loadingHistory, createConversation, deleteConversation, pinConversation } = 
     useConversationHistory(user?.id || null);
