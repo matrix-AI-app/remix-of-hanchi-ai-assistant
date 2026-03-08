@@ -56,8 +56,11 @@ export default function Index() {
   
   const { isGenerating: isGeneratingImage, generateImage } = useImageGeneration();
 
-  const { conversations, isLoading: loadingHistory, createConversation, deleteConversation } = 
+  const { conversations, isLoading: loadingHistory, createConversation, deleteConversation, pinConversation } = 
     useConversationHistory(user?.id || null);
+  
+  const [announcements, setAnnouncements] = useState<{ id: string; title: string; content: string; priority: string }[]>([]);
+  const [dismissedAnnouncements, setDismissedAnnouncements] = useState<Set<string>>(new Set());
   
   const chatOptions = {
     model: selectedModel,
