@@ -330,10 +330,12 @@ export default function Index() {
         onSelectConversation={handleSelectConversation}
         onNewConversation={() => { handleNewConversation(); setSidebarOpen(false); }}
         onDeleteConversation={deleteConversation}
+        onPinConversation={pinConversation}
         onOpenSettings={() => navigate("/settings")}
         onSignOut={handleSignOut}
         onClose={() => setSidebarOpen(false)}
         isOpen={sidebarOpen}
+        onOpenPromptLibrary={() => setShowPromptAccess(true)}
         user={user}
       />
 
