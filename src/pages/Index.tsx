@@ -375,6 +375,17 @@ export default function Index() {
           </div>
         </header>
 
+        {/* Announcement Banner */}
+        {announcements.filter(a => !dismissedAnnouncements.has(a.id)).slice(0, 1).map(a => (
+          <div key={a.id} className={`flex items-center gap-3 px-4 py-2.5 text-sm border-b border-border ${
+            a.priority === 'urgent' ? 'bg-destructive/10 text-destructive' : 'bg-primary/5 text-foreground'
+          }`}>
+            <span className="flex-1">{a.title}: {a.content}</span>
+            <button onClick={() => setDismissedAnnouncements(prev => new Set([...prev, a.id]))}
+              className="text-muted-foreground hover:text-foreground text-xs">✕</button>
+          </div>
+        ))}
+
         {/* Chat Area */}
         <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth">
           <AnimatePresence mode="wait">
