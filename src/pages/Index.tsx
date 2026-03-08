@@ -60,7 +60,7 @@ export default function Index() {
   const { toast } = useToast();
   
   const { isGenerating: isGeneratingImage, generateImage } = useImageGeneration();
-  const { isProcessing: isMediaProcessing, summarizeConversation, autoTagConversation, smartSearch } = useMediaProcessing();
+  const { isProcessing: isMediaProcessing, summarizeConversation, autoTagConversation, smartSearch, transcribeAudio, analyzeVideo } = useMediaProcessing();
   const [showSearchDialog, setShowSearchDialog] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<string>("");
