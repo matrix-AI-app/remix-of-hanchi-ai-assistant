@@ -1,17 +1,18 @@
 import { X, Globe, Lightbulb, Shield, Brain, GraduationCap } from "lucide-react";
 import { ActiveAddons } from "./EnhancedPlusMenu";
+import { cn } from "@/lib/utils";
 
 interface AddonChipsProps {
   activeAddons: ActiveAddons;
   onRemove: (addon: keyof ActiveAddons) => void;
 }
 
-const addonConfig: Record<keyof ActiveAddons, { icon: React.ReactNode; label: string }> = {
-  search: { icon: <Globe size={12} />, label: "Search" },
-  thinking: { icon: <Lightbulb size={12} />, label: "Think" },
-  jailbreak: { icon: <Shield size={12} />, label: "Unrestricted" },
-  deepResearch: { icon: <Brain size={12} />, label: "Research" },
-  study: { icon: <GraduationCap size={12} />, label: "Study" },
+const addonConfig: Record<keyof ActiveAddons, { icon: React.ReactNode; label: string; color: string }> = {
+  search: { icon: <Globe size={14} />, label: "Web Search", color: "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30" },
+  thinking: { icon: <Lightbulb size={14} />, label: "Think Deeper", color: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30" },
+  jailbreak: { icon: <Shield size={14} />, label: "Unrestricted", color: "bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30" },
+  deepResearch: { icon: <Brain size={14} />, label: "Deep Research", color: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30" },
+  study: { icon: <GraduationCap size={14} />, label: "Study Mode", color: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30" },
 };
 
 export const AddonChips = ({ activeAddons, onRemove }: AddonChipsProps) => {
@@ -22,18 +23,21 @@ export const AddonChips = ({ activeAddons, onRemove }: AddonChipsProps) => {
   if (activeKeys.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-1.5 mb-2">
+    <div className="flex flex-wrap gap-2 mb-2">
       {activeKeys.map((key) => {
         const config = addonConfig[key];
         return (
           <button
             key={key}
             onClick={() => onRemove(key)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-border text-foreground bg-accent hover:bg-muted transition-colors animate-chip-enter"
+            className={cn(
+              "flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium border transition-all active:scale-95 animate-chip-enter",
+              config.color
+            )}
           >
             {config.icon}
             <span>{config.label}</span>
-            <X size={10} className="text-muted-foreground" />
+            <X size={12} className="opacity-60 ml-0.5" />
           </button>
         );
       })}

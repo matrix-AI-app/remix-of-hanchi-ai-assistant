@@ -387,7 +387,7 @@ export default function Index() {
         ))}
 
         {/* Chat Area */}
-        <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth">
+        <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth min-h-0">
           <AnimatePresence mode="wait">
             {showEmptyState ? (
               <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-6"
@@ -420,7 +420,7 @@ export default function Index() {
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-36"
+              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-6"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 {messages.map((msg, index) => (
                   <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15, delay: Math.min(index * 0.02, 0.3) }}>
@@ -499,8 +499,8 @@ export default function Index() {
           </AnimatePresence>
         </div>
 
-        {/* Input - sticky bottom */}
-        <div className="sticky bottom-0 left-0 right-0 px-4 md:px-6 pb-3 pt-2 bg-gradient-to-t from-background via-background/95 to-transparent">
+        {/* Input - fixed at bottom */}
+        <div className="flex-shrink-0 px-4 md:px-6 pb-3 pt-2 bg-background border-t border-border/50">
           <div className="max-w-3xl mx-auto">
             <FloatingInputV2
               onSend={handleSend}
