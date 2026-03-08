@@ -387,7 +387,7 @@ export default function Index() {
         ))}
 
         {/* Chat Area */}
-        <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth">
+        <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth min-h-0">
           <AnimatePresence mode="wait">
             {showEmptyState ? (
               <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-6"
