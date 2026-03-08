@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { 
   Settings, LogOut, X, Plus, Search, Trash2, Hash, Compass, BookOpen, 
   ImageIcon, Sticker, Pin, PinOff, Wand2, Mic, Lightbulb, FolderOpen,
-  Sparkles, Bot, PenTool, Star
+  Sparkles, Bot, PenTool, Star, ChevronDown, ChevronRight
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { ScrollArea } from "./ui/scroll-area";
@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent } from "./ui/dialog";
 import { ImageGenerationModal } from "./ImageGenerationModal";
 import { VoiceTranslationPanel } from "./VoiceTranslationPanel";
+import { cn } from "@/lib/utils";
 
 interface Conversation {
   id: string;
@@ -60,6 +61,8 @@ export const AppSidebar = ({
   const [showTranslation, setShowTranslation] = useState(false);
   const [contextMenu, setContextMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [longPressTimer, setLongPressTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
+  const [toolsExpanded, setToolsExpanded] = useState(true);
+  const [exploreExpanded, setExploreExpanded] = useState(true);
   
   const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User";
 
@@ -78,7 +81,7 @@ export const AppSidebar = ({
 
     const groups: { label: string; conversations: Conversation[] }[] = [];
     
-    if (pinned.length > 0) groups.push({ label: "📌 Pinned", conversations: pinned });
+    if (pinned.length > 0) groups.push({ label: "Pinned", conversations: pinned });
 
     const timeGroups: { label: string; conversations: Conversation[] }[] = [
       { label: 'Today', conversations: [] },
@@ -119,20 +122,20 @@ export const AppSidebar = ({
   const closeContextMenu = () => setContextMenu(null);
 
   const exploreLinks = [
-    { icon: <Compass size={18} />, label: "Discover", onClick: () => { navigate("/discover"); onClose(); } },
-    { icon: <BookOpen size={18} />, label: "Prompts", onClick: () => { navigate("/prompts"); onClose(); } },
-    { icon: <ImageIcon size={18} />, label: "Gallery", onClick: () => { navigate("/gallery"); onClose(); } },
-    { icon: <Sticker size={18} />, label: "Stickers", onClick: () => { navigate("/sticker-studio"); onClose(); } },
-    { icon: <PenTool size={18} />, label: "Story Studio", onClick: () => { navigate("/story-studio"); onClose(); } },
-    { icon: <Bot size={18} />, label: "Custom GPT", onClick: () => { navigate("/custom-gpt"); onClose(); } },
-    { icon: <FolderOpen size={18} />, label: "Collections", onClick: () => { navigate("/collections"); onClose(); } },
-    { icon: <Star size={18} />, label: "What's New", onClick: () => { navigate("/whats-new"); onClose(); } },
+    { icon: <Compass size={16} />, label: "Discover", color: "text-sky-500", onClick: () => { navigate("/discover"); onClose(); } },
+    { icon: <BookOpen size={16} />, label: "Prompts", color: "text-amber-500", onClick: () => { navigate("/prompts"); onClose(); } },
+    { icon: <ImageIcon size={16} />, label: "Gallery", color: "text-emerald-500", onClick: () => { navigate("/gallery"); onClose(); } },
+    { icon: <Sticker size={16} />, label: "Stickers", color: "text-pink-500", onClick: () => { navigate("/sticker-studio"); onClose(); } },
+    { icon: <PenTool size={16} />, label: "Stories", color: "text-violet-500", onClick: () => { navigate("/story-studio"); onClose(); } },
+    { icon: <Bot size={16} />, label: "Custom GPT", color: "text-indigo-500", onClick: () => { navigate("/custom-gpt"); onClose(); } },
+    { icon: <FolderOpen size={16} />, label: "Collections", color: "text-orange-500", onClick: () => { navigate("/collections"); onClose(); } },
+    { icon: <Star size={16} />, label: "What's New", color: "text-yellow-500", onClick: () => { navigate("/whats-new"); onClose(); } },
   ];
 
   const toolLinks = [
-    { icon: <Wand2 size={18} />, label: "Create Image", onClick: () => setShowImageGen(true) },
-    { icon: <Mic size={18} />, label: "Voice Translation", onClick: () => setShowTranslation(true) },
-    { icon: <Lightbulb size={18} />, label: "Prompt Library", onClick: () => { onOpenPromptLibrary?.(); onClose(); } },
+    { icon: <Wand2 size={16} />, label: "Create Image", color: "text-rose-500", onClick: () => setShowImageGen(true) },
+    { icon: <Mic size={16} />, label: "Voice Translate", color: "text-cyan-500", onClick: () => setShowTranslation(true) },
+    { icon: <Lightbulb size={16} />, label: "Prompt Library", color: "text-amber-500", onClick: () => { onOpenPromptLibrary?.(); onClose(); } },
   ];
 
   return (
@@ -144,7 +147,7 @@ export const AppSidebar = ({
         <div className="p-4 pb-3">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-foreground flex items-center justify-center text-background text-sm font-medium flex-shrink-0">
+              <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-medium flex-shrink-0">
                 {userName.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -157,15 +160,68 @@ export const AppSidebar = ({
             </Button>
           </div>
           <Button onClick={onNewConversation}
-            className="w-full flex items-center justify-center gap-2 h-11 rounded-full bg-secondary text-foreground hover:bg-accent text-sm font-medium active:scale-[0.98] transition-all"
-            variant="ghost">
+            className="w-full flex items-center justify-center gap-2 h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium active:scale-[0.98] transition-all"
+            variant="default">
             <Plus size={18} /> New chat
           </Button>
         </div>
 
+        {/* Tools & Explore - Horizontal collapsible at top */}
+        <div className="px-3 pb-2 space-y-1">
+          {/* Tools Row */}
+          <div>
+            <button onClick={() => setToolsExpanded(!toolsExpanded)}
+              className="flex items-center gap-2 w-full px-2 py-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors">
+              {toolsExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+              Tools
+            </button>
+            {toolsExpanded && (
+              <div className="flex flex-wrap gap-1.5 px-1 pb-2 animate-fade-in">
+                {toolLinks.map((link, i) => (
+                  <button key={i} onClick={link.onClick}
+                    className={cn(
+                      "flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium",
+                      "bg-secondary hover:bg-accent active:scale-[0.96] transition-all",
+                      link.color
+                    )}>
+                    {link.icon}
+                    <span className="text-foreground">{link.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Explore Row */}
+          <div>
+            <button onClick={() => setExploreExpanded(!exploreExpanded)}
+              className="flex items-center gap-2 w-full px-2 py-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors">
+              {exploreExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+              Explore
+            </button>
+            {exploreExpanded && (
+              <div className="flex flex-wrap gap-1.5 px-1 pb-2 animate-fade-in">
+                {exploreLinks.map((link, i) => (
+                  <button key={i} onClick={link.onClick}
+                    className={cn(
+                      "flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium",
+                      "bg-secondary hover:bg-accent active:scale-[0.96] transition-all",
+                      link.color
+                    )}>
+                    {link.icon}
+                    <span className="text-foreground">{link.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="border-b border-border mx-3" />
+
         {/* Search */}
         {conversations.length > 3 && (
-          <div className="px-4 pb-3">
+          <div className="px-4 py-3">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input placeholder="Search conversations..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
@@ -179,7 +235,10 @@ export const AppSidebar = ({
           {groupedConversations.length > 0 ? (
             groupedConversations.map((group, i) => (
               <div key={i} className="mb-3">
-                <div className="text-[11px] font-medium text-muted-foreground px-3 py-2 uppercase tracking-wider">{group.label}</div>
+                <div className="text-[11px] font-medium text-muted-foreground px-3 py-2 uppercase tracking-wider flex items-center gap-2">
+                  {group.label === "Pinned" && <Pin size={10} className="text-primary" />}
+                  {group.label}
+                </div>
                 <div className="space-y-0.5">
                   {group.conversations.map((conv) => (
                     <div key={conv.id}
@@ -192,7 +251,7 @@ export const AppSidebar = ({
                       onTouchEnd={handleTouchEnd}
                       onTouchMove={handleTouchEnd}>
                       {conv.pinned ? (
-                        <Pin size={14} className="mr-3 flex-shrink-0 opacity-60 text-primary" />
+                        <Pin size={14} className="mr-3 flex-shrink-0 text-primary opacity-80" />
                       ) : (
                         <Hash size={14} className="mr-3 flex-shrink-0 opacity-40" />
                       )}
@@ -212,34 +271,6 @@ export const AppSidebar = ({
               <p className="text-sm text-muted-foreground">{searchQuery ? 'No results' : 'No conversations yet'}</p>
             </div>
           )}
-
-          {/* Explore section */}
-          <div className="mt-4 mb-2">
-            <div className="text-[11px] font-medium text-muted-foreground px-3 py-2 uppercase tracking-wider">Explore</div>
-            <div className="space-y-0.5">
-              {exploreLinks.map((link, i) => (
-                <button key={i} onClick={link.onClick}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors text-left text-[13px] active:scale-[0.98]">
-                  {link.icon}
-                  <span>{link.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Tools section */}
-          <div className="mt-2 mb-4">
-            <div className="text-[11px] font-medium text-muted-foreground px-3 py-2 uppercase tracking-wider">Tools</div>
-            <div className="space-y-0.5">
-              {toolLinks.map((link, i) => (
-                <button key={i} onClick={link.onClick}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors text-left text-[13px] active:scale-[0.98]">
-                  {link.icon}
-                  <span>{link.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
         </ScrollArea>
 
         {/* Footer */}
