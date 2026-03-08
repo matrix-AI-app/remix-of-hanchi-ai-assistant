@@ -163,7 +163,7 @@ export default function Index() {
     setSidebarOpen(false);
   };
 
-  const handleSend = async (content: string, images?: string[], addons?: ActiveAddons) => {
+  const handleSend = async (content: string, images?: string[], addons?: ActiveAddons, mediaFilesArg?: MediaFile[]) => {
     if (addons) setActiveAddons(addons);
     
     const imageCommand = detectImageCommand(content);
