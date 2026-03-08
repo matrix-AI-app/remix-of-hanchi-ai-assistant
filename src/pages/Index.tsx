@@ -83,6 +83,10 @@ export default function Index() {
         sessionStorage.removeItem('matrix_active_custom_gpt');
       } catch (e) {}
     }
+    // Load announcements
+    supabase.from('announcements').select('id, title, content, priority').eq('is_active', true)
+      .order('created_at', { ascending: false }).limit(3)
+      .then(({ data }) => { if (data) setAnnouncements(data); });
   }, []);
 
   useEffect(() => {
