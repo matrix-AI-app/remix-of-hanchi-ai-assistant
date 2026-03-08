@@ -573,6 +573,40 @@ export default function Index() {
           </div>
         </div>
       </div>
+
+      {/* Summary Dialog */}
+      <Dialog open={showSummaryDialog} onOpenChange={setShowSummaryDialog}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><BookOpen size={18} /> Conversation Summary</DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="max-h-[60vh]">
+            <div className="prose prose-sm dark:prose-invert text-sm whitespace-pre-wrap">{summaryText}</div>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* Smart Search Dialog */}
+      <Dialog open={showSearchDialog} onOpenChange={setShowSearchDialog}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Search size={18} /> Smart Search</DialogTitle>
+          </DialogHeader>
+          <div className="flex gap-2">
+            <Input placeholder="Search messages..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSmartSearch()}
+              className="flex-1" />
+            <Button onClick={handleSmartSearch} disabled={isMediaProcessing || !searchQuery.trim()} size="sm">
+              {isMediaProcessing ? "Searching..." : "Search"}
+            </Button>
+          </div>
+          {searchResults && (
+            <ScrollArea className="max-h-[40vh] mt-3">
+              <div className="text-sm whitespace-pre-wrap text-foreground">{searchResults}</div>
+            </ScrollArea>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
