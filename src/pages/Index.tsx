@@ -8,6 +8,7 @@ import { useMediaProcessing } from "@/hooks/useMediaProcessing";
 import { MessageBubbleV2 } from "@/components/MessageBubbleV2";
 import { FloatingInputV2 } from "@/components/FloatingInputV2";
 import { ActiveAddons } from "@/components/EnhancedPlusMenu";
+import { MediaFile } from "@/hooks/useMediaUpload";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ThinkingIndicatorV2 } from "@/components/ThinkingIndicatorV2";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
