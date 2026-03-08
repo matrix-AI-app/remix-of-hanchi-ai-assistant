@@ -269,8 +269,35 @@ export default function Index() {
   const handlePlusMenuAction = (action: string, data?: any) => {
     if (action === "prompt_library") {
       setShowPromptAccess(true);
-    } else if (action === "image_generated") {
-      // handled elsewhere
+    }
+  };
+
+  const handleSummarize = async () => {
+    if (messages.length < 2) return;
+    const text = messages.map(m => `${m.role}: ${m.content}`).join('\n');
+    const result = await summarizeConversation(text);
+    if (result?.text) {
+      setSummaryText(result.text);
+      setShowSummaryDialog(true);
+    }
+  };
+
+  const handleAutoTag = async () => {
+    if (messages.length < 2) return;
+    const text = messages.map(m => `${m.role}: ${m.content}`).join('\n');
+    const result = await autoTagConversation(text);
+    if (result?.tags) {
+      setConversationTags(result.tags);
+      toast({ title: "Tags generated", description: result.tags.join(', ') });
+    }
+  };
+
+  const handleSmartSearch = async () => {
+    if (!searchQuery.trim()) return;
+    const text = messages.map(m => `${m.role}: ${m.content}`).join('\n');
+    const result = await smartSearch(searchQuery, text);
+    if (result?.text) {
+      setSearchResults(result.text);
     }
   };
 
