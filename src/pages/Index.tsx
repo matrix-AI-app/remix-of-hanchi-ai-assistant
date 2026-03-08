@@ -4,6 +4,7 @@ import { useChat } from "@/hooks/useChat";
 import { useConversationHistory } from "@/hooks/useConversationHistory";
 import { useUserMemory } from "@/hooks/useUserMemory";
 import { useImageGeneration, detectImageCommand } from "@/hooks/useImageGeneration";
+import { useMediaProcessing } from "@/hooks/useMediaProcessing";
 import { MessageBubbleV2 } from "@/components/MessageBubbleV2";
 import { FloatingInputV2 } from "@/components/FloatingInputV2";
 import { ActiveAddons } from "@/components/EnhancedPlusMenu";
@@ -15,13 +16,16 @@ import { AIModelSelector } from "@/components/AIModelSelector";
 import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
 import { PromptQuickAccess } from "@/components/PromptQuickAccess";
-import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus, Download, Trash2, Share2, Edit3 } from "lucide-react";
+import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus, Download, Trash2, Share2, Edit3, Search, BookOpen, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { User } from "@supabase/supabase-js";
 import { analytics } from "@/utils/analytics";
 import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface CustomGPT {
   id: string;
@@ -55,6 +59,13 @@ export default function Index() {
   const { toast } = useToast();
   
   const { isGenerating: isGeneratingImage, generateImage } = useImageGeneration();
+  const { isProcessing: isMediaProcessing, summarizeConversation, autoTagConversation, smartSearch } = useMediaProcessing();
+  const [showSearchDialog, setShowSearchDialog] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<string>("");
+  const [showSummaryDialog, setShowSummaryDialog] = useState(false);
+  const [summaryText, setSummaryText] = useState("");
+  const [conversationTags, setConversationTags] = useState<string[]>([]);
 
   const { conversations, isLoading: loadingHistory, createConversation, deleteConversation, pinConversation } = 
     useConversationHistory(user?.id || null);
@@ -258,8 +269,35 @@ export default function Index() {
   const handlePlusMenuAction = (action: string, data?: any) => {
     if (action === "prompt_library") {
       setShowPromptAccess(true);
-    } else if (action === "image_generated") {
-      // handled elsewhere
+    }
+  };
+
+  const handleSummarize = async () => {
+    if (messages.length < 2) return;
+    const text = messages.map(m => `${m.role}: ${m.content}`).join('\n');
+    const result = await summarizeConversation(text);
+    if (result?.text) {
+      setSummaryText(result.text);
+      setShowSummaryDialog(true);
+    }
+  };
+
+  const handleAutoTag = async () => {
+    if (messages.length < 2) return;
+    const text = messages.map(m => `${m.role}: ${m.content}`).join('\n');
+    const result = await autoTagConversation(text);
+    if (result?.tags) {
+      setConversationTags(result.tags);
+      toast({ title: "Tags generated", description: result.tags.join(', ') });
+    }
+  };
+
+  const handleSmartSearch = async () => {
+    if (!searchQuery.trim()) return;
+    const text = messages.map(m => `${m.role}: ${m.content}`).join('\n');
+    const result = await smartSearch(searchQuery, text);
+    if (result?.text) {
+      setSearchResults(result.text);
     }
   };
 
@@ -363,14 +401,27 @@ export default function Index() {
             )}
           </div>
           
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
+            {messages.length > 1 && (
+              <>
+                <Button variant="ghost" size="icon" onClick={() => setShowSearchDialog(true)} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Smart Search">
+                  <Search size={18} />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleSummarize} disabled={isMediaProcessing} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Summarize">
+                  <BookOpen size={18} />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleAutoTag} disabled={isMediaProcessing} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Auto-tag">
+                  <Tag size={18} />
+                </Button>
+              </>
+            )}
             {messages.length > 0 && (
-              <Button variant="ghost" size="icon" onClick={handleOpenCanvas} className="rounded-full h-10 w-10 text-muted-foreground active:bg-accent" title="Canvas">
-                <Columns size={20} />
+              <Button variant="ghost" size="icon" onClick={handleOpenCanvas} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Canvas">
+                <Columns size={18} />
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-full h-10 w-10 text-muted-foreground active:bg-accent" title="New chat">
-              <Plus size={22} />
+            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="New chat">
+              <Plus size={20} />
             </Button>
           </div>
         </header>
@@ -385,6 +436,16 @@ export default function Index() {
               className="text-muted-foreground hover:text-foreground text-xs">✕</button>
           </div>
         ))}
+
+        {/* Conversation Tags */}
+        {conversationTags.length > 0 && (
+          <div className="flex items-center gap-1.5 px-4 py-2 border-b border-border/50 overflow-x-auto">
+            <Tag size={12} className="text-muted-foreground flex-shrink-0" />
+            {conversationTags.map((tag, i) => (
+              <span key={i} className="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium whitespace-nowrap">{tag}</span>
+            ))}
+          </div>
+        )}
 
         {/* Chat Area */}
         <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth min-h-0">
@@ -512,6 +573,40 @@ export default function Index() {
           </div>
         </div>
       </div>
+
+      {/* Summary Dialog */}
+      <Dialog open={showSummaryDialog} onOpenChange={setShowSummaryDialog}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><BookOpen size={18} /> Conversation Summary</DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="max-h-[60vh]">
+            <div className="prose prose-sm dark:prose-invert text-sm whitespace-pre-wrap">{summaryText}</div>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* Smart Search Dialog */}
+      <Dialog open={showSearchDialog} onOpenChange={setShowSearchDialog}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Search size={18} /> Smart Search</DialogTitle>
+          </DialogHeader>
+          <div className="flex gap-2">
+            <Input placeholder="Search messages..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSmartSearch()}
+              className="flex-1" />
+            <Button onClick={handleSmartSearch} disabled={isMediaProcessing || !searchQuery.trim()} size="sm">
+              {isMediaProcessing ? "Searching..." : "Search"}
+            </Button>
+          </div>
+          {searchResults && (
+            <ScrollArea className="max-h-[40vh] mt-3">
+              <div className="text-sm whitespace-pre-wrap text-foreground">{searchResults}</div>
+            </ScrollArea>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -61,8 +61,8 @@ export const AppSidebar = ({
   const [showTranslation, setShowTranslation] = useState(false);
   const [contextMenu, setContextMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [longPressTimer, setLongPressTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
-  const [toolsExpanded, setToolsExpanded] = useState(true);
-  const [exploreExpanded, setExploreExpanded] = useState(true);
+  const [toolsExpanded, setToolsExpanded] = useState(false);
+  const [exploreExpanded, setExploreExpanded] = useState(false);
   
   const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User";
 
