@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, X, Camera, Image as ImageIcon, FileText } from "lucide-react";
+import { Plus, X, Camera, Image as ImageIcon, FileText, Music, Video, Mic } from "lucide-react";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,8 @@ interface EnhancedPlusMenuProps {
   onToggleAddon: (addon: keyof ActiveAddons, enabled: boolean) => void;
   onImageUpload?: () => void;
   onFileUpload?: () => void;
+  onAudioUpload?: () => void;
+  onVideoUpload?: () => void;
 }
 
 interface AddonItem {
@@ -37,14 +39,18 @@ export const EnhancedPlusMenu = ({
   activeAddons,
   onToggleAddon,
   onImageUpload,
-  onFileUpload
+  onFileUpload,
+  onAudioUpload,
+  onVideoUpload,
 }: EnhancedPlusMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const quickActions = [
-    { icon: <Camera size={20} />, label: "Camera", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
-    { icon: <ImageIcon size={20} />, label: "Gallery", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
-    { icon: <FileText size={20} />, label: "Files", onClick: () => { onFileUpload?.(); setIsOpen(false); } },
+    { icon: <Camera size={20} />, label: "Camera", color: "text-sky-500 bg-sky-500/10", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
+    { icon: <ImageIcon size={20} />, label: "Gallery", color: "text-emerald-500 bg-emerald-500/10", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
+    { icon: <Music size={20} />, label: "Audio", color: "text-violet-500 bg-violet-500/10", onClick: () => { onAudioUpload?.(); setIsOpen(false); } },
+    { icon: <Video size={20} />, label: "Video", color: "text-rose-500 bg-rose-500/10", onClick: () => { onVideoUpload?.(); setIsOpen(false); } },
+    { icon: <FileText size={20} />, label: "Files", color: "text-amber-500 bg-amber-500/10", onClick: () => { onFileUpload?.(); setIsOpen(false); } },
   ];
 
   const addonsSection: AddonItem[] = [
@@ -76,17 +82,20 @@ export const EnhancedPlusMenu = ({
           <div className="w-10 h-1 bg-muted-foreground/20 rounded-full" />
         </div>
 
-        {/* Quick attach */}
-        <div className="flex items-center gap-3 px-5 pb-4 border-b border-border">
-          {quickActions.map((action, i) => (
-            <button key={i} onClick={action.onClick}
-              className="flex flex-col items-center gap-1.5 p-3 rounded-2xl hover:bg-accent active:bg-accent/80 transition-colors flex-1">
-              <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center text-muted-foreground">
-                {action.icon}
-              </div>
-              <span className="text-xs font-medium text-foreground">{action.label}</span>
-            </button>
-          ))}
+        {/* Quick attach - now with audio/video */}
+        <div className="px-4 pb-4 border-b border-border">
+          <p className="text-[11px] font-medium text-muted-foreground px-1 pb-2.5 uppercase tracking-wider">Attach</p>
+          <div className="flex items-center gap-2 overflow-x-auto">
+            {quickActions.map((action, i) => (
+              <button key={i} onClick={action.onClick}
+                className="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl hover:bg-accent active:bg-accent/80 transition-colors min-w-[64px]">
+                <div className={cn("w-11 h-11 rounded-2xl flex items-center justify-center", action.color)}>
+                  {action.icon}
+                </div>
+                <span className="text-[11px] font-medium text-foreground">{action.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Add-ons */}

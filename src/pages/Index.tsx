@@ -8,6 +8,7 @@ import { useMediaProcessing } from "@/hooks/useMediaProcessing";
 import { MessageBubbleV2 } from "@/components/MessageBubbleV2";
 import { FloatingInputV2 } from "@/components/FloatingInputV2";
 import { ActiveAddons } from "@/components/EnhancedPlusMenu";
+import { MediaFile } from "@/hooks/useMediaUpload";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ThinkingIndicatorV2 } from "@/components/ThinkingIndicatorV2";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
@@ -59,7 +60,7 @@ export default function Index() {
   const { toast } = useToast();
   
   const { isGenerating: isGeneratingImage, generateImage } = useImageGeneration();
-  const { isProcessing: isMediaProcessing, summarizeConversation, autoTagConversation, smartSearch } = useMediaProcessing();
+  const { isProcessing: isMediaProcessing, summarizeConversation, autoTagConversation, smartSearch, transcribeAudio, analyzeVideo } = useMediaProcessing();
   const [showSearchDialog, setShowSearchDialog] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<string>("");
@@ -162,7 +163,7 @@ export default function Index() {
     setSidebarOpen(false);
   };
 
-  const handleSend = async (content: string, images?: string[], addons?: ActiveAddons) => {
+  const handleSend = async (content: string, images?: string[], addons?: ActiveAddons, mediaFilesArg?: MediaFile[]) => {
     if (addons) setActiveAddons(addons);
     
     const imageCommand = detectImageCommand(content);
@@ -195,6 +196,29 @@ export default function Index() {
       return;
     }
     
+    // Process media files (audio/video) before sending
+    if (mediaFilesArg && mediaFilesArg.length > 0) {
+      const mediaContextParts: string[] = [];
+      for (const mf of mediaFilesArg) {
+        if (mf.mediaType === 'audio') {
+          toast({ title: "🎵 Transcribing audio...", description: mf.name });
+          const result = await transcribeAudio(mf.base64, mf.type, mf.name);
+          if (result?.text) {
+            mediaContextParts.push(`[Audio transcription of "${mf.name}"]: ${result.text}`);
+          }
+        } else if (mf.mediaType === 'video') {
+          toast({ title: "🎬 Analyzing video...", description: mf.name });
+          const result = await analyzeVideo(mf.base64, mf.type);
+          if (result?.text) {
+            mediaContextParts.push(`[Video analysis of "${mf.name}"]: ${result.text}`);
+          }
+        }
+      }
+      if (mediaContextParts.length > 0) {
+        content = content + "\n\n" + mediaContextParts.join("\n\n");
+      }
+    }
+
     // Pass convId directly to sendMessage to avoid stale closure
     await sendMessage(content, images, convId);
   };
