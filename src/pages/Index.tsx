@@ -594,7 +594,7 @@ export default function Index() {
         </div>
 
         {/* Input - fixed at bottom */}
-        <div className="flex-shrink-0 px-4 md:px-6 pb-3 pt-2 bg-background border-t border-border/50">
+        <div className="flex-shrink-0 px-4 md:px-6 pb-3 pt-2 bg-background">
           <div className="max-w-3xl mx-auto">
             <FloatingInputV2
               onSend={handleSend}
