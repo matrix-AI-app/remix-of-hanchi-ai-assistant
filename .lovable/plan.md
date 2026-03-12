@@ -1,135 +1,93 @@
 
-# Complete Android-Native Redesign of Matrix AI
+
+# Sophisticated Design & Feature Enhancement Plan
 
 ## Overview
-Transform the entire Matrix AI frontend from a web-app feel to a native Android-like experience, inspired by the mobile apps of Claude, ChatGPT, Gemini, and Grok. This involves changing fonts to Android system fonts (Roboto), restructuring layouts for mobile-first touch interactions, removing the deleted BottomNavBar references that still exist in code, and redesigning every page to feel like a native Android application.
+Long-press voice recording with waveform animation, admin route fix, design sophistication across chat/sidebar/input, and overall polish.
 
-## Key Problems to Fix
-- **BottomNavBar was deleted but still imported** in Settings, Profile, Help, Discover, Prompts, and StoryStudio pages -- these will cause errors
-- Route `/` points to Auth instead of Chat -- the default route after login should be `/chat`
-- Profile page still uses an emoji ("Messages sent" stat card)
-- Fonts are web-oriented (Inter/Outfit) instead of Android-native (Roboto)
-- Layouts feel like a web dashboard, not a mobile app
-- The sidebar is too web-like -- needs to feel like an Android navigation drawer
-- Input component and headers don't follow Android Material Design patterns
+## Changes
 
-## Detailed Changes
+### 1. Long-Press Voice Recording with Waveform (`src/components/FloatingInputV2.tsx`)
+- Add `onTouchStart`/`onMouseDown` long-press handler on mic button (500ms threshold)
+- When long-press triggers: enter full-width recording mode overlay inside input area
+- Show live waveform animation using CSS bars (8-12 animated bars with random heights via `requestAnimationFrame`)
+- Recording duration timer displayed (MM:SS)
+- Slide-up to cancel, release to stop & transcribe
+- New component `src/components/VoiceWaveform.tsx` for the animated bars
 
-### 1. Design System Overhaul (`src/index.css`)
-- Switch primary font from Inter to **Roboto** (Google's Android system font)
-- Import Roboto from Google Fonts (weights: 400, 500, 700)
-- Update dark mode colors to match Android dark theme (pure black `#000` background option, Material You-inspired surfaces)
-- Adjust spacing to follow 4dp/8dp Android grid
-- Update component classes for Android feel: slightly sharper corners on some elements (Material Design uses 12-16dp radius), bottom sheets, etc.
-- Remove remaining glass/glassmorphism references
+### 2. Admin Dashboard Access Fix (`src/pages/Admin.tsx`)
+- The admin route already exists at `/admin` — no URL change needed
+- The Vercel deployment URL `matrixai-weld.vercel.app/admin` will work as-is since the route is defined in `App.tsx`
+- No code changes needed here — routing already handles it
 
-### 2. Fix Broken Imports - Remove BottomNavBar References
-Remove `<BottomNavBar />` usage and import from:
-- `src/pages/Settings.tsx`
-- `src/pages/Profile.tsx`  
-- `src/pages/Help.tsx`
-- `src/pages/Discover.tsx`
-- `src/pages/Prompts.tsx`
-- `src/pages/StoryStudio.tsx`
+### 3. Chat Page Design Sophistication (`src/pages/Index.tsx`)
+- **Empty state**: Add gradient text on heading, subtle floating particles/dots background animation, more refined quick-action cards with subtle gradients and hover lift effects
+- **Message area**: Add subtle left-border accent on AI messages, slight background tint alternation
+- **Header**: Add subtle gradient bottom border, model selector with colored dot indicator
+- Remove border-t from input container, use subtle shadow instead for elevation
+- Improve announcement banner with icon and better dismiss animation
 
-Also remove `pb-16 md:pb-0` padding that was for the bottom nav.
+### 4. Input Box Redesign (`src/components/FloatingInputV2.tsx`)
+- Add subtle inner shadow and gradient border on focus
+- Mic button: when not recording, show with subtle pulse hint animation on first load
+- Send button: add scale + rotate micro-animation on press
+- Remove disclaimer text "Matrix AI can make mistakes" (cleaner look)
+- Add character count when typing (subtle, bottom-right)
 
-### 3. Fix App Routes (`src/App.tsx`)
-- Change `/` route to redirect to `/chat` instead of Auth
-- Auth should be at `/auth` only, with redirect logic handled inside `Index.tsx` (which already does this)
+### 5. Message Bubble Sophistication (`src/components/MessageBubbleV2.tsx`)
+- AI messages: Add subtle left accent bar (2px, primary color)
+- User messages: Add subtle gradient background (secondary to secondary/80)
+- Image lightbox: Add blur backdrop, zoom animation, close button, and swipe dismiss
+- Action buttons: Add tooltip labels on hover
+- Timestamps: Show relative time (e.g., "2m ago") below messages
 
-### 4. Redesign Chat Page (`src/pages/Index.tsx`)
-- Header: Android-style top app bar with hamburger icon, centered "Matrix AI" title, and a "new chat" icon on the right -- like Gemini or Claude mobile
-- Empty state: large centered greeting like "Hi, I'm Matrix AI" with a subtle logo, suggestion chips arranged in a 2-column grid (Android chip style with rounded corners and outlined borders)
-- Input at bottom: Material Design 3 inspired -- rounded rectangle with attach and mic buttons, using Roboto font
-- Remove the "mb-auto" on suggestion pills so they stay centered
+### 6. Sidebar Design Polish (`src/components/AppSidebar.tsx`)
+- Add user avatar with gradient ring
+- Tools/Explore sections: Add subtle colored left-border indicators when expanded
+- Conversation items: Add subtle hover slide-right animation
+- "New chat" button: Add sparkle icon animation on hover
+- Footer: Add version number "Matrix AI v2.0"
 
-### 5. Redesign Sidebar (`src/components/AppSidebar.tsx`)
-- Full Android navigation drawer behavior: slides in from left with dark scrim overlay
-- Header: user avatar + name at top with account switcher chevron
-- Conversation list: clean Material-style list items with single-line title, no timestamps inline
-- Footer: simple settings and sign-out links
-- Use Roboto font throughout
-- Add ripple-like press feedback (`active:bg-accent`)
+### 7. Addon Chips Enhancement (`src/components/AddonChips.tsx`)
+- Already has good design — add subtle pulse animation when first activated
+- Add count badge if multiple addons active
 
-### 6. Redesign Input (`src/components/FloatingInputV2.tsx`)
-- Material Design 3 text field: rounded rectangle (not pill), subtle surface color background
-- Attach (paperclip) on the left, mic on the right (when empty), send arrow on right (when has content)
-- Remove the EnhancedPlusMenu from inline -- move add-ons to a separate toolbar or keep it as a bottom sheet trigger
-- Consistent 48dp touch targets
+### 8. Canvas Mode Improvements (`src/components/CanvasMode.tsx`)
+- Replace "Hanchi" references with "Matrix AI"
+- Add syntax highlighting preview toggle (render markdown vs raw edit)
+- Add line numbers in code mode
+- Mobile responsive: stack panels vertically on small screens
 
-### 7. Redesign Messages (`src/components/MessageBubbleV2.tsx`)
-- User messages: Material-style rounded bubble with primary color background (subtle, not bold)
-- AI messages: clean text with small avatar, no bubble -- just content flowing naturally
-- Action buttons: Material icon buttons that appear on long-press or tap (not hover, since mobile)
-- Always show action buttons on mobile instead of hover-only
+### 9. Plus Menu Polish (`src/components/EnhancedPlusMenu.tsx`)
+- Add subtle entry animations for each item (staggered fade-in)
+- Add haptic feedback hint (navigator.vibrate) on addon toggle
+- Icons: slightly larger (22px) with better spacing
 
-### 8. Redesign Auth Page (`src/pages/Auth.tsx`)
-- Android-style centered card with Roboto typography
-- Material Design text fields with outlined borders
-- Material "Filled Button" style for CTA
-- Clean, minimal, professional
+### 10. Overall Design System
+- Add to `tailwind.config.ts`: custom `shadow-glow` utility for subtle colored glows
+- Ensure consistent `rounded-2xl` on all cards, `rounded-full` on all buttons
+- All transitions use `duration-200 ease-out` for snappy feel
 
-### 9. Redesign All Secondary Pages
-**Settings** (`src/pages/Settings.tsx`):
-- Android Settings-style list with section headers
-- Material switches and sliders
-- Remove tabs, use scrollable sections like Android settings app
+## Files to Create
+| File | Purpose |
+|------|---------|
+| `src/components/VoiceWaveform.tsx` | Animated waveform bars for voice recording |
 
-**Profile** (`src/pages/Profile.tsx`):
-- Android profile header with avatar, name, and email
-- Stats as Material cards
-- Remove emoji from stats, use Lucide icons
-- List-style menu items (Security, Settings, Log Out) with chevrons
-
-**Discover** (`src/pages/Discover.tsx`):
-- Android-style cards with clean typography
-- Category chips in horizontal scroll
-- "Try it" buttons as Material outlined buttons
-
-**Help** (`src/pages/Help.tsx`):
-- Android expandable list style for FAQ
-- Search bar at top
-- Quick links as Material cards
-
-**Prompts** (`src/pages/Prompts.tsx`):
-- Material card grid
-- Category tabs as scrollable chips
-- Clean typography with Roboto
-
-### 10. Model Selector (`src/components/AIModelSelector.tsx`)
-- Android dropdown menu style
-- Clean Roboto typography
-- Material-style menu items
-
-## Technical Details
-
-### Files to Modify (17 files)
-1. `src/index.css` -- Font swap to Roboto, Android color system, Material component styles
-2. `src/App.tsx` -- Fix `/` route to redirect to `/chat`
-3. `src/pages/Index.tsx` -- Android chat layout, centered empty state, Material header
-4. `src/pages/Auth.tsx` -- Material Design login form
-5. `src/components/AppSidebar.tsx` -- Android navigation drawer
-6. `src/components/FloatingInputV2.tsx` -- Material text field input
-7. `src/components/MessageBubbleV2.tsx` -- Always-visible actions on mobile, Material styling
-8. `src/components/AIModelSelector.tsx` -- Material dropdown
-9. `src/components/ThinkingIndicatorV2.tsx` -- Material loading indicator
-10. `src/pages/Settings.tsx` -- Remove BottomNavBar, Android settings layout
-11. `src/pages/Profile.tsx` -- Remove BottomNavBar + emoji, Android profile
-12. `src/pages/Help.tsx` -- Remove BottomNavBar, Material FAQ
-13. `src/pages/Discover.tsx` -- Remove BottomNavBar, Material cards
-14. `src/pages/Prompts.tsx` -- Remove BottomNavBar, Material grid
-15. `src/pages/StoryStudio.tsx` -- Remove BottomNavBar
-16. `src/components/EnhancedPlusMenu.tsx` -- Material bottom sheet
-17. `src/components/NoseSphere.tsx` -- Simple Material icon
-
-### File to Delete
-- `src/components/BottomNavBar.tsx` -- Already deleted but references remain
+## Files to Modify
+| File | Changes |
+|------|---------|
+| `src/components/FloatingInputV2.tsx` | Long-press recording, design polish, character count |
+| `src/pages/Index.tsx` | Chat page design sophistication, empty state upgrade |
+| `src/components/MessageBubbleV2.tsx` | Accent bars, timestamps, lightbox improvements |
+| `src/components/AppSidebar.tsx` | Avatar gradient, version label, hover animations |
+| `src/components/CanvasMode.tsx` | Fix branding, mobile responsive, line numbers |
+| `src/components/EnhancedPlusMenu.tsx` | Staggered animations, larger icons |
+| `src/components/AddonChips.tsx` | Pulse animation on activation |
 
 ## Implementation Order
-1. Fix critical bugs first (remove BottomNavBar imports, fix routes)
-2. Design system (CSS font + colors)
-3. Chat page + input + messages
-4. Sidebar
-5. Auth page
-6. All secondary pages (Settings, Profile, Help, Discover, Prompts)
+1. VoiceWaveform component + long-press recording in FloatingInputV2
+2. Chat page (Index.tsx) design overhaul
+3. MessageBubbleV2 sophistication
+4. Sidebar polish
+5. Canvas, PlusMenu, AddonChips refinements
+
