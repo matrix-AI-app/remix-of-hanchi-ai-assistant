@@ -475,32 +475,41 @@ export default function Index() {
         <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth min-h-0">
           <AnimatePresence mode="wait">
             {showEmptyState ? (
-              <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-6"
+              <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-6 relative"
                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
                 
-                <div className="w-14 h-14 rounded-full bg-foreground flex items-center justify-center mb-5">
+                {/* Subtle dot pattern */}
+                <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{
+                  backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)',
+                  backgroundSize: '24px 24px',
+                }} />
+
+                <div className="w-14 h-14 rounded-full bg-foreground flex items-center justify-center mb-5 relative z-10">
                   <span className="text-2xl font-medium text-background">M</span>
                 </div>
 
-                <h1 className="text-2xl font-medium text-foreground mb-2 text-center">
+                <h1 className="text-2xl font-semibold text-foreground mb-2 text-center relative z-10">
                   Hi, {userName}
                 </h1>
-                <p className="text-base text-muted-foreground mb-8 text-center">
+                <p className="text-base text-muted-foreground mb-8 text-center relative z-10">
                   How can I help you today?
                 </p>
                 
-                <div className="grid grid-cols-2 gap-3 w-full max-w-sm">
+                <div className="grid grid-cols-2 gap-3 w-full max-w-sm relative z-10">
                   {[
                     { icon: <ImagePlus className="w-5 h-5" />, label: "Create image", action: () => handleSend("Create an image of a beautiful landscape") },
                     { icon: <Lightbulb className="w-5 h-5" />, label: "Brainstorm", action: () => handleSend("Help me brainstorm ideas") },
                     { icon: <FileText className="w-5 h-5" />, label: "Write text", action: () => handleSend("Help me write an essay") },
                     { icon: <Code className="w-5 h-5" />, label: "Write code", action: () => handleSend("Help me write code") },
                   ].map((item, i) => (
-                    <button key={i} onClick={item.action} disabled={isLoading || isGeneratingImage}
-                      className="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-border text-sm text-foreground hover:bg-accent active:bg-accent/80 active:scale-[0.98] transition-all">
+                    <motion.button key={i} onClick={item.action} disabled={isLoading || isGeneratingImage}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.15 + i * 0.06 }}
+                      className="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-border text-sm text-foreground hover:bg-accent hover:border-primary/20 active:scale-[0.97] transition-all">
                       <span className="text-muted-foreground">{item.icon}</span>
                       <span className="font-medium">{item.label}</span>
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </motion.div>
@@ -585,7 +594,7 @@ export default function Index() {
         </div>
 
         {/* Input - fixed at bottom */}
-        <div className="flex-shrink-0 px-4 md:px-6 pb-3 pt-2 bg-background border-t border-border/50">
+        <div className="flex-shrink-0 px-4 md:px-6 pb-3 pt-2 bg-background">
           <div className="max-w-3xl mx-auto">
             <FloatingInputV2
               onSend={handleSend}
