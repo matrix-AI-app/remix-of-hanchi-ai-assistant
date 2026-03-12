@@ -42,18 +42,9 @@ interface AppSidebarProps {
 }
 
 export const AppSidebar = ({
-  conversations,
-  currentConversationId,
-  onSelectConversation,
-  onNewConversation,
-  onDeleteConversation,
-  onPinConversation,
-  onOpenSettings,
-  onSignOut,
-  onClose,
-  isOpen,
-  onOpenPromptLibrary,
-  user,
+  conversations, currentConversationId, onSelectConversation, onNewConversation,
+  onDeleteConversation, onPinConversation, onOpenSettings, onSignOut, onClose,
+  isOpen, onOpenPromptLibrary, user,
 }: AppSidebarProps) => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
@@ -74,22 +65,17 @@ export const AppSidebar = ({
   const groupedConversations = useMemo(() => {
     const pinned = filteredConversations.filter(c => c.pinned);
     const unpinned = filteredConversations.filter(c => !c.pinned);
-    
     const today = new Date(); today.setHours(0,0,0,0);
     const yesterday = new Date(today); yesterday.setDate(yesterday.getDate()-1);
     const lastWeek = new Date(today); lastWeek.setDate(lastWeek.getDate()-7);
-
     const groups: { label: string; conversations: Conversation[] }[] = [];
-    
     if (pinned.length > 0) groups.push({ label: "Pinned", conversations: pinned });
-
     const timeGroups: { label: string; conversations: Conversation[] }[] = [
       { label: 'Today', conversations: [] },
       { label: 'Yesterday', conversations: [] },
       { label: 'Previous 7 Days', conversations: [] },
       { label: 'Older', conversations: [] },
     ];
-
     unpinned.forEach(conv => {
       const date = conv.updated_at ? new Date(conv.updated_at) : new Date();
       date.setHours(0,0,0,0);
@@ -98,7 +84,6 @@ export const AppSidebar = ({
       else if (date >= lastWeek) timeGroups[2].conversations.push(conv);
       else timeGroups[3].conversations.push(conv);
     });
-
     return [...groups, ...timeGroups.filter(g => g.conversations.length > 0)];
   }, [filteredConversations]);
 
@@ -108,9 +93,7 @@ export const AppSidebar = ({
   };
 
   const handleTouchStart = (id: string) => {
-    const timer = setTimeout(() => {
-      setContextMenu({ id, x: 150, y: 300 });
-    }, 500);
+    const timer = setTimeout(() => setContextMenu({ id, x: 150, y: 300 }), 500);
     setLongPressTimer(timer);
   };
 
@@ -143,12 +126,14 @@ export const AppSidebar = ({
       <div className={`fixed inset-y-0 left-0 z-50 w-[300px] bg-background transform transition-transform duration-250 ease-out ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       } md:relative md:translate-x-0 flex flex-col border-r border-border`}>
-        {/* Header */}
+        {/* Header with gradient avatar ring */}
         <div className="p-4 pb-3">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-medium flex-shrink-0">
-                {userName.charAt(0).toUpperCase()}
+              <div className="w-10 h-10 rounded-full p-[2px] bg-gradient-to-br from-primary to-primary/50 flex-shrink-0">
+                <div className="w-full h-full rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-medium">
+                  {userName.charAt(0).toUpperCase()}
+                </div>
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground truncate">{userName}</p>
@@ -160,20 +145,20 @@ export const AppSidebar = ({
             </Button>
           </div>
           <Button onClick={onNewConversation}
-            className="w-full flex items-center justify-center gap-2 h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium active:scale-[0.98] transition-all"
+            className="w-full flex items-center justify-center gap-2 h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium active:scale-[0.98] transition-all group/new"
             variant="default">
             <Plus size={18} /> New chat
           </Button>
         </div>
 
-        {/* Tools & Explore - Horizontal collapsible at top */}
+        {/* Tools & Explore */}
         <div className="px-3 pb-2 space-y-1">
-          {/* Tools Row */}
           <div>
             <button onClick={() => setToolsExpanded(!toolsExpanded)}
               className="flex items-center gap-2 w-full px-2 py-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors">
               {toolsExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
               Tools
+              {toolsExpanded && <div className="h-px flex-1 bg-primary/20 ml-1" />}
             </button>
             {toolsExpanded && (
               <div className="flex flex-wrap gap-1.5 px-1 pb-2 animate-fade-in">
@@ -181,7 +166,7 @@ export const AppSidebar = ({
                   <button key={i} onClick={link.onClick}
                     className={cn(
                       "flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium",
-                      "bg-secondary hover:bg-accent active:scale-[0.96] transition-all",
+                      "bg-secondary hover:bg-accent active:scale-[0.96] transition-all hover:translate-x-0.5",
                       link.color
                     )}>
                     {link.icon}
@@ -191,13 +176,12 @@ export const AppSidebar = ({
               </div>
             )}
           </div>
-
-          {/* Explore Row */}
           <div>
             <button onClick={() => setExploreExpanded(!exploreExpanded)}
               className="flex items-center gap-2 w-full px-2 py-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors">
               {exploreExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
               Explore
+              {exploreExpanded && <div className="h-px flex-1 bg-primary/20 ml-1" />}
             </button>
             {exploreExpanded && (
               <div className="flex flex-wrap gap-1.5 px-1 pb-2 animate-fade-in">
@@ -205,7 +189,7 @@ export const AppSidebar = ({
                   <button key={i} onClick={link.onClick}
                     className={cn(
                       "flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium",
-                      "bg-secondary hover:bg-accent active:scale-[0.96] transition-all",
+                      "bg-secondary hover:bg-accent active:scale-[0.96] transition-all hover:translate-x-0.5",
                       link.color
                     )}>
                     {link.icon}
@@ -219,7 +203,6 @@ export const AppSidebar = ({
 
         <div className="border-b border-border mx-3" />
 
-        {/* Search */}
         {conversations.length > 3 && (
           <div className="px-4 py-3">
             <div className="relative">
@@ -230,7 +213,6 @@ export const AppSidebar = ({
           </div>
         )}
 
-        {/* Conversations */}
         <ScrollArea className="flex-1 px-2">
           {groupedConversations.length > 0 ? (
             groupedConversations.map((group, i) => (
@@ -242,9 +224,12 @@ export const AppSidebar = ({
                 <div className="space-y-0.5">
                   {group.conversations.map((conv) => (
                     <div key={conv.id}
-                      className={`group flex items-center w-full text-left px-3 py-3 rounded-2xl transition-colors cursor-pointer text-sm active:scale-[0.98] ${
-                        currentConversationId === conv.id ? 'bg-accent text-foreground font-medium' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
-                      }`}
+                      className={cn(
+                        "group flex items-center w-full text-left px-3 py-3 rounded-2xl transition-all cursor-pointer text-sm active:scale-[0.98]",
+                        currentConversationId === conv.id
+                          ? 'bg-accent text-foreground font-medium'
+                          : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground hover:translate-x-0.5'
+                      )}
                       onClick={() => onSelectConversation(conv.id)}
                       onContextMenu={(e) => handleContextMenu(e, conv.id)}
                       onTouchStart={() => handleTouchStart(conv.id)}
@@ -273,7 +258,7 @@ export const AppSidebar = ({
           )}
         </ScrollArea>
 
-        {/* Footer */}
+        {/* Footer with version */}
         <div className="p-3 border-t border-border space-y-1">
           <button onClick={onOpenSettings}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm text-muted-foreground hover:text-foreground hover:bg-accent active:bg-accent/80 transition-colors">
@@ -283,6 +268,7 @@ export const AppSidebar = ({
             className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm text-muted-foreground hover:text-destructive hover:bg-accent active:bg-accent/80 transition-colors">
             <LogOut size={18} /> Sign out
           </button>
+          <p className="text-center text-[10px] text-muted-foreground/40 pt-1">Matrix AI v2.0</p>
         </div>
       </div>
 
@@ -308,14 +294,11 @@ export const AppSidebar = ({
         </>
       )}
 
-      {/* Image Gen Modal */}
       <Dialog open={showImageGen} onOpenChange={setShowImageGen}>
         <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto p-0">
           <ImageGenerationModal onImageGenerated={() => setShowImageGen(false)} />
         </DialogContent>
       </Dialog>
-
-      {/* Voice Translation Modal */}
       <Dialog open={showTranslation} onOpenChange={setShowTranslation}>
         <DialogContent className="sm:max-w-md p-0 bg-transparent border-none">
           <VoiceTranslationPanel onClose={() => setShowTranslation(false)} />

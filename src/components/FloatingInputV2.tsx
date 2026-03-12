@@ -1,11 +1,12 @@
-import { useState, useRef, useEffect, KeyboardEvent } from "react";
-import { Mic, Loader2, X, ArrowUp, Plus, MicOff } from "lucide-react";
+import { useState, useRef, useEffect, KeyboardEvent, useCallback } from "react";
+import { Mic, Loader2, X, ArrowUp, MicOff } from "lucide-react";
 import { Button } from "./ui/button";
 import { useVoiceRecording } from "@/hooks/useVoiceRecording";
 import { useMediaUpload, MediaFile } from "@/hooks/useMediaUpload";
 import { MediaPreviewChips } from "./MediaPreviewChips";
 import { EnhancedPlusMenu, ActiveAddons } from "./EnhancedPlusMenu";
 import { AddonChips } from "./AddonChips";
+import { VoiceWaveform } from "./VoiceWaveform";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -23,8 +24,11 @@ export const FloatingInputV2 = ({
   const [input, setInput] = useState("");
   const [activeAddons, setActiveAddons] = useState<ActiveAddons>({});
   const [isLongRecording, setIsLongRecording] = useState(false);
+  const [recordingDuration, setRecordingDuration] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const durationIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -47,11 +51,9 @@ export const FloatingInputV2 = ({
 
   const handleSubmit = () => {
     if (!input.trim() && mediaFiles.length === 0) return;
-    
     const imageFiles = mediaFiles.filter(f => f.mediaType === 'image');
     const images = imageFiles.map(f => f.base64);
     const nonImageFiles = mediaFiles.filter(f => f.mediaType !== 'image');
-    
     onSend(
       input.trim() || (mediaFiles.length > 0 ? `Process these ${mediaFiles.length} file(s)` : ""),
       images.length > 0 ? images : undefined,
@@ -70,15 +72,55 @@ export const FloatingInputV2 = ({
     }
   };
 
+  const stopLongRecording = useCallback(async () => {
+    setIsLongRecording(false);
+    setRecordingDuration(0);
+    if (durationIntervalRef.current) clearInterval(durationIntervalRef.current);
+    const text = await stopRecording();
+    if (text) setInput(prev => prev + (prev ? " " : "") + text);
+  }, [stopRecording]);
+
   const handleVoiceClick = async () => {
     if (isRecording) {
-      setIsLongRecording(false);
-      const text = await stopRecording();
-      if (text) setInput(prev => prev + (prev ? " " : "") + text);
+      if (isLongRecording) {
+        await stopLongRecording();
+      } else {
+        const text = await stopRecording();
+        if (text) setInput(prev => prev + (prev ? " " : "") + text);
+      }
     } else {
       startRecording();
     }
   };
+
+  const handleMicLongPressStart = useCallback(() => {
+    longPressTimerRef.current = setTimeout(() => {
+      setIsLongRecording(true);
+      setRecordingDuration(0);
+      startRecording();
+      try { navigator.vibrate?.(50); } catch {}
+      durationIntervalRef.current = setInterval(() => {
+        setRecordingDuration(prev => prev + 1);
+      }, 1000);
+    }, 500);
+  }, [startRecording]);
+
+  const handleMicLongPressEnd = useCallback(() => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    if (isLongRecording) {
+      stopLongRecording();
+    }
+  }, [isLongRecording, stopLongRecording]);
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+      if (durationIntervalRef.current) clearInterval(durationIntervalRef.current);
+    };
+  }, []);
 
   const handleFileClick = (type?: 'image' | 'audio' | 'video' | 'all') => {
     if (!fileInputRef.current) return;
@@ -136,17 +178,61 @@ export const FloatingInputV2 = ({
     setActiveAddons(prev => ({ ...prev, [addon]: false }));
   };
 
+  const formatDuration = (seconds: number) => {
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
   const hasContent = input.trim() || mediaFiles.length > 0;
+
+  // Long-press recording overlay
+  if (isLongRecording) {
+    return (
+      <div className="w-full space-y-2">
+        <div className="relative bg-destructive/5 rounded-3xl border border-destructive/20 overflow-hidden">
+          <div className="flex items-center gap-4 px-5 py-4">
+            <div className="flex-shrink-0">
+              <div className="w-10 h-10 rounded-full bg-destructive flex items-center justify-center animate-pulse">
+                <Mic size={20} className="text-destructive-foreground" />
+              </div>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3 mb-1">
+                <span className="text-sm font-medium text-foreground">Recording</span>
+                <span className="text-sm font-mono text-destructive font-semibold">{formatDuration(recordingDuration)}</span>
+              </div>
+              <VoiceWaveform isActive={true} />
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-10 w-10 rounded-full text-destructive hover:bg-destructive/10 flex-shrink-0"
+              onClick={stopLongRecording}
+            >
+              <X size={20} />
+            </Button>
+            <Button
+              size="icon"
+              className="h-10 w-10 rounded-full bg-foreground text-background hover:bg-foreground/90 flex-shrink-0"
+              onClick={stopLongRecording}
+            >
+              <ArrowUp size={18} />
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full space-y-2">
       <AddonChips activeAddons={activeAddons} onRemove={handleRemoveAddon} />
 
       <div className={cn(
-        "relative bg-secondary rounded-3xl border transition-colors duration-150",
-        hasContent ? "border-border" : "border-transparent"
+        "relative bg-secondary rounded-3xl border transition-all duration-200",
+        hasContent ? "border-border shadow-sm" : "border-transparent"
       )}>
-        {/* Media file previews */}
         <MediaPreviewChips files={mediaFiles} onRemove={removeMedia} />
 
         <div className="flex items-end gap-1 px-2 py-1.5">
@@ -178,10 +264,14 @@ export const FloatingInputV2 = ({
               disabled={disabled}
               className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-2.5 px-1 text-foreground placeholder-muted-foreground text-[15px] leading-relaxed max-h-[160px] scrollbar-thin"
               rows={1} style={{ minHeight: '44px', fontFamily: "'Roboto', system-ui, sans-serif" }} />
+            {input.length > 100 && (
+              <span className="absolute bottom-1 right-1 text-[10px] text-muted-foreground/50 tabular-nums">
+                {input.length}
+              </span>
+            )}
           </div>
           
           <div className="flex items-center gap-0.5 pb-0.5">
-            {/* Voice / Mic button - always visible */}
             {!hasContent && (
               <Button variant="ghost" size="icon"
                 className={cn("h-10 w-10 rounded-full flex-shrink-0 transition-all",
@@ -189,7 +279,13 @@ export const FloatingInputV2 = ({
                     ? 'text-destructive bg-destructive/10 animate-pulse' 
                     : 'text-muted-foreground hover:text-foreground active:bg-accent'
                 )}
-                onClick={handleVoiceClick} disabled={isTranscribing || disabled}>
+                onClick={handleVoiceClick}
+                onMouseDown={!isRecording ? handleMicLongPressStart : undefined}
+                onMouseUp={handleMicLongPressEnd}
+                onMouseLeave={handleMicLongPressEnd}
+                onTouchStart={!isRecording ? handleMicLongPressStart : undefined}
+                onTouchEnd={handleMicLongPressEnd}
+                disabled={isTranscribing || disabled}>
                 {isTranscribing ? (
                   <Loader2 size={20} className="animate-spin" />
                 ) : isRecording ? (
@@ -201,15 +297,13 @@ export const FloatingInputV2 = ({
             )}
             {hasContent && (
               <Button onClick={handleSubmit} disabled={disabled || (!hasContent && !isMediaProcessing)} size="icon"
-                className="h-10 w-10 rounded-full bg-foreground text-background hover:bg-foreground/90 active:scale-95 flex-shrink-0">
+                className="h-10 w-10 rounded-full bg-foreground text-background hover:bg-foreground/90 active:scale-95 flex-shrink-0 transition-transform">
                 {disabled ? <Loader2 size={18} className="animate-spin" /> : <ArrowUp size={18} />}
               </Button>
             )}
           </div>
         </div>
       </div>
-
-      <p className="text-center text-[11px] text-muted-foreground">Matrix AI can make mistakes. Check important info.</p>
     </div>
   );
 };

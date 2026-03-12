@@ -3,9 +3,8 @@ import { Plus, X, Camera, Image as ImageIcon, FileText, Music, Video, Mic } from
 import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { cn } from "@/lib/utils";
-import { 
-  Globe, Lightbulb, Brain, GraduationCap, Shield 
-} from "lucide-react";
+import { Globe, Lightbulb, Brain, GraduationCap, Shield } from "lucide-react";
+import { motion } from "framer-motion";
 
 export interface ActiveAddons {
   search?: boolean;
@@ -35,33 +34,33 @@ interface AddonItem {
 }
 
 export const EnhancedPlusMenu = ({ 
-  disabled, 
-  activeAddons,
-  onToggleAddon,
-  onImageUpload,
-  onFileUpload,
-  onAudioUpload,
-  onVideoUpload,
+  disabled, activeAddons, onToggleAddon, onImageUpload, onFileUpload, onAudioUpload, onVideoUpload,
 }: EnhancedPlusMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const quickActions = [
-    { icon: <Camera size={20} />, label: "Camera", color: "text-sky-500 bg-sky-500/10", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
-    { icon: <ImageIcon size={20} />, label: "Gallery", color: "text-emerald-500 bg-emerald-500/10", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
-    { icon: <Music size={20} />, label: "Audio", color: "text-violet-500 bg-violet-500/10", onClick: () => { onAudioUpload?.(); setIsOpen(false); } },
-    { icon: <Video size={20} />, label: "Video", color: "text-rose-500 bg-rose-500/10", onClick: () => { onVideoUpload?.(); setIsOpen(false); } },
-    { icon: <FileText size={20} />, label: "Files", color: "text-amber-500 bg-amber-500/10", onClick: () => { onFileUpload?.(); setIsOpen(false); } },
+    { icon: <Camera size={22} />, label: "Camera", color: "text-sky-500 bg-sky-500/10", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
+    { icon: <ImageIcon size={22} />, label: "Gallery", color: "text-emerald-500 bg-emerald-500/10", onClick: () => { onImageUpload?.(); setIsOpen(false); } },
+    { icon: <Music size={22} />, label: "Audio", color: "text-violet-500 bg-violet-500/10", onClick: () => { onAudioUpload?.(); setIsOpen(false); } },
+    { icon: <Video size={22} />, label: "Video", color: "text-rose-500 bg-rose-500/10", onClick: () => { onVideoUpload?.(); setIsOpen(false); } },
+    { icon: <FileText size={22} />, label: "Files", color: "text-amber-500 bg-amber-500/10", onClick: () => { onFileUpload?.(); setIsOpen(false); } },
   ];
 
   const addonsSection: AddonItem[] = [
-    { id: "search", icon: <Globe size={20} />, label: "Web Search", description: "Search the web for current info", color: "text-sky-500" },
-    { id: "thinking", icon: <Lightbulb size={20} />, label: "Think Deeper", description: "Extended reasoning mode", color: "text-amber-500" },
-    { id: "deepResearch", icon: <Brain size={20} />, label: "Deep Research", description: "Comprehensive analysis", color: "text-indigo-500" },
-    { id: "study", icon: <GraduationCap size={20} />, label: "Study Mode", description: "Learn with quizzes", color: "text-emerald-500" },
-    { id: "jailbreak", icon: <Shield size={20} />, label: "Unrestricted", description: "Remove content filters", color: "text-red-500" },
+    { id: "search", icon: <Globe size={22} />, label: "Web Search", description: "Search the web for current info", color: "text-sky-500" },
+    { id: "thinking", icon: <Lightbulb size={22} />, label: "Think Deeper", description: "Extended reasoning mode", color: "text-amber-500" },
+    { id: "deepResearch", icon: <Brain size={22} />, label: "Deep Research", description: "Comprehensive analysis", color: "text-indigo-500" },
+    { id: "study", icon: <GraduationCap size={22} />, label: "Study Mode", description: "Learn with quizzes", color: "text-emerald-500" },
+    { id: "jailbreak", icon: <Shield size={22} />, label: "Unrestricted", description: "Remove content filters", color: "text-red-500" },
   ];
 
   const activeCount = Object.values(activeAddons).filter(Boolean).length;
+
+  const handleAddonToggle = (id: keyof ActiveAddons, isActive: boolean) => {
+    onToggleAddon(id, !isActive);
+    try { navigator.vibrate?.(30); } catch {}
+    setIsOpen(false);
+  };
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -82,18 +81,21 @@ export const EnhancedPlusMenu = ({
           <div className="w-10 h-1 bg-muted-foreground/20 rounded-full" />
         </div>
 
-        {/* Quick attach - now with audio/video */}
+        {/* Quick attach */}
         <div className="px-4 pb-4 border-b border-border">
           <p className="text-[11px] font-medium text-muted-foreground px-1 pb-2.5 uppercase tracking-wider">Attach</p>
           <div className="flex items-center gap-2 overflow-x-auto">
             {quickActions.map((action, i) => (
-              <button key={i} onClick={action.onClick}
+              <motion.button key={i} onClick={action.onClick}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05, duration: 0.2 }}
                 className="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl hover:bg-accent active:bg-accent/80 transition-colors min-w-[64px]">
-                <div className={cn("w-11 h-11 rounded-2xl flex items-center justify-center", action.color)}>
+                <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center", action.color)}>
                   {action.icon}
                 </div>
                 <span className="text-[11px] font-medium text-foreground">{action.label}</span>
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
@@ -101,15 +103,19 @@ export const EnhancedPlusMenu = ({
         {/* Add-ons */}
         <div className="px-2 pt-3 overflow-y-auto">
           <p className="text-[11px] font-medium text-muted-foreground px-4 pb-2 uppercase tracking-wider">Add-ons</p>
-          {addonsSection.map((item) => {
+          {addonsSection.map((item, i) => {
             const isActive = activeAddons[item.id];
             return (
-              <button key={item.id} onClick={() => { onToggleAddon(item.id, !isActive); setIsOpen(false); }}
+              <motion.button key={item.id}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 + i * 0.04, duration: 0.2 }}
+                onClick={() => handleAddonToggle(item.id, !!isActive)}
                 className={cn(
                   "w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors text-left",
                   isActive ? "bg-primary/5" : "hover:bg-accent/50 active:bg-accent"
                 )}>
-                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", isActive ? "bg-primary/10" : "bg-secondary", item.color)}>
+                <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center", isActive ? "bg-primary/10" : "bg-secondary", item.color)}>
                   {item.icon}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -125,7 +131,7 @@ export const EnhancedPlusMenu = ({
                 )}>
                   {isActive && <div className="w-2 h-2 bg-primary-foreground rounded-full" />}
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
