@@ -1,14 +1,17 @@
 import { useState, useRef, useEffect, KeyboardEvent, useCallback } from "react";
-import { Mic, Loader2, X, ArrowUp, MicOff } from "lucide-react";
+import { Mic, Loader2, X, ArrowUp, MicOff, Plus, Paperclip } from "lucide-react";
 import { Button } from "./ui/button";
 import { useVoiceRecording } from "@/hooks/useVoiceRecording";
 import { useMediaUpload, MediaFile } from "@/hooks/useMediaUpload";
 import { MediaPreviewChips } from "./MediaPreviewChips";
-import { EnhancedPlusMenu, ActiveAddons } from "./EnhancedPlusMenu";
+import { ActiveAddons } from "./EnhancedPlusMenu";
 import { AddonChips } from "./AddonChips";
 import { VoiceWaveform } from "./VoiceWaveform";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Sheet, SheetContent } from "./ui/sheet";
+import { Camera, Image as ImageIcon, FileText, Music } from "lucide-react";
+import { Globe, Lightbulb, Brain, GraduationCap, Shield } from "lucide-react";
 
 interface FloatingInputV2Props {
   onSend: (message: string, images?: string[], addons?: ActiveAddons, mediaFiles?: MediaFile[]) => void;
@@ -25,6 +28,7 @@ export const FloatingInputV2 = ({
   const [activeAddons, setActiveAddons] = useState<ActiveAddons>({});
   const [isLongRecording, setIsLongRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
+  const [showPlusMenu, setShowPlusMenu] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -122,15 +126,18 @@ export const FloatingInputV2 = ({
     };
   }, []);
 
-  const handleFileClick = (type?: 'image' | 'audio' | 'video' | 'all') => {
-    if (!fileInputRef.current) return;
-    switch (type) {
-      case 'image': fileInputRef.current.accept = 'image/*'; break;
-      case 'audio': fileInputRef.current.accept = 'audio/*,.opus,.ogg,.mp3,.wav,.m4a,.flac,.aac'; break;
-      case 'video': fileInputRef.current.accept = 'video/*,.mp4,.webm,.avi,.mov,.mkv,.flv,.3gp'; break;
-      default: fileInputRef.current.accept = ACCEPT_STRING; break;
-    }
-    fileInputRef.current.click();
+  const handleFileClick = (type?: 'image' | 'audio' | 'all') => {
+    setShowPlusMenu(false);
+    // Small delay to let sheet close before opening file picker
+    setTimeout(() => {
+      if (!fileInputRef.current) return;
+      switch (type) {
+        case 'image': fileInputRef.current.accept = 'image/*'; break;
+        case 'audio': fileInputRef.current.accept = 'audio/*,.opus,.ogg,.mp3,.wav,.m4a,.flac,.aac'; break;
+        default: fileInputRef.current.accept = ACCEPT_STRING; break;
+      }
+      fileInputRef.current.click();
+    }, 150);
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -161,17 +168,19 @@ export const FloatingInputV2 = ({
   const adjustTextareaHeight = () => {
     if (textareaRef.current) {
       textareaRef.current.style.height = "44px";
-      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 160) + "px";
+      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 140) + "px";
     }
   };
 
-  const handleToggleAddon = (addon: keyof ActiveAddons, enabled: boolean) => {
-    setActiveAddons(prev => ({ ...prev, [addon]: enabled }));
+  const handleToggleAddon = (addon: keyof ActiveAddons) => {
+    const newValue = !activeAddons[addon];
+    setActiveAddons(prev => ({ ...prev, [addon]: newValue }));
+    setShowPlusMenu(false);
     const addonNames: Record<keyof ActiveAddons, string> = {
       search: "Web Search", thinking: "Thinking Mode", jailbreak: "Unrestricted Mode",
       deepResearch: "Deep Research", study: "Study Mode",
     };
-    toast({ title: enabled ? `${addonNames[addon]} enabled` : `${addonNames[addon]} disabled` });
+    toast({ title: newValue ? `${addonNames[addon]} enabled` : `${addonNames[addon]} disabled` });
   };
 
   const handleRemoveAddon = (addon: keyof ActiveAddons) => {
@@ -186,38 +195,41 @@ export const FloatingInputV2 = ({
 
   const hasContent = input.trim() || mediaFiles.length > 0;
 
-  // Long-press recording overlay
+  const quickAttach = [
+    { icon: <Camera size={20} />, label: "Camera", onClick: () => handleFileClick('image') },
+    { icon: <ImageIcon size={20} />, label: "Photos", onClick: () => handleFileClick('image') },
+    { icon: <Music size={20} />, label: "Audio", onClick: () => handleFileClick('audio') },
+    { icon: <FileText size={20} />, label: "Files", onClick: () => handleFileClick('all') },
+  ];
+
+  const addons = [
+    { id: "search" as keyof ActiveAddons, icon: <Globe size={18} />, label: "Web Search", desc: "Search the internet" },
+    { id: "thinking" as keyof ActiveAddons, icon: <Lightbulb size={18} />, label: "Think Deeper", desc: "Extended reasoning" },
+    { id: "deepResearch" as keyof ActiveAddons, icon: <Brain size={18} />, label: "Deep Research", desc: "Comprehensive analysis" },
+    { id: "study" as keyof ActiveAddons, icon: <GraduationCap size={18} />, label: "Study Mode", desc: "Learn with quizzes" },
+    { id: "jailbreak" as keyof ActiveAddons, icon: <Shield size={18} />, label: "Unrestricted", desc: "Remove filters" },
+  ];
+
   if (isLongRecording) {
     return (
-      <div className="w-full space-y-2">
-        <div className="relative bg-destructive/5 rounded-3xl border border-destructive/20 overflow-hidden">
-          <div className="flex items-center gap-4 px-5 py-4">
-            <div className="flex-shrink-0">
-              <div className="w-10 h-10 rounded-full bg-destructive flex items-center justify-center animate-pulse">
-                <Mic size={20} className="text-destructive-foreground" />
-              </div>
+      <div className="w-full">
+        <div className="relative bg-destructive/5 rounded-2xl border border-destructive/20">
+          <div className="flex items-center gap-3 px-4 py-3">
+            <div className="w-9 h-9 rounded-full bg-destructive flex items-center justify-center animate-pulse">
+              <Mic size={18} className="text-destructive-foreground" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-3 mb-1">
+              <div className="flex items-center gap-2 mb-1">
                 <span className="text-sm font-medium text-foreground">Recording</span>
-                <span className="text-sm font-mono text-destructive font-semibold">{formatDuration(recordingDuration)}</span>
+                <span className="text-sm font-mono text-destructive">{formatDuration(recordingDuration)}</span>
               </div>
               <VoiceWaveform isActive={true} />
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 rounded-full text-destructive hover:bg-destructive/10 flex-shrink-0"
-              onClick={stopLongRecording}
-            >
-              <X size={20} />
+            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-destructive" onClick={stopLongRecording}>
+              <X size={18} />
             </Button>
-            <Button
-              size="icon"
-              className="h-10 w-10 rounded-full bg-foreground text-background hover:bg-foreground/90 flex-shrink-0"
-              onClick={stopLongRecording}
-            >
-              <ArrowUp size={18} />
+            <Button size="icon" className="h-9 w-9 rounded-full bg-foreground text-background" onClick={stopLongRecording}>
+              <ArrowUp size={16} />
             </Button>
           </div>
         </div>
@@ -226,33 +238,25 @@ export const FloatingInputV2 = ({
   }
 
   return (
-    <div className="w-full space-y-2">
+    <div className="w-full space-y-1.5">
       <AddonChips activeAddons={activeAddons} onRemove={handleRemoveAddon} />
 
       <div className={cn(
-        "relative bg-secondary rounded-3xl border transition-all duration-200",
-        hasContent ? "border-border shadow-sm" : "border-transparent"
+        "relative bg-muted/50 rounded-2xl border transition-all duration-150",
+        hasContent ? "border-border" : "border-border/50"
       )}>
         <MediaPreviewChips files={mediaFiles} onRemove={removeMedia} />
 
-        <div className="flex items-end gap-1 px-2 py-1.5">
-          <EnhancedPlusMenu 
-            disabled={disabled} 
-            activeAddons={activeAddons} 
-            onToggleAddon={handleToggleAddon}
-            onImageUpload={() => handleFileClick('image')}
-            onFileUpload={() => handleFileClick('all')}
-            onAudioUpload={() => handleFileClick('audio')}
-            onVideoUpload={() => handleFileClick('video')}
-          />
+        <div className="flex items-end gap-1 px-1.5 py-1">
+          <Button variant="ghost" size="icon"
+            className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground active:scale-95 flex-shrink-0"
+            onClick={() => setShowPlusMenu(true)}
+            disabled={disabled}>
+            <Plus size={18} />
+          </Button>
 
           <input 
-            type="file" 
-            ref={fileInputRef} 
-            onChange={handleFileChange} 
-            accept={ACCEPT_STRING} 
-            className="hidden" 
-            multiple 
+            type="file" ref={fileInputRef} onChange={handleFileChange} accept={ACCEPT_STRING} className="hidden" multiple 
           />
 
           <div className="flex-1 relative">
@@ -260,24 +264,17 @@ export const FloatingInputV2 = ({
               onChange={(e) => { setInput(e.target.value); adjustTextareaHeight(); }}
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}
-              placeholder={isTranscribing ? "Transcribing..." : isRecording ? "Listening... tap mic to stop" : placeholder}
+              placeholder={isTranscribing ? "Transcribing..." : isRecording ? "Listening..." : placeholder}
               disabled={disabled}
-              className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-2.5 px-1 text-foreground placeholder-muted-foreground text-[15px] leading-relaxed max-h-[160px] scrollbar-thin"
-              rows={1} style={{ minHeight: '44px', fontFamily: "'Roboto', system-ui, sans-serif" }} />
-            {input.length > 100 && (
-              <span className="absolute bottom-1 right-1 text-[10px] text-muted-foreground/50 tabular-nums">
-                {input.length}
-              </span>
-            )}
+              className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-2 px-1 text-foreground placeholder-muted-foreground text-[15px] leading-relaxed max-h-[140px] scrollbar-thin"
+              rows={1} style={{ minHeight: '40px' }} />
           </div>
           
           <div className="flex items-center gap-0.5 pb-0.5">
             {!hasContent && (
               <Button variant="ghost" size="icon"
-                className={cn("h-10 w-10 rounded-full flex-shrink-0 transition-all",
-                  isRecording 
-                    ? 'text-destructive bg-destructive/10 animate-pulse' 
-                    : 'text-muted-foreground hover:text-foreground active:bg-accent'
+                className={cn("h-9 w-9 rounded-full flex-shrink-0 transition-colors",
+                  isRecording ? 'text-destructive bg-destructive/10' : 'text-muted-foreground hover:text-foreground'
                 )}
                 onClick={handleVoiceClick}
                 onMouseDown={!isRecording ? handleMicLongPressStart : undefined}
@@ -286,24 +283,74 @@ export const FloatingInputV2 = ({
                 onTouchStart={!isRecording ? handleMicLongPressStart : undefined}
                 onTouchEnd={handleMicLongPressEnd}
                 disabled={isTranscribing || disabled}>
-                {isTranscribing ? (
-                  <Loader2 size={20} className="animate-spin" />
-                ) : isRecording ? (
-                  <MicOff size={20} />
-                ) : (
-                  <Mic size={20} />
-                )}
+                {isTranscribing ? <Loader2 size={18} className="animate-spin" /> : isRecording ? <MicOff size={18} /> : <Mic size={18} />}
               </Button>
             )}
             {hasContent && (
-              <Button onClick={handleSubmit} disabled={disabled || (!hasContent && !isMediaProcessing)} size="icon"
-                className="h-10 w-10 rounded-full bg-foreground text-background hover:bg-foreground/90 active:scale-95 flex-shrink-0 transition-transform">
-                {disabled ? <Loader2 size={18} className="animate-spin" /> : <ArrowUp size={18} />}
+              <Button onClick={handleSubmit} disabled={disabled} size="icon"
+                className="h-9 w-9 rounded-full bg-foreground text-background hover:bg-foreground/90 active:scale-95 flex-shrink-0">
+                {disabled ? <Loader2 size={16} className="animate-spin" /> : <ArrowUp size={16} />}
               </Button>
             )}
           </div>
         </div>
       </div>
+
+      {/* Plus Menu Sheet */}
+      <Sheet open={showPlusMenu} onOpenChange={setShowPlusMenu}>
+        <SheetContent side="bottom" className="rounded-t-2xl px-0 pb-8 pt-2 max-h-[60vh]">
+          <div className="flex justify-center mb-3">
+            <div className="w-8 h-1 bg-muted-foreground/20 rounded-full" />
+          </div>
+
+          <div className="px-4 pb-3">
+            <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2">Attach</p>
+            <div className="flex gap-3">
+              {quickAttach.map((item, i) => (
+                <button key={i} onClick={item.onClick}
+                  className="flex flex-col items-center gap-1.5 p-3 rounded-xl hover:bg-accent active:scale-95 transition-all min-w-[60px]">
+                  <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-muted-foreground">
+                    {item.icon}
+                  </div>
+                  <span className="text-[11px] text-muted-foreground">{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-t border-border mx-4" />
+
+          <div className="px-4 pt-3">
+            <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2">Add-ons</p>
+            <div className="space-y-0.5">
+              {addons.map((item) => {
+                const isActive = activeAddons[item.id];
+                return (
+                  <button key={item.id} onClick={() => handleToggleAddon(item.id)}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-left",
+                      isActive ? "bg-primary/5" : "hover:bg-accent active:bg-accent/80"
+                    )}>
+                    <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center text-muted-foreground", isActive && "text-primary bg-primary/10")}>
+                      {item.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-sm text-foreground">{item.label}</span>
+                      <p className="text-[11px] text-muted-foreground">{item.desc}</p>
+                    </div>
+                    <div className={cn(
+                      "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                      isActive ? "bg-primary border-primary" : "border-muted-foreground/30"
+                    )}>
+                      {isActive && <div className="w-1.5 h-1.5 bg-primary-foreground rounded-full" />}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };

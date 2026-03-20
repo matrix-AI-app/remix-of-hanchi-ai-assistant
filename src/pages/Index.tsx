@@ -17,16 +17,13 @@ import { AIModelSelector } from "@/components/AIModelSelector";
 import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
 import { PromptQuickAccess } from "@/components/PromptQuickAccess";
-import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus, Download, Trash2, Share2, Edit3, Search, BookOpen, Tag } from "lucide-react";
+import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus, Download, Trash2, Share2, Edit3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { User } from "@supabase/supabase-js";
 import { analytics } from "@/utils/analytics";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface CustomGPT {
   id: string;
@@ -60,13 +57,7 @@ export default function Index() {
   const { toast } = useToast();
   
   const { isGenerating: isGeneratingImage, generateImage } = useImageGeneration();
-  const { isProcessing: isMediaProcessing, summarizeConversation, autoTagConversation, smartSearch, transcribeAudio, analyzeVideo } = useMediaProcessing();
-  const [showSearchDialog, setShowSearchDialog] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<string>("");
-  const [showSummaryDialog, setShowSummaryDialog] = useState(false);
-  const [summaryText, setSummaryText] = useState("");
-  const [conversationTags, setConversationTags] = useState<string[]>([]);
+  const { isProcessing: isMediaProcessing, transcribeAudio, analyzeVideo } = useMediaProcessing();
 
   const { conversations, isLoading: loadingHistory, createConversation, deleteConversation, pinConversation } = 
     useConversationHistory(user?.id || null);
@@ -95,7 +86,6 @@ export default function Index() {
         sessionStorage.removeItem('matrix_active_custom_gpt');
       } catch (e) {}
     }
-    // Load announcements
     supabase.from('announcements').select('id, title, content, priority').eq('is_active', true)
       .order('created_at', { ascending: false }).limit(3)
       .then(({ data }) => { if (data) setAnnouncements(data); });
@@ -120,9 +110,7 @@ export default function Index() {
       }
       setIsInitialized(true);
     };
-
     initAuth();
-
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT' || !session?.user) {
         setUser(null);
@@ -131,7 +119,6 @@ export default function Index() {
         setUser(session.user);
       }
     });
-
     return () => subscription.unsubscribe();
   }, [navigate]);
 
@@ -168,7 +155,6 @@ export default function Index() {
     
     const imageCommand = detectImageCommand(content);
     
-    // Create conversation if needed, get the ID directly
     let convId = currentConversationId;
     if (!convId) {
       const title = content.slice(0, 50) + (content.length > 50 ? "..." : "");
@@ -182,9 +168,7 @@ export default function Index() {
 
     if (imageCommand.type) {
       const isSticker = imageCommand.type === 'sticker';
-      // Send user message with override convId to avoid race condition
       await sendMessage(content, images, convId);
-      
       toast({
         title: isSticker ? "Creating sticker..." : "Generating image...",
         description: `"${imageCommand.prompt}"`,
@@ -196,7 +180,6 @@ export default function Index() {
       return;
     }
     
-    // Process media files (audio/video) before sending
     if (mediaFilesArg && mediaFilesArg.length > 0) {
       const mediaContextParts: string[] = [];
       for (const mf of mediaFilesArg) {
@@ -219,7 +202,6 @@ export default function Index() {
       }
     }
 
-    // Pass convId directly to sendMessage to avoid stale closure
     await sendMessage(content, images, convId);
   };
 
@@ -285,44 +267,7 @@ export default function Index() {
 
   const handlePromptSelect = (promptText: string) => {
     setShowPromptAccess(false);
-    // Prefill the input instead of auto-sending — handled by FloatingInputV2
-    // For now we send it, but the prompt library provides editable prompts
     handleSend(promptText);
-  };
-
-  const handlePlusMenuAction = (action: string, data?: any) => {
-    if (action === "prompt_library") {
-      setShowPromptAccess(true);
-    }
-  };
-
-  const handleSummarize = async () => {
-    if (messages.length < 2) return;
-    const text = messages.map(m => `${m.role}: ${m.content}`).join('\n');
-    const result = await summarizeConversation(text);
-    if (result?.text) {
-      setSummaryText(result.text);
-      setShowSummaryDialog(true);
-    }
-  };
-
-  const handleAutoTag = async () => {
-    if (messages.length < 2) return;
-    const text = messages.map(m => `${m.role}: ${m.content}`).join('\n');
-    const result = await autoTagConversation(text);
-    if (result?.tags) {
-      setConversationTags(result.tags);
-      toast({ title: "Tags generated", description: result.tags.join(', ') });
-    }
-  };
-
-  const handleSmartSearch = async () => {
-    if (!searchQuery.trim()) return;
-    const text = messages.map(m => `${m.role}: ${m.content}`).join('\n');
-    const result = await smartSearch(searchQuery, text);
-    if (result?.text) {
-      setSearchResults(result.text);
-    }
   };
 
   const detectMessageType = (content: string): 'code' | 'text' | 'list' | 'table' | 'explanation' => {
@@ -344,10 +289,9 @@ export default function Index() {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="text-center animate-fade-in">
-          <div className="w-12 h-12 rounded-full bg-foreground flex items-center justify-center mx-auto mb-3">
-            <span className="text-xl font-medium text-background">M</span>
+          <div className="w-10 h-10 rounded-full bg-foreground flex items-center justify-center mx-auto mb-3">
+            <span className="text-lg font-medium text-background">M</span>
           </div>
-          <p className="text-sm text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
@@ -360,7 +304,7 @@ export default function Index() {
   const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User";
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
+    <div className="flex h-[100dvh] bg-background overflow-hidden">
       <OfflineIndicator />
 
       <VoiceModePanel
@@ -383,7 +327,7 @@ export default function Index() {
       )}
       
       {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />
+        <div className="fixed inset-0 bg-black/40 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />
       )}
       
       <AppSidebar
@@ -407,14 +351,13 @@ export default function Index() {
         onSelectPrompt={handlePromptSelect}
       />
 
-      <div className="flex-1 flex flex-col relative w-full max-w-full">
-        {/* Top app bar */}
-        <header className="h-14 flex items-center justify-between px-2 md:px-4 z-20 bg-background border-b border-border flex-shrink-0">
+      <div className="flex-1 flex flex-col relative w-full max-w-full min-h-0">
+        {/* Header — clean ChatGPT style */}
+        <header className="h-12 flex items-center justify-between px-2 md:px-4 z-20 bg-background flex-shrink-0">
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="rounded-full h-10 w-10 text-foreground active:bg-accent">
-              <Menu size={22} />
+            <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="rounded-full h-9 w-9 text-foreground active:scale-95">
+              <Menu size={20} />
             </Button>
-            
             {activeCustomGPT ? (
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary text-sm">
                 <span className="font-medium text-foreground text-sm">{activeCustomGPT.name}</span>
@@ -426,25 +369,12 @@ export default function Index() {
           </div>
           
           <div className="flex items-center gap-0.5">
-            {messages.length > 1 && (
-              <>
-                <Button variant="ghost" size="icon" onClick={() => setShowSearchDialog(true)} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Smart Search">
-                  <Search size={18} />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={handleSummarize} disabled={isMediaProcessing} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Summarize">
-                  <BookOpen size={18} />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={handleAutoTag} disabled={isMediaProcessing} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Auto-tag">
-                  <Tag size={18} />
-                </Button>
-              </>
-            )}
             {messages.length > 0 && (
-              <Button variant="ghost" size="icon" onClick={handleOpenCanvas} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="Canvas">
+              <Button variant="ghost" size="icon" onClick={handleOpenCanvas} className="rounded-full h-9 w-9 text-muted-foreground active:scale-95" title="Canvas">
                 <Columns size={18} />
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-full h-9 w-9 text-muted-foreground active:bg-accent" title="New chat">
+            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-full h-9 w-9 text-muted-foreground active:scale-95" title="New chat">
               <Plus size={20} />
             </Button>
           </div>
@@ -452,131 +382,102 @@ export default function Index() {
 
         {/* Announcement Banner */}
         {announcements.filter(a => !dismissedAnnouncements.has(a.id)).slice(0, 1).map(a => (
-          <div key={a.id} className={`flex items-center gap-3 px-4 py-2.5 text-sm border-b border-border ${
-            a.priority === 'urgent' ? 'bg-destructive/10 text-destructive' : 'bg-primary/5 text-foreground'
+          <div key={a.id} className={`flex items-center gap-3 px-4 py-2 text-sm ${
+            a.priority === 'urgent' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-foreground'
           }`}>
-            <span className="flex-1">{a.title}: {a.content}</span>
+            <span className="flex-1 text-xs">{a.title}: {a.content}</span>
             <button onClick={() => setDismissedAnnouncements(prev => new Set([...prev, a.id]))}
               className="text-muted-foreground hover:text-foreground text-xs">✕</button>
           </div>
         ))}
 
-        {/* Conversation Tags */}
-        {conversationTags.length > 0 && (
-          <div className="flex items-center gap-1.5 px-4 py-2 border-b border-border/50 overflow-x-auto">
-            <Tag size={12} className="text-muted-foreground flex-shrink-0" />
-            {conversationTags.map((tag, i) => (
-              <span key={i} className="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium whitespace-nowrap">{tag}</span>
-            ))}
-          </div>
-        )}
-
         {/* Chat Area */}
         <div className="flex-1 overflow-y-auto scrollbar-thin scroll-smooth min-h-0">
           <AnimatePresence mode="wait">
             {showEmptyState ? (
-              <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-6 relative"
-                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+              <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-6"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
                 
-                {/* Subtle dot pattern */}
-                <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{
-                  backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)',
-                  backgroundSize: '24px 24px',
-                }} />
-
-                <div className="w-14 h-14 rounded-full bg-foreground flex items-center justify-center mb-5 relative z-10">
-                  <span className="text-2xl font-medium text-background">M</span>
+                <div className="w-12 h-12 rounded-full bg-foreground flex items-center justify-center mb-6">
+                  <span className="text-xl font-medium text-background">M</span>
                 </div>
 
-                <h1 className="text-2xl font-semibold text-foreground mb-2 text-center relative z-10">
-                  Hi, {userName}
-                </h1>
-                <p className="text-base text-muted-foreground mb-8 text-center relative z-10">
+                <h1 className="text-xl font-medium text-foreground mb-1 text-center">
                   How can I help you today?
+                </h1>
+                <p className="text-sm text-muted-foreground mb-8 text-center">
+                  Ask anything, create images, write code, and more.
                 </p>
                 
-                <div className="grid grid-cols-2 gap-3 w-full max-w-sm relative z-10">
+                <div className="grid grid-cols-2 gap-2.5 w-full max-w-sm">
                   {[
-                    { icon: <ImagePlus className="w-5 h-5" />, label: "Create image", action: () => handleSend("Create an image of a beautiful landscape") },
-                    { icon: <Lightbulb className="w-5 h-5" />, label: "Brainstorm", action: () => handleSend("Help me brainstorm ideas") },
-                    { icon: <FileText className="w-5 h-5" />, label: "Write text", action: () => handleSend("Help me write an essay") },
-                    { icon: <Code className="w-5 h-5" />, label: "Write code", action: () => handleSend("Help me write code") },
+                    { icon: <ImagePlus size={18} />, label: "Create image", action: () => handleSend("Create an image of a beautiful landscape") },
+                    { icon: <Lightbulb size={18} />, label: "Brainstorm", action: () => handleSend("Help me brainstorm ideas") },
+                    { icon: <FileText size={18} />, label: "Write text", action: () => handleSend("Help me write an essay") },
+                    { icon: <Code size={18} />, label: "Write code", action: () => handleSend("Help me write code") },
                   ].map((item, i) => (
-                    <motion.button key={i} onClick={item.action} disabled={isLoading || isGeneratingImage}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.15 + i * 0.06 }}
-                      className="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-border text-sm text-foreground hover:bg-accent hover:border-primary/20 active:scale-[0.97] transition-all">
+                    <button key={i} onClick={item.action} disabled={isLoading || isGeneratingImage}
+                      className="flex items-center gap-2.5 px-3.5 py-3 rounded-xl border border-border text-sm text-foreground hover:bg-accent active:scale-[0.97] transition-all text-left">
                       <span className="text-muted-foreground">{item.icon}</span>
-                      <span className="font-medium">{item.label}</span>
-                    </motion.button>
+                      <span>{item.label}</span>
+                    </button>
                   ))}
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-6"
+              <motion.div key="messages" className="max-w-3xl mx-auto px-4 md:px-6 pt-4 pb-4"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 {messages.map((msg, index) => (
-                  <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15, delay: Math.min(index * 0.02, 0.3) }}>
-                    <MessageBubbleV2
-                      role={msg.role}
-                      content={msg.content}
-                      thought={msg.thought}
-                      images={msg.images}
-                      confidence={msg.confidence}
-                      sources={msg.sources}
-                      language={language}
-                      onRegenerate={msg.role === 'assistant' && index === messages.length - 1 ? regenerateLastMessage : undefined}
-                      onEdit={msg.role === 'user' ? (newContent) => editMessage(index, newContent) : undefined}
-                    />
-                  </motion.div>
+                  <MessageBubbleV2
+                    key={index}
+                    role={msg.role}
+                    content={msg.content}
+                    thought={msg.thought}
+                    images={msg.images}
+                    confidence={msg.confidence}
+                    sources={msg.sources}
+                    language={language}
+                    onRegenerate={msg.role === 'assistant' && index === messages.length - 1 ? regenerateLastMessage : undefined}
+                    onEdit={msg.role === 'user' ? (newContent) => editMessage(index, newContent) : undefined}
+                  />
                 ))}
 
-                {/* Generated Images inline */}
+                {/* Generated Images */}
                 {generatedImages.map((img, index) => (
-                  <motion.div key={`img-${index}`} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.2 }}
-                    className="mb-6">
+                  <div key={`img-${index}`} className="mb-6">
                     <div className="flex gap-3">
-                      <div className="w-8 h-8 rounded-full bg-foreground flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <span className="text-xs font-medium text-background">M</span>
+                      <div className="w-7 h-7 rounded-full bg-foreground flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <span className="text-[11px] font-medium text-background">M</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-muted-foreground mb-2">Generated image for "{img.prompt}"</p>
-                        <div className="relative rounded-2xl overflow-hidden border border-border bg-secondary max-w-sm">
-                          <img src={img.url} alt={img.prompt} className="w-full h-auto max-h-[400px] object-contain" />
+                        <p className="text-sm text-muted-foreground mb-2">Generated: "{img.prompt}"</p>
+                        <div className="rounded-2xl overflow-hidden border border-border max-w-xs">
+                          <img src={img.url} alt={img.prompt} className="w-full h-auto" />
                         </div>
                         <div className="flex items-center gap-1 mt-2">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground active:bg-accent"
-                            onClick={() => handleEditImage(img.url, img.prompt)} title="Edit image">
-                            <Edit3 size={16} />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground active:bg-accent"
-                            onClick={() => handleDownloadImage(img.url)} title="Download">
-                            <Download size={16} />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground active:bg-accent"
-                            onClick={() => handleShareImage(img.url)} title="Share">
-                            <Share2 size={16} />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive active:bg-accent"
-                            onClick={() => handleDeleteImage(index)} title="Delete">
-                            <Trash2 size={16} />
-                          </Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground active:scale-95"
+                            onClick={() => handleEditImage(img.url, img.prompt)}><Edit3 size={14} /></Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground active:scale-95"
+                            onClick={() => handleDownloadImage(img.url)}><Download size={14} /></Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground active:scale-95"
+                            onClick={() => handleShareImage(img.url)}><Share2 size={14} /></Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground hover:text-destructive active:scale-95"
+                            onClick={() => handleDeleteImage(index)}><Trash2 size={14} /></Button>
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
 
                 {(isLoading || isGeneratingImage) && (
                   <div className="flex items-center gap-3 mb-4 py-2">
-                    <div className="w-8 h-8 rounded-full bg-foreground flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-medium text-background">M</span>
+                    <div className="w-7 h-7 rounded-full bg-foreground flex items-center justify-center flex-shrink-0">
+                      <span className="text-[11px] font-medium text-background">M</span>
                     </div>
                     <ThinkingIndicatorV2 />
                     {isStreaming && (
                       <Button variant="outline" size="sm" onClick={stopGeneration}
-                        className="ml-auto flex items-center gap-1.5 rounded-full text-xs h-8 px-4 active:scale-95">
+                        className="ml-auto flex items-center gap-1.5 rounded-full text-xs h-7 px-3 active:scale-95">
                         <Square size={8} className="fill-current" /> Stop
                       </Button>
                     )}
@@ -593,8 +494,8 @@ export default function Index() {
           </AnimatePresence>
         </div>
 
-        {/* Input - fixed at bottom */}
-        <div className="flex-shrink-0 px-4 md:px-6 pb-3 pt-2 bg-background">
+        {/* Input — always visible at bottom */}
+        <div className="flex-shrink-0 px-3 md:px-6 pb-3 pt-1.5 bg-background">
           <div className="max-w-3xl mx-auto">
             <FloatingInputV2
               onSend={handleSend}
@@ -606,40 +507,6 @@ export default function Index() {
           </div>
         </div>
       </div>
-
-      {/* Summary Dialog */}
-      <Dialog open={showSummaryDialog} onOpenChange={setShowSummaryDialog}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><BookOpen size={18} /> Conversation Summary</DialogTitle>
-          </DialogHeader>
-          <ScrollArea className="max-h-[60vh]">
-            <div className="prose prose-sm dark:prose-invert text-sm whitespace-pre-wrap">{summaryText}</div>
-          </ScrollArea>
-        </DialogContent>
-      </Dialog>
-
-      {/* Smart Search Dialog */}
-      <Dialog open={showSearchDialog} onOpenChange={setShowSearchDialog}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><Search size={18} /> Smart Search</DialogTitle>
-          </DialogHeader>
-          <div className="flex gap-2">
-            <Input placeholder="Search messages..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSmartSearch()}
-              className="flex-1" />
-            <Button onClick={handleSmartSearch} disabled={isMediaProcessing || !searchQuery.trim()} size="sm">
-              {isMediaProcessing ? "Searching..." : "Search"}
-            </Button>
-          </div>
-          {searchResults && (
-            <ScrollArea className="max-h-[40vh] mt-3">
-              <div className="text-sm whitespace-pre-wrap text-foreground">{searchResults}</div>
-            </ScrollArea>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
