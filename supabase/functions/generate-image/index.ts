@@ -12,74 +12,56 @@ serve(async (req) => {
 
   try {
     const { prompt, style = "default", isSticker = false } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-
     if (!prompt) throw new Error("Prompt is required");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
     console.log(`Image request - Prompt: "${prompt.substring(0, 80)}", Style: ${style}, Sticker: ${isSticker}`);
 
     // Build enhanced prompt
     let enhancedPrompt = prompt;
     const styleEnhancements: Record<string, string> = {
-      sticker: `${prompt}, WhatsApp sticker format, clean design, solid white background, high contrast, clear edges, modern illustration, sharp details`,
-      anime: `${prompt}, anime style, manga art, vibrant colors, studio ghibli quality, masterpiece`,
-      realistic: `${prompt}, photorealistic, professional photography, ultra detailed, natural lighting, 8k`,
-      cinematic: `${prompt}, cinematic photography, dramatic lighting, anamorphic lens, film grain, blockbuster quality`,
-      cartoon: `${prompt}, cartoon style, colorful, fun, pixar style, 3d render, professional animation`,
-      pixel_art: `${prompt}, pixel art, 16-bit, retro game style, colorful pixels`,
-      cyberpunk: `${prompt}, cyberpunk style, neon lights, futuristic, sci-fi, purple and cyan, high tech`,
-      watercolor: `${prompt}, watercolor painting, soft colors, artistic, flowing, delicate`,
-      oil_painting: `${prompt}, oil painting, classical art, rich colors, textured brushstrokes, masterpiece`,
-      minimalist: `${prompt}, minimalist design, clean lines, simple shapes, elegant simplicity`,
-      "3d_render": `${prompt}, 3D render, octane render, unreal engine 5, realistic lighting, 8K`,
-      vintage: `${prompt}, vintage style, retro aesthetic, warm tones, film grain, nostalgic`,
-      neon: `${prompt}, neon glow, vibrant neon colors, dark background, synthwave, high contrast`,
-      professional: `${prompt}, professional photography, clean composition, studio lighting, commercial quality`,
-      creative: `${prompt}, creative artistic style, imaginative, vibrant colors, award-winning`,
-      nigerian: `${prompt}, Nigerian style, vibrant Ankara patterns, African aesthetic, colorful, detailed`,
-      portrait: `${prompt}, professional portrait, studio lighting, shallow depth of field, magazine quality`,
+      sticker: `${prompt}, WhatsApp sticker format, clean design, solid white background, high contrast, clear edges, modern illustration`,
+      anime: `${prompt}, anime style, manga art, vibrant colors, masterpiece`,
+      realistic: `${prompt}, photorealistic, professional photography, ultra detailed, natural lighting`,
+      cinematic: `${prompt}, cinematic photography, dramatic lighting, film grain`,
+      cartoon: `${prompt}, cartoon style, colorful, fun, pixar style, 3d render`,
+      pixel_art: `${prompt}, pixel art, 16-bit, retro game style`,
+      cyberpunk: `${prompt}, cyberpunk style, neon lights, futuristic, sci-fi`,
+      watercolor: `${prompt}, watercolor painting, soft colors, artistic`,
+      oil_painting: `${prompt}, oil painting, classical art, rich colors, textured brushstrokes`,
+      minimalist: `${prompt}, minimalist design, clean lines, simple shapes`,
+      "3d_render": `${prompt}, 3D render, octane render, realistic lighting`,
+      vintage: `${prompt}, vintage style, retro aesthetic, warm tones, nostalgic`,
+      neon: `${prompt}, neon glow, vibrant neon colors, dark background, synthwave`,
+      professional: `${prompt}, professional photography, clean composition, studio lighting`,
+      creative: `${prompt}, creative artistic style, imaginative, vibrant colors`,
+      nigerian: `${prompt}, Nigerian style, vibrant Ankara patterns, African aesthetic`,
+      portrait: `${prompt}, professional portrait, studio lighting, shallow depth of field`,
     };
 
     if (isSticker) {
       enhancedPrompt = styleEnhancements.sticker;
     } else {
-      enhancedPrompt = styleEnhancements[style] || `${prompt}, high quality, detailed, professional, 4K`;
+      enhancedPrompt = styleEnhancements[style] || `${prompt}, high quality, detailed, professional`;
     }
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-image",
-        messages: [{ role: "user", content: enhancedPrompt }],
-        modalities: ["image", "text"],
-      }),
-    });
+    // Use Pollinations.ai — free, no API key needed
+    const width = 1024;
+    const height = 1024;
+    const encodedPrompt = encodeURIComponent(enhancedPrompt);
+    const pollinationsUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&model=flux&nologo=true&seed=${Date.now()}`;
 
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limits exceeded, please try again later." }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "Payment required, please add funds." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const t = await response.text();
-      console.error("AI gateway error:", response.status, t);
-      throw new Error(`Image generation failed: ${response.status}`);
+    console.log("Fetching from Pollinations.ai...");
+    const imageResponse = await fetch(pollinationsUrl);
+
+    if (!imageResponse.ok) {
+      throw new Error(`Pollinations.ai error: ${imageResponse.status}`);
     }
 
-    const data = await response.json();
-    const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    const imageBlob = await imageResponse.arrayBuffer();
+    const base64 = btoa(String.fromCharCode(...new Uint8Array(imageBlob)));
+    const imageUrl = `data:image/jpeg;base64,${base64}`;
 
-    if (!imageUrl) throw new Error("No image generated");
+    console.log("Image generated successfully via Pollinations.ai");
 
     return new Response(
       JSON.stringify({
@@ -89,7 +71,7 @@ serve(async (req) => {
         prompt: enhancedPrompt,
         style,
         isSticker,
-        provider: "lovable",
+        provider: "pollinations",
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
