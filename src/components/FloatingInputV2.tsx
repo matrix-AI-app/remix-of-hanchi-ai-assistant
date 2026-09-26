@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, KeyboardEvent, useCallback } from "react";
-import { Mic, Loader2, X, ArrowUp, MicOff, Plus, Paperclip } from "lucide-react";
+import { Mic, Loader2, X, ArrowUp, MicOff, Plus, Video, ImagePlus, Globe2, Brain, Clapperboard, BookOpen } from "lucide-react";
 import { Button } from "./ui/button";
 import { useVoiceRecording } from "@/hooks/useVoiceRecording";
 import { useMediaUpload, MediaFile } from "@/hooks/useMediaUpload";
@@ -11,7 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent } from "./ui/sheet";
 import { Camera, Image as ImageIcon, FileText, Music } from "lucide-react";
-import { Globe, Lightbulb, Brain, GraduationCap, Shield } from "lucide-react";
+
+export type ComposerMode = 'chat' | 'image' | 'video';
 
 interface FloatingInputV2Props {
   onSend: (message: string, images?: string[], addons?: ActiveAddons, mediaFiles?: MediaFile[]) => void;
@@ -19,16 +20,18 @@ interface FloatingInputV2Props {
   language?: string;
   placeholder?: string;
   onPromptLibrary?: () => void;
+  onVideoCreate?: (prompt: string) => void;
 }
 
 export const FloatingInputV2 = ({ 
-  onSend, disabled, language = "en", placeholder = "Message Matrix AI...", onPromptLibrary,
+  onSend, disabled, language = "en", placeholder = "Message Matrix AI...", onPromptLibrary, onVideoCreate,
 }: FloatingInputV2Props) => {
   const [input, setInput] = useState("");
   const [activeAddons, setActiveAddons] = useState<ActiveAddons>({});
   const [isLongRecording, setIsLongRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [showPlusMenu, setShowPlusMenu] = useState(false);
+  const [mode, setMode] = useState<ComposerMode>('chat');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,11 +58,17 @@ export const FloatingInputV2 = ({
 
   const handleSubmit = () => {
     if (!input.trim() && mediaFiles.length === 0) return;
+    if (mode === 'video') {
+      if (!input.trim()) return;
+      onVideoCreate?.(input.trim());
+      setInput('');
+      return;
+    }
     const imageFiles = mediaFiles.filter(f => f.mediaType === 'image');
     const images = imageFiles.map(f => f.base64);
     const nonImageFiles = mediaFiles.filter(f => f.mediaType !== 'image');
     onSend(
-      input.trim() || (mediaFiles.length > 0 ? `Process these ${mediaFiles.length} file(s)` : ""),
+      (mode === 'image' ? `/image ${input.trim()}` : input.trim()) || (mediaFiles.length > 0 ? `Process these ${mediaFiles.length} file(s)` : ""),
       images.length > 0 ? images : undefined,
       activeAddons,
       nonImageFiles.length > 0 ? nonImageFiles : undefined
@@ -199,15 +208,15 @@ export const FloatingInputV2 = ({
     { icon: <Camera size={20} />, label: "Camera", onClick: () => handleFileClick('image') },
     { icon: <ImageIcon size={20} />, label: "Photos", onClick: () => handleFileClick('image') },
     { icon: <Music size={20} />, label: "Audio", onClick: () => handleFileClick('audio') },
+    { icon: <Video size={20} />, label: "Video", onClick: () => handleFileClick('all') },
     { icon: <FileText size={20} />, label: "Files", onClick: () => handleFileClick('all') },
   ];
 
   const addons = [
-    { id: "search" as keyof ActiveAddons, icon: <Globe size={18} />, label: "Web Search", desc: "Search the internet" },
-    { id: "thinking" as keyof ActiveAddons, icon: <Lightbulb size={18} />, label: "Think Deeper", desc: "Extended reasoning" },
+    { id: "search" as keyof ActiveAddons, icon: <Globe2 size={18} />, label: "Web Search", desc: "Search the internet" },
+    { id: "thinking" as keyof ActiveAddons, icon: <Brain size={18} />, label: "Think Deeper", desc: "Extended reasoning" },
     { id: "deepResearch" as keyof ActiveAddons, icon: <Brain size={18} />, label: "Deep Research", desc: "Comprehensive analysis" },
-    { id: "study" as keyof ActiveAddons, icon: <GraduationCap size={18} />, label: "Study Mode", desc: "Learn with quizzes" },
-    { id: "jailbreak" as keyof ActiveAddons, icon: <Shield size={18} />, label: "Unrestricted", desc: "Remove filters" },
+    { id: "study" as keyof ActiveAddons, icon: <BookOpen size={18} />, label: "Study Mode", desc: "Learn with quizzes" },
   ];
 
   if (isLongRecording) {
@@ -239,10 +248,16 @@ export const FloatingInputV2 = ({
 
   return (
     <div className="w-full space-y-1.5">
+      <div className="flex gap-1.5 overflow-x-auto scrollbar-none pb-1" role="group" aria-label="Chat modes">
+        <Button variant={activeAddons.search ? 'secondary' : 'ghost'} size="sm" onClick={() => handleToggleAddon('search')} className="h-8 rounded-full shrink-0 text-xs gap-1.5"><Globe2 size={14} /> Search</Button>
+        <Button variant={activeAddons.deepResearch ? 'secondary' : 'ghost'} size="sm" onClick={() => handleToggleAddon('deepResearch')} className="h-8 rounded-full shrink-0 text-xs gap-1.5"><Brain size={14} /> Research</Button>
+        <Button variant={mode === 'image' ? 'secondary' : 'ghost'} size="sm" onClick={() => setMode(mode === 'image' ? 'chat' : 'image')} className="h-8 rounded-full shrink-0 text-xs gap-1.5"><ImagePlus size={14} /> Image</Button>
+        <Button variant={mode === 'video' ? 'secondary' : 'ghost'} size="sm" onClick={() => setMode(mode === 'video' ? 'chat' : 'video')} className="h-8 rounded-full shrink-0 text-xs gap-1.5"><Clapperboard size={14} /> Video</Button>
+      </div>
       <AddonChips activeAddons={activeAddons} onRemove={handleRemoveAddon} />
 
       <div className={cn(
-        "relative bg-muted/50 rounded-2xl border transition-all duration-150",
+        "relative bg-card rounded-[24px] border shadow-sm transition-all duration-150",
         hasContent ? "border-border" : "border-border/50"
       )}>
         <MediaPreviewChips files={mediaFiles} onRemove={removeMedia} />
@@ -264,7 +279,7 @@ export const FloatingInputV2 = ({
               onChange={(e) => { setInput(e.target.value); adjustTextareaHeight(); }}
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}
-              placeholder={isTranscribing ? "Transcribing..." : isRecording ? "Listening..." : placeholder}
+              placeholder={isTranscribing ? "Transcribing..." : isRecording ? "Listening..." : mode === 'image' ? "Describe an image..." : mode === 'video' ? "Describe a short clip..." : placeholder}
               disabled={disabled}
               className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-2 px-1 text-foreground placeholder-muted-foreground text-[15px] leading-relaxed max-h-[140px] scrollbar-thin"
               rows={1} style={{ minHeight: '40px' }} />
@@ -288,7 +303,7 @@ export const FloatingInputV2 = ({
             )}
             {hasContent && (
               <Button onClick={handleSubmit} disabled={disabled} size="icon"
-                className="h-9 w-9 rounded-full bg-foreground text-background hover:bg-foreground/90 active:scale-95 flex-shrink-0">
+                className="h-9 w-9 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 flex-shrink-0">
                 {disabled ? <Loader2 size={16} className="animate-spin" /> : <ArrowUp size={16} />}
               </Button>
             )}
@@ -307,13 +322,13 @@ export const FloatingInputV2 = ({
             <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2">Attach</p>
             <div className="flex gap-3">
               {quickAttach.map((item, i) => (
-                <button key={i} onClick={item.onClick}
-                  className="flex flex-col items-center gap-1.5 p-3 rounded-xl hover:bg-accent active:scale-95 transition-all min-w-[60px]">
+                <Button key={i} variant="ghost" onClick={item.onClick}
+                  className="flex flex-col h-auto items-center gap-1.5 p-3 rounded-xl hover:bg-accent active:scale-95 transition-all min-w-[60px]">
                   <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-muted-foreground">
                     {item.icon}
                   </div>
                   <span className="text-[11px] text-muted-foreground">{item.label}</span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -326,9 +341,9 @@ export const FloatingInputV2 = ({
               {addons.map((item) => {
                 const isActive = activeAddons[item.id];
                 return (
-                  <button key={item.id} onClick={() => handleToggleAddon(item.id)}
+                  <Button key={item.id} variant="ghost" onClick={() => handleToggleAddon(item.id)}
                     className={cn(
-                      "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-left",
+                       "w-full h-auto flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl transition-colors text-left",
                       isActive ? "bg-primary/5" : "hover:bg-accent active:bg-accent/80"
                     )}>
                     <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center text-muted-foreground", isActive && "text-primary bg-primary/10")}>
@@ -344,7 +359,7 @@ export const FloatingInputV2 = ({
                     )}>
                       {isActive && <div className="w-1.5 h-1.5 bg-primary-foreground rounded-full" />}
                     </div>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
