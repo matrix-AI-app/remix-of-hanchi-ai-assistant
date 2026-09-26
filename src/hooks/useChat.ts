@@ -48,6 +48,7 @@ export const useChat = (
   useEffect(() => { messagesRef.current = messages; }, [messages]);
 
   useEffect(() => {
+    if (conversationId && activeConversationRef.current === conversationId && abortControllerRef.current) return;
     activeConversationRef.current = conversationId;
     const sequence = ++requestSequenceRef.current;
     abortControllerRef.current?.abort();
@@ -140,6 +141,7 @@ export const useChat = (
   const sendMessage = useCallback(
     async (content: string, images?: string[], overrideConversationId?: string, historyOverride?: Message[]) => {
       const activeConvId = overrideConversationId || conversationId;
+       if (overrideConversationId) activeConversationRef.current = overrideConversationId;
        const sequence = requestSequenceRef.current;
        const history = historyOverride ?? messagesRef.current;
        if (isLoading) return;
