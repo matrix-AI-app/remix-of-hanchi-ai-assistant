@@ -17,7 +17,7 @@ import { AIModelSelector } from "@/components/AIModelSelector";
 import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
 import { PromptQuickAccess } from "@/components/PromptQuickAccess";
-import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus, Download, Trash2, Share2, Edit3 } from "lucide-react";
+import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus, Download, Trash2, Share2, Edit3, Globe2, Clapperboard, ArrowUpRight, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -51,6 +51,8 @@ export default function Index() {
   const [showVoiceMode, setShowVoiceMode] = useState(false);
   const [canvasState, setCanvasState] = useState<{ open: boolean; content: string; type: "code" | "document" } | null>(null);
   const [generatedImages, setGeneratedImages] = useState<GeneratedImageInChat[]>([]);
+  const [videoPrompt, setVideoPrompt] = useState("");
+  const [videoNotice, setVideoNotice] = useState(false);
   const [showPromptAccess, setShowPromptAccess] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -168,7 +170,7 @@ export default function Index() {
 
     if (imageCommand.type) {
       const isSticker = imageCommand.type === 'sticker';
-      await sendMessage(content, images, convId);
+      // Image requests are not sent to chat; the result appears inline instead.
       toast({
         title: isSticker ? "Creating sticker..." : "Generating image...",
         description: `"${imageCommand.prompt}"`,
@@ -176,6 +178,8 @@ export default function Index() {
       const result = await generateImage(imageCommand.prompt, isSticker ? 'sticker' : 'default', isSticker);
       if (result) {
         setGeneratedImages(prev => [...prev, { url: result.url, prompt: imageCommand.prompt }]);
+      } else {
+        toast({ title: "Couldn't create image", description: "Try again in a moment.", variant: "destructive" });
       }
       return;
     }
@@ -184,14 +188,14 @@ export default function Index() {
       const mediaContextParts: string[] = [];
       for (const mf of mediaFilesArg) {
         if (mf.mediaType === 'audio') {
-          toast({ title: "🎵 Transcribing audio...", description: mf.name });
+           toast({ title: "Transcribing audio...", description: mf.name });
           const result = await transcribeAudio(mf.base64, mf.type, mf.name);
           if (result?.text) {
             mediaContextParts.push(`[Audio transcription of "${mf.name}"]: ${result.text}`);
           }
         } else if (mf.mediaType === 'video') {
-          toast({ title: "🎬 Analyzing video...", description: mf.name });
-          const result = await analyzeVideo(mf.base64, mf.type);
+           toast({ title: "Analyzing video...", description: mf.name });
+           const result = await analyzeVideo(mf.preview?.split(',')[1] || mf.base64, mf.preview ? 'image/jpeg' : mf.type);
           if (result?.text) {
             mediaContextParts.push(`[Video analysis of "${mf.name}"]: ${result.text}`);
           }
@@ -268,6 +272,11 @@ export default function Index() {
   const handlePromptSelect = (promptText: string) => {
     setShowPromptAccess(false);
     handleSend(promptText);
+  };
+
+  const handleVideoCreate = (prompt: string) => {
+    setVideoPrompt(prompt);
+    setVideoNotice(true);
   };
 
   const detectMessageType = (content: string): 'code' | 'text' | 'list' | 'table' | 'explanation' => {
@@ -353,7 +362,7 @@ export default function Index() {
 
       <div className="flex-1 flex flex-col relative w-full max-w-full min-h-0">
         {/* Header — clean ChatGPT style */}
-        <header className="h-12 flex items-center justify-between px-2 md:px-4 z-20 bg-background flex-shrink-0">
+         <header className="h-14 flex items-center justify-between px-2 md:px-4 z-20 bg-background border-b border-border/60 flex-shrink-0">
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="rounded-full h-9 w-9 text-foreground active:scale-95">
               <Menu size={20} />
@@ -398,29 +407,29 @@ export default function Index() {
               <motion.div key="empty" className="h-full flex flex-col items-center justify-center px-6"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
                 
-                <div className="w-12 h-12 rounded-full bg-foreground flex items-center justify-center mb-6">
-                  <span className="text-xl font-medium text-background">M</span>
+                 <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center mb-6 shadow-sm">
+                   <span className="text-xl font-semibold text-primary-foreground">M</span>
                 </div>
 
                 <h1 className="text-xl font-medium text-foreground mb-1 text-center">
-                  How can I help you today?
+                   Good to see you, {userName.split(' ')[0]}.
                 </h1>
                 <p className="text-sm text-muted-foreground mb-8 text-center">
-                  Ask anything, create images, write code, and more.
+                   What would you like to explore?
                 </p>
                 
                 <div className="grid grid-cols-2 gap-2.5 w-full max-w-sm">
                   {[
-                    { icon: <ImagePlus size={18} />, label: "Create image", action: () => handleSend("Create an image of a beautiful landscape") },
-                    { icon: <Lightbulb size={18} />, label: "Brainstorm", action: () => handleSend("Help me brainstorm ideas") },
-                    { icon: <FileText size={18} />, label: "Write text", action: () => handleSend("Help me write an essay") },
-                    { icon: <Code size={18} />, label: "Write code", action: () => handleSend("Help me write code") },
+                     { icon: <ImagePlus size={18} />, label: "Create an image", action: () => handleSend("Create an image of a quiet coastal city at sunrise") },
+                     { icon: <Globe2 size={18} />, label: "Search the web", action: () => handleSend("What are today's important world news stories?", undefined, { search: true }) },
+                     { icon: <Lightbulb size={18} />, label: "Think it through", action: () => handleSend("Help me think through an important decision", undefined, { thinking: true }) },
+                     { icon: <Code size={18} />, label: "Write code", action: () => handleSend("Help me write code") },
                   ].map((item, i) => (
-                    <button key={i} onClick={item.action} disabled={isLoading || isGeneratingImage}
-                      className="flex items-center gap-2.5 px-3.5 py-3 rounded-xl border border-border text-sm text-foreground hover:bg-accent active:scale-[0.97] transition-all text-left">
-                      <span className="text-muted-foreground">{item.icon}</span>
+                     <Button key={i} variant="outline" onClick={item.action} disabled={isLoading || isGeneratingImage}
+                       className="flex items-center justify-start gap-2.5 px-3.5 py-3 h-12 rounded-lg border-border bg-card text-sm text-foreground hover:bg-accent active:scale-[0.97] transition-all text-left">
+                       <span className="text-primary">{item.icon}</span>
                       <span>{item.label}</span>
-                    </button>
+                     </Button>
                   ))}
                 </div>
               </motion.div>
@@ -446,17 +455,19 @@ export default function Index() {
                 {generatedImages.map((img, index) => (
                   <div key={`img-${index}`} className="mb-6">
                     <div className="flex gap-3">
-                      <div className="w-7 h-7 rounded-full bg-foreground flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <span className="text-[11px] font-medium text-background">M</span>
+                       <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center flex-shrink-0 mt-0.5">
+                         <span className="text-[11px] font-medium text-primary-foreground">M</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-muted-foreground mb-2">Generated: "{img.prompt}"</p>
-                        <div className="rounded-2xl overflow-hidden border border-border max-w-xs">
+                         <div className="rounded-lg overflow-hidden border border-border max-w-sm">
                           <img src={img.url} alt={img.prompt} className="w-full h-auto" />
                         </div>
                         <div className="flex items-center gap-1 mt-2">
-                          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground active:scale-95"
-                            onClick={() => handleEditImage(img.url, img.prompt)}><Edit3 size={14} /></Button>
+                           <Button variant="ghost" size="icon" title="Edit image" className="h-8 w-8 rounded-full text-muted-foreground active:scale-95"
+                             onClick={() => handleEditImage(img.url, img.prompt)}><Edit3 size={15} /></Button>
+                           <Button variant="ghost" size="icon" title="Regenerate image" className="h-8 w-8 rounded-full text-muted-foreground active:scale-95"
+                             onClick={async () => { const result = await generateImage(img.prompt); if (result) setGeneratedImages(prev => [...prev, { url: result.url, prompt: img.prompt }]); }}><RefreshCw size={15} /></Button>
                           <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground active:scale-95"
                             onClick={() => handleDownloadImage(img.url)}><Download size={14} /></Button>
                           <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground active:scale-95"
@@ -471,8 +482,8 @@ export default function Index() {
 
                 {(isLoading || isGeneratingImage) && (
                   <div className="flex items-center gap-3 mb-4 py-2">
-                    <div className="w-7 h-7 rounded-full bg-foreground flex items-center justify-center flex-shrink-0">
-                      <span className="text-[11px] font-medium text-background">M</span>
+                     <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
+                       <span className="text-[11px] font-medium text-primary-foreground">M</span>
                     </div>
                     <ThinkingIndicatorV2 />
                     {isStreaming && (
@@ -503,8 +514,15 @@ export default function Index() {
               language={language}
               placeholder={activeCustomGPT ? `Message ${activeCustomGPT.name}...` : "Message Matrix AI..."}
               onPromptLibrary={() => setShowPromptAccess(true)}
+               onVideoCreate={handleVideoCreate}
             />
           </div>
+         {videoNotice && (
+           <div role="alert" className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,440px)] p-4 bg-popover border border-border shadow-lg rounded-lg text-sm">
+             <div className="flex gap-3 items-start"><Clapperboard size={20} className="text-primary shrink-0" /><div><p className="font-semibold">Video generation isn't available yet</p><p className="text-muted-foreground mt-1">No working free video service is connected. Your idea is saved here: “{videoPrompt}”</p></div></div>
+             <Button variant="ghost" size="sm" className="mt-2" onClick={() => setVideoNotice(false)}>Close</Button>
+           </div>
+         )}
         </div>
       </div>
     </div>
