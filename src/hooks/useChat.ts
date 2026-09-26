@@ -41,16 +41,25 @@ export const useChat = (
   const [isStreaming, setIsStreaming] = useState(false);
   const { toast } = useToast();
   const abortControllerRef = useRef<AbortController | null>(null);
+  const activeConversationRef = useRef(conversationId);
+  const requestSequenceRef = useRef(0);
+  const messagesRef = useRef<Message[]>([]);
+
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
 
   useEffect(() => {
+    if (conversationId && activeConversationRef.current === conversationId && abortControllerRef.current) return;
+    activeConversationRef.current = conversationId;
+    const sequence = ++requestSequenceRef.current;
+    abortControllerRef.current?.abort();
     if (conversationId && userId) {
-      loadMessages(conversationId);
+      loadMessages(conversationId, sequence);
     } else {
       setMessages([]);
     }
   }, [conversationId, userId]);
 
-  const loadMessages = async (convId: string) => {
+  const loadMessages = async (convId: string, sequence: number) => {
     try {
       const { data, error } = await supabase
         .from('messages')
@@ -70,7 +79,7 @@ export const useChat = (
         thought: (msg.metadata as any)?.thought,
       }));
 
-      setMessages(loadedMessages);
+      if (sequence === requestSequenceRef.current) setMessages(loadedMessages);
     } catch (error) {
       console.error('Error loading messages:', error);
       toast({
@@ -91,12 +100,13 @@ export const useChat = (
       if (message.sources) metadata.sources = message.sources;
       if (message.thought) metadata.thought = message.thought;
 
-      await supabase.from('messages').insert({
+       const { error } = await supabase.from('messages').insert({
         conversation_id: convId,
         role: message.role,
         content: message.content,
         metadata: Object.keys(metadata).length > 0 ? metadata : null,
       });
+       if (error) throw error;
 
       await supabase
         .from('conversations')
@@ -129,8 +139,12 @@ export const useChat = (
 
   // Accept optional overrideConversationId to fix race condition
   const sendMessage = useCallback(
-    async (content: string, images?: string[], overrideConversationId?: string) => {
+    async (content: string, images?: string[], overrideConversationId?: string, historyOverride?: Message[]) => {
       const activeConvId = overrideConversationId || conversationId;
+       if (overrideConversationId) activeConversationRef.current = overrideConversationId;
+       const sequence = requestSequenceRef.current;
+       const history = historyOverride ?? messagesRef.current;
+       if (isLoading) return;
       
       analytics.trackChatMessage('user', content.length);
       performanceMonitor.startTimer('chat_response');
@@ -146,7 +160,7 @@ export const useChat = (
         if (activeConvId && userId) {
           await saveMessage(userMessage, activeConvId);
           
-          if (messages.length === 0) {
+           if (history.length === 0) {
             await generateTitle(content, activeConvId);
           }
         }
@@ -160,7 +174,7 @@ export const useChat = (
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
           body: JSON.stringify({
-            messages: [...messages, userMessage],
+             messages: [...history, userMessage],
             language,
             images: images || [],
             searchWeb: options?.searchWeb ?? false,
@@ -176,23 +190,15 @@ export const useChat = (
         });
 
         if (!response.ok) {
-          if (response.status === 429) {
-            toast({ title: "Rate limit exceeded", description: "Please wait a moment and try again.", variant: "destructive" });
-            setMessages((prev) => prev.slice(0, -1));
-            return;
-          }
-          if (response.status === 402) {
-            toast({ title: "Service limit reached", description: "Please contact support to continue.", variant: "destructive" });
-            setMessages((prev) => prev.slice(0, -1));
-            return;
-          }
-          throw new Error("Failed to get response");
+           const failure = await response.json().catch(() => ({}));
+           throw new Error(failure.error || failure.message || `AI request failed (${response.status})`);
         }
 
         if (!response.body) throw new Error("No response body");
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
+         let buffer = "";
         let assistantContent = "";
         let assistantMetadata: { confidence?: number; sources?: Source[]; thought?: string } = {};
 
@@ -202,8 +208,10 @@ export const useChat = (
           const { done, value } = await reader.read();
           if (done) break;
 
-          const chunk = decoder.decode(value, { stream: true });
-          const lines = chunk.split("\n");
+          if (sequence !== requestSequenceRef.current) { await reader.cancel(); return; }
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
 
           for (const line of lines) {
             if (line.startsWith("data: ")) {
@@ -212,6 +220,7 @@ export const useChat = (
 
               try {
                 const parsed = JSON.parse(data);
+                if (parsed.error) throw new Error(parsed.error);
                 const content = parsed.choices?.[0]?.delta?.content;
                 const metadata = parsed.metadata;
                 
@@ -232,11 +241,12 @@ export const useChat = (
                   };
                   return newMessages;
                 });
-              } catch (e) {}
+              } catch (e) { if (e instanceof SyntaxError) continue; throw e; }
             }
           }
         }
 
+        if (!assistantContent) throw new Error("The AI returned no answer. Please try again.");
         if (activeConvId && userId && assistantContent) {
           await saveMessage({ role: "assistant", content: assistantContent, ...assistantMetadata }, activeConvId);
         }
@@ -247,15 +257,19 @@ export const useChat = (
         if ((error as Error).name === 'AbortError') return;
         analytics.trackError('chat_send_failed', { error: String(error) });
         console.error("Chat error:", error);
-        toast({ title: "Error", description: "Failed to send message. Please try again.", variant: "destructive" });
-        setMessages((prev) => prev.slice(0, -1));
+        if (sequence === requestSequenceRef.current) {
+          toast({ title: "Couldn't get a response", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+          setMessages((prev) => prev.at(-1)?.role === "assistant" && !prev.at(-1)?.content ? prev.slice(0, -1) : prev);
+        }
       } finally {
-        setIsLoading(false);
-        setIsStreaming(false);
-        abortControllerRef.current = null;
+        if (sequence === requestSequenceRef.current) {
+          setIsLoading(false);
+          setIsStreaming(false);
+          abortControllerRef.current = null;
+        }
       }
     },
-    [messages, language, toast, conversationId, userId, options]
+    [isLoading, language, toast, conversationId, userId, options]
   );
 
   const clearMessages = useCallback(() => { setMessages([]); }, []);
@@ -266,7 +280,8 @@ export const useChat = (
     setMessages(messagesWithoutLast);
     const lastUserMessage = messagesWithoutLast[messagesWithoutLast.length - 1];
     if (lastUserMessage.role !== 'user') return;
-    await sendMessage(lastUserMessage.content, lastUserMessage.images);
+    const prior = messagesWithoutLast.slice(0, -1);
+    await sendMessage(lastUserMessage.content, lastUserMessage.images, undefined, prior);
   }, [messages, sendMessage]);
 
   const editMessage = useCallback(async (index: number, newContent: string) => {
@@ -274,7 +289,7 @@ export const useChat = (
     if (messages[index].role !== 'user') return;
     const messagesUpToEdit = messages.slice(0, index);
     setMessages(messagesUpToEdit);
-    await sendMessage(newContent, messages[index].images);
+    await sendMessage(newContent, messages[index].images, undefined, messagesUpToEdit);
   }, [messages, sendMessage]);
 
   return { messages, isLoading, isStreaming, sendMessage, clearMessages, regenerateLastMessage, editMessage, stopGeneration };
