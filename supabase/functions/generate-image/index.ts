@@ -53,16 +53,28 @@ serve(async (req) => {
     const pollinationsUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&model=flux&nologo=true&seed=${seed}`;
 
     console.log("Fetching from Pollinations.ai...");
-    const imageResponse = await fetch(pollinationsUrl);
+    let imageResponse: Response | undefined;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      imageResponse = await fetch(pollinationsUrl);
+      if (imageResponse.ok || (imageResponse.status !== 429 && imageResponse.status < 500)) break;
+      if (attempt < 2) {
+        const retryAfter = Number(imageResponse.headers.get("retry-after"));
+        const delay = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, 5000) : 800 * (2 ** attempt);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    }
 
-    if (!imageResponse.ok) {
-      const failure = await imageResponse.text();
+    if (!imageResponse?.ok) {
+      const failure = await imageResponse?.text() || "";
       let message = `Image service error (${imageResponse.status})`;
       try {
         const parsed = JSON.parse(failure);
         message = parsed.message || parsed.error || message;
       } catch { /* upstream did not return JSON */ }
-      throw new Error(message);
+      return new Response(JSON.stringify({ success: false, error: message }), {
+        status: imageResponse.status === 429 ? 429 : 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const imageBlob = await imageResponse.arrayBuffer();
