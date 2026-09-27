@@ -48,13 +48,21 @@ serve(async (req) => {
     const width = 1024;
     const height = 1024;
     const encodedPrompt = encodeURIComponent(enhancedPrompt);
-    const pollinationsUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&model=flux&nologo=true&seed=${Date.now()}`;
+    // Pollinations accepts signed 32-bit seeds; timestamps exceed that limit.
+    const seed = Math.floor(Math.random() * 2147483647);
+    const pollinationsUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&model=flux&nologo=true&seed=${seed}`;
 
     console.log("Fetching from Pollinations.ai...");
     const imageResponse = await fetch(pollinationsUrl);
 
     if (!imageResponse.ok) {
-      throw new Error(`Pollinations.ai error: ${imageResponse.status}`);
+      const failure = await imageResponse.text();
+      let message = `Image service error (${imageResponse.status})`;
+      try {
+        const parsed = JSON.parse(failure);
+        message = parsed.message || parsed.error || message;
+      } catch { /* upstream did not return JSON */ }
+      throw new Error(message);
     }
 
     const imageBlob = await imageResponse.arrayBuffer();
