@@ -139,7 +139,7 @@ export const useChat = (
 
   // Accept optional overrideConversationId to fix race condition
   const sendMessage = useCallback(
-    async (content: string, images?: string[], overrideConversationId?: string, historyOverride?: Message[]) => {
+    async (content: string, images?: string[], overrideConversationId?: string, historyOverride?: Message[], optionsOverride?: ChatOptions) => {
       const activeConvId = overrideConversationId || conversationId;
        if (overrideConversationId) activeConversationRef.current = overrideConversationId;
        const sequence = requestSequenceRef.current;
@@ -177,13 +177,13 @@ export const useChat = (
              messages: [...history, userMessage],
             language,
             images: images || [],
-            searchWeb: options?.searchWeb ?? false,
+            searchWeb: optionsOverride?.searchWeb ?? options?.searchWeb ?? false,
             userMemory: "",
-            model: options?.model || "gemini-flash",
-            tone: options?.tone || "default",
-            thinkMode: options?.thinkMode ?? false,
-            deepResearch: options?.deepResearch ?? false,
-            customSystemPrompt: options?.customSystemPrompt || "",
+            model: optionsOverride?.model || options?.model || "matrix",
+            tone: optionsOverride?.tone || options?.tone || "default",
+            thinkMode: optionsOverride?.thinkMode ?? options?.thinkMode ?? false,
+            deepResearch: optionsOverride?.deepResearch ?? options?.deepResearch ?? false,
+            customSystemPrompt: optionsOverride?.customSystemPrompt || options?.customSystemPrompt || "",
             learnUserData: true,
           }),
           signal: abortControllerRef.current.signal,
@@ -259,7 +259,10 @@ export const useChat = (
         console.error("Chat error:", error);
         if (sequence === requestSequenceRef.current) {
           toast({ title: "Couldn't get a response", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
-          setMessages((prev) => prev.at(-1)?.role === "assistant" && !prev.at(-1)?.content ? prev.slice(0, -1) : prev);
+          setMessages((prev) => {
+            const last = prev[prev.length - 1];
+            return last?.role === "assistant" && !last.content ? prev.slice(0, -1) : prev;
+          });
         }
       } finally {
         if (sequence === requestSequenceRef.current) {
