@@ -107,7 +107,7 @@ export const useImageGeneration = () => {
       setGeneratedImage(image);
       
       toast({
-        title: isSticker ? "Sticker created! 🎨" : "Image generated! 🎨",
+        title: isSticker ? "Sticker created" : "Image created",
         description: "Your creation is ready",
       });
 

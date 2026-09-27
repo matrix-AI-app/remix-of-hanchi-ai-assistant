@@ -17,7 +17,7 @@ import { AIModelSelector } from "@/components/AIModelSelector";
 import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
 import { PromptQuickAccess } from "@/components/PromptQuickAccess";
-import { Menu, ImagePlus, Lightbulb, FileText, Code, Square, Columns, Plus, Download, Trash2, Share2, Edit3, Globe2, Clapperboard, ArrowUpRight, RefreshCw } from "lucide-react";
+import { Menu, ImagePlus, Lightbulb, Code, Square, Columns, Plus, Download, Trash2, Share2, Edit3, Globe2, Clapperboard, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -206,7 +206,14 @@ export default function Index() {
       }
     }
 
-    await sendMessage(content, images, convId);
+    await sendMessage(content, images, convId, undefined, {
+      model: selectedModel,
+      tone: selectedTone,
+      thinkMode: addons?.thinking ?? activeAddons.thinking ?? false,
+      searchWeb: addons?.search ?? activeAddons.search ?? false,
+      deepResearch: addons?.deepResearch ?? activeAddons.deepResearch ?? false,
+      customSystemPrompt: activeCustomGPT?.systemPrompt || "",
+    });
   };
 
   const handleOpenCanvas = useCallback(() => {

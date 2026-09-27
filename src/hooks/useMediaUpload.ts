@@ -10,8 +10,6 @@ export interface MediaFile {
   mediaType: 'image' | 'audio' | 'video' | 'document';
 }
 
-const MEDIA_TYPES: Record<string, 'image' | 'audio' | 'video' | 'document'> = {};
-
 const getMediaType = (mimeType: string): MediaFile['mediaType'] => {
   if (mimeType.startsWith('image/')) return 'image';
   if (mimeType.startsWith('audio/') || mimeType === 'application/ogg') return 'audio';
@@ -86,9 +84,8 @@ export const useMediaUpload = () => {
 
       setMediaFiles(prev => [...prev, mediaFile]);
 
-      const icons: Record<string, string> = { image: '🖼️', audio: '🎵', video: '🎬', document: '📄' };
       toast({
-        title: `${icons[mediaType]} ${mediaType.charAt(0).toUpperCase() + mediaType.slice(1)} attached`,
+        title: `${mediaType.charAt(0).toUpperCase() + mediaType.slice(1)} attached`,
         description: file.name,
       });
 
