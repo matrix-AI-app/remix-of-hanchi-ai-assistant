@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { analytics } from "@/utils/analytics";
+import { RefreshCw } from "lucide-react";
 
 interface Props {
   children: ReactNode;
@@ -27,11 +28,15 @@ export class ErrorBoundary extends Component<Props, State> {
       stack: error.stack,
       componentStack: errorInfo.componentStack,
     });
+    if (/dynamically imported module|loading chunk|importing a module script/i.test(error.message) && !sessionStorage.getItem("matrix_chunk_reload")) {
+      sessionStorage.setItem("matrix_chunk_reload", "1");
+      window.location.reload();
+    }
   }
 
   private handleReset = () => {
-    this.setState({ hasError: false, error: null });
-    window.location.href = '/';
+    sessionStorage.removeItem("matrix_chunk_reload");
+    window.location.reload();
   };
 
   public render() {
@@ -39,10 +44,10 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-screen bg-background flex items-center justify-center p-4">
           <div className="max-w-md w-full text-center space-y-4">
-            <div className="text-6xl mb-4">😕</div>
-            <h1 className="text-2xl font-bold text-foreground">Something Went Wrong</h1>
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-primary text-primary-foreground font-semibold">M</div>
+            <h1 className="text-2xl font-bold text-foreground">Matrix AI needs a refresh</h1>
             <p className="text-muted-foreground">
-              Hanchi encountered an error. Don't worry, your data is safe.
+              The page couldn’t load. Reload to get the latest version.
             </p>
             {this.state.error && (
               <details className="text-left text-xs bg-muted p-4 rounded-lg">
@@ -53,7 +58,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </details>
             )}
             <Button onClick={this.handleReset} className="mt-4">
-              Return to Home
+              <RefreshCw size={16} className="mr-2" /> Reload &amp; Update
             </Button>
           </div>
         </div>
