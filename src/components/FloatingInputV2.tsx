@@ -218,7 +218,7 @@ export const FloatingInputV2 = ({
     { id: "study" as keyof ActiveAddons, icon: <BookOpen size={18} />, label: "Study Mode", desc: "Learn with quizzes" },
   ];
 
-  const activeLabel = mode === 'image' ? 'Image' : Object.entries(activeAddons).filter(([, enabled]) => enabled && enabled !== activeAddons.jailbreak).map(([key]) => key === 'search' ? 'Search' : key === 'deepResearch' ? 'Research' : key === 'thinking' ? 'Think' : 'Study').join(' · ');
+  const activeLabel = [mode === 'image' ? 'Image' : '', ...Object.entries(activeAddons).filter(([key, enabled]) => key !== 'jailbreak' && enabled).map(([key]) => key === 'search' ? 'Search' : key === 'deepResearch' ? 'Research' : key === 'thinking' ? 'Think' : 'Study')].filter(Boolean).join(' · ');
 
   if (isLongRecording) {
     return (
