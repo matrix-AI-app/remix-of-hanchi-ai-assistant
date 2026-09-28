@@ -1,26 +1,41 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ComponentType } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 
-// Lazy-loaded pages for performance
-const Settings = lazy(() => import("./pages/Settings"));
-const Profile = lazy(() => import("./pages/Profile"));
-const Prompts = lazy(() => import("./pages/Prompts"));
-const Help = lazy(() => import("./pages/Help"));
-const Discover = lazy(() => import("./pages/Discover"));
-const CustomGPT = lazy(() => import("./pages/CustomGPT"));
-const Projects = lazy(() => import("./pages/Projects"));
-const Apps = lazy(() => import("./pages/Apps"));
-const StoryStudio = lazy(() => import("./pages/StoryStudio"));
-const Gallery = lazy(() => import("./pages/Gallery"));
-const WhatsNew = lazy(() => import("./pages/WhatsNew"));
-const StickerStudio = lazy(() => import("./pages/StickerStudio"));
-const SharedChat = lazy(() => import("./pages/SharedChat"));
-const Collections = lazy(() => import("./pages/Collections"));
-const Admin = lazy(() => import("./pages/Admin"));
+const lazyWithRecovery = (loader: () => Promise<{ default: ComponentType }>) => lazy(async () => {
+  try {
+    const page = await loader();
+    sessionStorage.removeItem("matrix_chunk_reload");
+    return page;
+  } catch (error) {
+    const message = String(error);
+    if (/dynamically imported module|loading chunk|importing a module script/i.test(message) && !sessionStorage.getItem("matrix_chunk_reload")) {
+      sessionStorage.setItem("matrix_chunk_reload", "1");
+      window.location.reload();
+      return new Promise<{ default: ComponentType }>(() => {});
+    }
+    throw error;
+  }
+});
+
+const Settings = lazyWithRecovery(() => import("./pages/Settings"));
+const Profile = lazyWithRecovery(() => import("./pages/Profile"));
+const Prompts = lazyWithRecovery(() => import("./pages/Prompts"));
+const Help = lazyWithRecovery(() => import("./pages/Help"));
+const Discover = lazyWithRecovery(() => import("./pages/Discover"));
+const CustomGPT = lazyWithRecovery(() => import("./pages/CustomGPT"));
+const Projects = lazyWithRecovery(() => import("./pages/Projects"));
+const Apps = lazyWithRecovery(() => import("./pages/Apps"));
+const StoryStudio = lazyWithRecovery(() => import("./pages/StoryStudio"));
+const Gallery = lazyWithRecovery(() => import("./pages/Gallery"));
+const WhatsNew = lazyWithRecovery(() => import("./pages/WhatsNew"));
+const StickerStudio = lazyWithRecovery(() => import("./pages/StickerStudio"));
+const SharedChat = lazyWithRecovery(() => import("./pages/SharedChat"));
+const Collections = lazyWithRecovery(() => import("./pages/Collections"));
+const Admin = lazyWithRecovery(() => import("./pages/Admin"));
 
 const pageVariants = {
   initial: { opacity: 0 },
