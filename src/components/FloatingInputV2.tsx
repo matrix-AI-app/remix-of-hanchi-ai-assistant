@@ -5,7 +5,6 @@ import { useVoiceRecording } from "@/hooks/useVoiceRecording";
 import { useMediaUpload, MediaFile } from "@/hooks/useMediaUpload";
 import { MediaPreviewChips } from "./MediaPreviewChips";
 import { ActiveAddons } from "./EnhancedPlusMenu";
-import { AddonChips } from "./AddonChips";
 import { VoiceWaveform } from "./VoiceWaveform";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -75,7 +74,7 @@ export const FloatingInputV2 = ({
     );
     setInput("");
     clearMedia();
-    if (textareaRef.current) textareaRef.current.style.height = "44px";
+    if (textareaRef.current) textareaRef.current.style.height = "40px";
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -176,7 +175,7 @@ export const FloatingInputV2 = ({
 
   const adjustTextareaHeight = () => {
     if (textareaRef.current) {
-      textareaRef.current.style.height = "44px";
+      textareaRef.current.style.height = "40px";
       textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 140) + "px";
     }
   };
@@ -219,6 +218,8 @@ export const FloatingInputV2 = ({
     { id: "study" as keyof ActiveAddons, icon: <BookOpen size={18} />, label: "Study Mode", desc: "Learn with quizzes" },
   ];
 
+  const activeLabel = mode === 'image' ? 'Image' : Object.entries(activeAddons).filter(([, enabled]) => enabled && enabled !== activeAddons.jailbreak).map(([key]) => key === 'search' ? 'Search' : key === 'deepResearch' ? 'Research' : key === 'thinking' ? 'Think' : 'Study').join(' · ');
+
   if (isLongRecording) {
     return (
       <div className="w-full">
@@ -247,24 +248,16 @@ export const FloatingInputV2 = ({
   }
 
   return (
-    <div className="w-full space-y-1.5">
-      <div className="flex gap-1.5 overflow-x-auto scrollbar-none pb-1" role="group" aria-label="Chat modes">
-        <Button variant={activeAddons.search ? 'secondary' : 'ghost'} size="sm" onClick={() => handleToggleAddon('search')} className="h-8 rounded-full shrink-0 text-xs gap-1.5"><Globe2 size={14} /> Search</Button>
-        <Button variant={activeAddons.deepResearch ? 'secondary' : 'ghost'} size="sm" onClick={() => handleToggleAddon('deepResearch')} className="h-8 rounded-full shrink-0 text-xs gap-1.5"><Brain size={14} /> Research</Button>
-        <Button variant={mode === 'image' ? 'secondary' : 'ghost'} size="sm" onClick={() => setMode(mode === 'image' ? 'chat' : 'image')} className="h-8 rounded-full shrink-0 text-xs gap-1.5"><ImagePlus size={14} /> Image</Button>
-        <Button variant={mode === 'video' ? 'secondary' : 'ghost'} size="sm" onClick={() => setMode(mode === 'video' ? 'chat' : 'video')} className="h-8 rounded-full shrink-0 text-xs gap-1.5"><Clapperboard size={14} /> Video</Button>
-      </div>
-      <AddonChips activeAddons={activeAddons} onRemove={handleRemoveAddon} />
-
+    <div className="w-full">
       <div className={cn(
-        "relative bg-card rounded-[24px] border shadow-sm transition-all duration-150",
-        hasContent ? "border-border" : "border-border/50"
+        "relative bg-card rounded-lg border shadow-sm transition-all duration-200 focus-within:border-primary/40 focus-within:shadow-glow",
+        hasContent ? "border-border" : "border-border/60"
       )}>
         <MediaPreviewChips files={mediaFiles} onRemove={removeMedia} />
-
-        <div className="flex items-end gap-1 px-1.5 py-1">
+        <div className="flex items-center gap-1 px-1.5 py-1.5">
           <Button variant="ghost" size="icon"
-            className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground active:scale-95 flex-shrink-0"
+            aria-label="Open tools and attachments" title="Tools and attachments"
+            className="h-10 w-10 rounded-md text-muted-foreground hover:text-foreground active:scale-95 flex-shrink-0"
             onClick={() => setShowPlusMenu(true)}
             disabled={disabled}>
             <Plus size={18} />
@@ -274,21 +267,22 @@ export const FloatingInputV2 = ({
             type="file" ref={fileInputRef} onChange={handleFileChange} accept={ACCEPT_STRING} className="hidden" multiple 
           />
 
-          <div className="flex-1 relative">
+          <div className="flex-1 min-w-0 relative flex items-center">
             <textarea ref={textareaRef} value={input}
               onChange={(e) => { setInput(e.target.value); adjustTextareaHeight(); }}
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}
               placeholder={isTranscribing ? "Transcribing..." : isRecording ? "Listening..." : mode === 'image' ? "Describe an image..." : mode === 'video' ? "Describe a short clip..." : placeholder}
               disabled={disabled}
-              className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-2 px-1 text-foreground placeholder-muted-foreground text-[15px] leading-relaxed max-h-[140px] scrollbar-thin"
-              rows={1} style={{ minHeight: '40px' }} />
+              aria-label="Message Matrix AI"
+              className="block w-full h-10 min-h-10 bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-[9px] px-1 text-foreground placeholder:text-muted-foreground text-[15px] leading-[22px] max-h-[140px] scrollbar-thin"
+              rows={1} />
           </div>
-          
-          <div className="flex items-center gap-0.5 pb-0.5">
+          <div className="flex items-center gap-0.5 shrink-0">
             {!hasContent && (
               <Button variant="ghost" size="icon"
-                className={cn("h-9 w-9 rounded-full flex-shrink-0 transition-colors",
+                aria-label={isRecording ? 'Stop recording' : 'Record voice'}
+                className={cn("h-10 w-10 rounded-md flex-shrink-0 transition-colors",
                   isRecording ? 'text-destructive bg-destructive/10' : 'text-muted-foreground hover:text-foreground'
                 )}
                 onClick={handleVoiceClick}
@@ -303,17 +297,18 @@ export const FloatingInputV2 = ({
             )}
             {hasContent && (
               <Button onClick={handleSubmit} disabled={disabled} size="icon"
-                className="h-9 w-9 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 flex-shrink-0">
+                aria-label="Send message" className="h-10 w-10 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 flex-shrink-0">
                 {disabled ? <Loader2 size={16} className="animate-spin" /> : <ArrowUp size={16} />}
               </Button>
             )}
           </div>
         </div>
+        {activeLabel && <div className="px-3 pb-2 flex items-center gap-2"><span className="text-[11px] font-medium text-primary bg-primary/10 rounded-sm px-2 py-1">{activeLabel}</span><Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground" aria-label="Clear active tools" onClick={() => { setMode('chat'); setActiveAddons({}); }}><X size={13} /></Button></div>}
       </div>
 
       {/* Plus Menu Sheet */}
       <Sheet open={showPlusMenu} onOpenChange={setShowPlusMenu}>
-        <SheetContent side="bottom" className="rounded-t-2xl px-0 pb-8 pt-2 max-h-[60vh]">
+         <SheetContent side="bottom" className="rounded-t-lg px-0 pb-8 pt-2 max-h-[75dvh] overflow-y-auto">
           <div className="flex justify-center mb-3">
             <div className="w-8 h-1 bg-muted-foreground/20 rounded-full" />
           </div>
@@ -335,7 +330,14 @@ export const FloatingInputV2 = ({
 
           <div className="border-t border-border mx-4" />
 
-          <div className="px-4 pt-3">
+           <div className="px-4 pt-3 border-b border-border pb-3">
+             <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2">Create</p>
+             <div className="grid grid-cols-2 gap-2">
+               <Button variant={mode === 'image' ? 'secondary' : 'outline'} onClick={() => { setMode(mode === 'image' ? 'chat' : 'image'); setShowPlusMenu(false); }} className="justify-start gap-2"><ImagePlus size={17} /> Image creator</Button>
+               <Button variant="outline" onClick={() => { setShowPlusMenu(false); onVideoCreate?.(input.trim()); }} className="justify-start gap-2"><Clapperboard size={17} /> Video studio</Button>
+             </div>
+           </div>
+           <div className="px-4 pt-3">
             <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2">Add-ons</p>
             <div className="space-y-0.5">
               {addons.map((item) => {
