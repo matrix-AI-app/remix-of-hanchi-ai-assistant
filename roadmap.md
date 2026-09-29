@@ -3,9 +3,9 @@
 - [x] Chat flow/input polish with quick modes
 - [x] Free image generation reliability fixes
 - [ ] Real video generation — blocked: no reliable free generation endpoint is connected
-- [ ] Refresh-safe Settings and page loading, rebrand error state
-- [ ] New fonts, illustrated chat start, aligned composer without floating controls
-- [ ] Video & Motion Studio front end with honest motion preview and storyboard flow
-- [ ] Verify Settings and chat/video studio at mobile and desktop sizes
+- [x] Refresh-safe Settings and page loading, rebrand error state
+- [x] New fonts, illustrated chat start, aligned composer without floating controls
+- [x] Video & Motion Studio front end with honest motion preview and storyboard flow
+- [x] Verify Settings and chat/video studio at mobile and desktop sizes
 - [x] Web search, deep research, and existing plugin access
 - [x] Verify build and signed-in first-message flow
