@@ -32,7 +32,7 @@ if (container) {
   const root = createRoot(container);
   root.render(
     <ErrorBoundary>
-      <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange={false}>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange={false}>
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
             <Toaster />
