@@ -4,3 +4,5 @@
 - Search is performed server-side and cited results are explicitly labeled as search leads, because a search title does not verify page contents.
 - Keep the video studio as a client-side camera-motion preview and storyboard composer until a real video provider is connected, because a simulated preview must never be presented as generated footage.
 - Recover stale lazy-loaded pages with one session-scoped reload, because deployment chunk hashes can change while a tab is open.
+- Keep the app in an OLED-dark, Pixel-native visual system with semantic tokens, because the primary experience is a mobile chat product and light cards break immersion.
+- Treat generated long-form answers as editable document artifacts and process uploaded text/PDF/DOCX through the existing media function, because users need usable outputs rather than chat-only text.

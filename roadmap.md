@@ -9,3 +9,6 @@
 - [x] Verify Settings and chat/video studio at mobile and desktop sizes
 - [x] Web search, deep research, and existing plugin access
 - [x] Verify build and signed-in first-message flow
+- [ ] OLED dark luxury visual system with Pixel-native typography, redesigned drawer, composer, and animated artifact surfaces
+- [ ] Claude-style document artifacts with Markdown, text, and PDF download actions
+- [ ] Uploaded document reading path for TXT, Markdown, PDF, and DOCX

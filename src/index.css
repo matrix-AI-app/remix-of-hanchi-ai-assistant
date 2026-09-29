@@ -3,48 +3,48 @@
 @tailwind utilities;
 
 /* =====================================================
-   MATRIX AI - Android Material Design 3 System
+   MATRIX AI - OLED Dark Luxury / Pixel Native System
    ===================================================== */
 
 @layer base {
   :root {
-    --background: 40 22% 97%;
-    --foreground: 220 18% 17%;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 94%;
     
-    --primary: 16 58% 42%;
-    --primary-foreground: 40 30% 99%;
-    --primary-glow: 29 76% 54%;
+    --primary: 210 100% 68%;
+    --primary-foreground: 222 35% 8%;
+    --primary-glow: 187 100% 72%;
     
-    --secondary: 42 22% 92%;
-    --secondary-foreground: 220 18% 17%;
+    --secondary: 222 17% 10%;
+    --secondary-foreground: 0 0% 94%;
     
-    --muted: 37 18% 91%;
-    --muted-foreground: 220 8% 42%;
+    --muted: 222 14% 13%;
+    --muted-foreground: 216 10% 63%;
     
-    --accent: 33 32% 88%;
-    --accent-foreground: 220 18% 17%;
+    --accent: 215 18% 17%;
+    --accent-foreground: 0 0% 96%;
     
-    --card: 40 30% 99%;
-    --card-foreground: 220 18% 17%;
+    --card: 222 18% 7%;
+    --card-foreground: 0 0% 94%;
     
-    --popover: 40 30% 99%;
-    --popover-foreground: 220 18% 17%;
+    --popover: 222 18% 9%;
+    --popover-foreground: 0 0% 94%;
     
-    --border: 35 17% 83%;
-    --input: 35 17% 83%;
-    --ring: 16 58% 42%;
+    --border: 220 14% 19%;
+    --input: 220 14% 19%;
+    --ring: 210 100% 68%;
     
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     
-    --sidebar-background: 38 20% 94%;
-    --sidebar-foreground: 220 15% 25%;
-    --sidebar-primary: 16 58% 42%;
-    --sidebar-primary-foreground: 40 30% 99%;
-    --sidebar-accent: 33 32% 88%;
-    --sidebar-accent-foreground: 220 18% 17%;
-    --sidebar-border: 35 17% 83%;
-    --sidebar-ring: 16 58% 42%;
+    --sidebar-background: 222 18% 5%;
+    --sidebar-foreground: 216 10% 78%;
+    --sidebar-primary: 210 100% 68%;
+    --sidebar-primary-foreground: 222 35% 8%;
+    --sidebar-accent: 215 18% 14%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 220 14% 16%;
+    --sidebar-ring: 210 100% 68%;
     
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
@@ -52,71 +52,71 @@
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
     
-    --radius: 0.5rem;
+    --radius: 0.875rem;
     
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-glow)) 100%);
     --gradient-secondary: linear-gradient(135deg, hsl(var(--secondary)) 0%, hsl(var(--card)) 100%);
     --gradient-hero: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--secondary)) 100%);
     --gradient-sphere: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-glow)) 100%);
     
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.1);
-    --shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.12);
-    --shadow-glow: 0 0 0 1px hsl(var(--primary) / .12), 0 10px 35px hsl(var(--primary) / .12);
+    --shadow-sm: 0 1px 2px hsl(0 0% 0% / .5);
+    --shadow-md: 0 8px 24px hsl(0 0% 0% / .35);
+    --shadow-lg: 0 18px 48px hsl(0 0% 0% / .45);
+    --shadow-xl: 0 24px 72px hsl(0 0% 0% / .55);
+    --shadow-glow: 0 0 0 1px hsl(var(--primary) / .16), 0 12px 42px hsl(var(--primary) / .14);
     --studio-jade: 158 34% 34%;
     --shadow-sphere: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
   .dark {
-    --background: 20 10% 10%;
-    --foreground: 38 22% 92%;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 94%;
     
-    --primary: 22 66% 65%;
-    --primary-foreground: 20 12% 10%;
-    --primary-glow: 32 72% 69%;
+    --primary: 210 100% 68%;
+    --primary-foreground: 222 35% 8%;
+    --primary-glow: 187 100% 72%;
     
-    --secondary: 22 8% 17%;
-    --secondary-foreground: 38 22% 92%;
+    --secondary: 222 17% 10%;
+    --secondary-foreground: 0 0% 94%;
     
-    --muted: 22 7% 20%;
-    --muted-foreground: 35 11% 67%;
+    --muted: 222 14% 13%;
+    --muted-foreground: 216 10% 63%;
     
-    --accent: 22 11% 24%;
-    --accent-foreground: 38 22% 92%;
+    --accent: 215 18% 17%;
+    --accent-foreground: 0 0% 96%;
     
-    --card: 22 8% 15%;
-    --card-foreground: 38 22% 92%;
+    --card: 222 18% 7%;
+    --card-foreground: 0 0% 94%;
     
-    --popover: 22 8% 15%;
-    --popover-foreground: 38 22% 92%;
+    --popover: 222 18% 9%;
+    --popover-foreground: 0 0% 94%;
     
-    --border: 25 9% 27%;
-    --input: 25 9% 27%;
-    --ring: 22 66% 65%;
+    --border: 220 14% 19%;
+    --input: 220 14% 19%;
+    --ring: 210 100% 68%;
     
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     
-    --sidebar-background: 22 9% 13%;
-    --sidebar-foreground: 38 15% 78%;
-    --sidebar-primary: 22 66% 65%;
-    --sidebar-primary-foreground: 20 12% 10%;
-    --sidebar-accent: 22 11% 24%;
-    --sidebar-accent-foreground: 38 22% 92%;
-    --sidebar-border: 25 9% 27%;
-    --sidebar-ring: 22 66% 65%;
+    --sidebar-background: 222 18% 5%;
+    --sidebar-foreground: 216 10% 78%;
+    --sidebar-primary: 210 100% 68%;
+    --sidebar-primary-foreground: 222 35% 8%;
+    --sidebar-accent: 215 18% 14%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 220 14% 16%;
+    --sidebar-ring: 210 100% 68%;
     
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.6);
     --shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.7);
-    --studio-jade: 160 39% 68%;
+    --studio-jade: 187 100% 72%;
   }
 }
 
 /* =====================================================
-   BASE STYLES - Roboto / Material Design
+   BASE STYLES - Roboto Flex / Pixel Native
    ===================================================== */
 
 @layer base {
@@ -125,7 +125,7 @@
   }
   
   html {
-    font-size: 16px;
+    font-size: 18px;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -133,13 +133,13 @@
   
   body {
     @apply bg-background text-foreground;
-    font-family: 'Outfit', system-ui, sans-serif;
-    line-height: 1.5;
+    font-family: 'Roboto Flex', 'Roboto', system-ui, sans-serif;
+    line-height: 1.55;
   }
   
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    font-weight: 600;
+    font-family: 'Roboto Flex', 'Roboto', system-ui, sans-serif;
+    font-weight: 650;
     letter-spacing: 0;
     line-height: 1.3;
   }
@@ -217,12 +217,12 @@
 }
 
 /* =====================================================
-   MATERIAL COMPONENT STYLES
+   OLED COMPONENT STYLES
    ===================================================== */
 
 @layer components {
   .card-premium {
-    @apply bg-card rounded-2xl border border-border;
+    @apply bg-card rounded-2xl border border-border/80;
     @apply transition-all duration-200;
   }
   
@@ -231,12 +231,12 @@
   }
   
   .card-feature {
-    @apply bg-card rounded-2xl border border-border p-5;
+    @apply bg-card rounded-2xl border border-border/80 p-5;
   }
   
   .btn-premium {
     @apply bg-primary text-primary-foreground;
-    @apply px-6 py-3 rounded-full font-medium text-sm;
+    @apply px-6 py-3 rounded-full font-semibold text-base;
     @apply transition-all duration-200;
   }
   
@@ -246,7 +246,7 @@
   
   .btn-ghost {
     @apply bg-transparent text-foreground;
-    @apply px-4 py-2.5 rounded-xl font-medium text-sm;
+    @apply px-4 py-2.5 rounded-xl font-medium text-base;
     @apply transition-all duration-200;
   }
   
@@ -260,7 +260,7 @@
     @apply text-foreground placeholder:text-muted-foreground;
     @apply focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-foreground/30;
     @apply transition-all duration-200;
-    font-family: 'Outfit', system-ui, sans-serif;
+    font-family: 'Roboto Flex', 'Roboto', system-ui, sans-serif;
   }
 
   .badge-premium {
@@ -269,7 +269,7 @@
   }
   
   .nav-link {
-    @apply flex items-center gap-3 px-4 py-3 rounded-2xl;
+    @apply flex items-center gap-3 px-4 py-3 rounded-2xl text-base;
     @apply text-muted-foreground;
     @apply transition-all duration-200;
   }
@@ -285,7 +285,7 @@
   /* Message Bubbles - Material style */
   .message-user {
     @apply bg-muted text-foreground;
-    @apply rounded-3xl px-4 py-2.5;
+    @apply rounded-3xl px-5 py-3;
   }
   
   .message-assistant {
@@ -302,7 +302,7 @@
   }
   
   .logo-icon {
-    @apply w-8 h-8 rounded-full;
+    @apply w-9 h-9 rounded-xl;
     @apply bg-primary;
     @apply flex items-center justify-center;
   }
@@ -462,21 +462,21 @@ code[class*="language-"] {
    ===================================================== */
 
 .text-display {
-  font-size: 2.25rem;
-  font-weight: 500;
+  font-size: 3rem;
+  font-weight: 650;
   letter-spacing: 0;
   line-height: 1.15;
 }
 
 .text-title {
-  font-size: 1.75rem;
-  font-weight: 500;
+  font-size: 2.25rem;
+  font-weight: 650;
   letter-spacing: 0;
   line-height: 1.25;
 }
 
 .text-overline {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.3;
   font-weight: 500;
   text-transform: uppercase;
