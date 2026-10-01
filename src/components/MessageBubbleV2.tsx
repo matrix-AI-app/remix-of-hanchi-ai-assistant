@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { DocumentArtifact, isDocumentLike } from "./DocumentArtifact";
 
 interface Source {
   title: string;
@@ -142,8 +143,8 @@ export const MessageBubbleV2 = ({
                   </div>
                 )}
 
-                <div className="text-[15px] leading-relaxed text-foreground">
-                  <MarkdownMessage content={content} />
+                <div className="text-[1rem] leading-7 text-foreground">
+                  {isDocumentLike(content) ? <DocumentArtifact content={content} /> : <MarkdownMessage content={content} />}
                 </div>
 
                 {/* Actions */}
@@ -219,7 +220,7 @@ export const MessageBubbleV2 = ({
                 </div>
               ) : (
                 <div className="bg-muted rounded-2xl px-3.5 py-2.5 text-[15px] leading-relaxed text-foreground">
-                  <p className="whitespace-pre-wrap">{content}</p>
+                  <p className="whitespace-pre-wrap text-[1rem] leading-7">{content}</p>
                 </div>
               )}
               

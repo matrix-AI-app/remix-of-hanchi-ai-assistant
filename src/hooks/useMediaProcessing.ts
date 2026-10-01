@@ -7,7 +7,7 @@ export const useMediaProcessing = () => {
   const { toast } = useToast();
 
   const processMedia = async (
-    type: 'transcribe' | 'ocr' | 'image-analyze' | 'video-analyze' | 'summarize' | 'auto-tag' | 'smart-search',
+    type: 'transcribe' | 'ocr' | 'image-analyze' | 'video-analyze' | 'document-extract' | 'summarize' | 'auto-tag' | 'smart-search',
     data: string | { query: string; messages: string },
     mimeType?: string,
     fileName?: string
@@ -50,6 +50,9 @@ export const useMediaProcessing = () => {
   const analyzeVideo = (frameBase64: string, mimeType?: string) =>
     processMedia('video-analyze', frameBase64, mimeType);
 
+  const extractDocument = (base64: string, mimeType?: string, fileName?: string) =>
+    processMedia('document-extract', base64, mimeType, fileName);
+
   const summarizeConversation = (conversationText: string) =>
     processMedia('summarize', conversationText);
 
@@ -65,6 +68,7 @@ export const useMediaProcessing = () => {
     ocrImage,
     analyzeImage,
     analyzeVideo,
+    extractDocument,
     summarizeConversation,
     autoTagConversation,
     smartSearch,

@@ -64,7 +64,7 @@ export default function Index() {
   const { toast } = useToast();
   
   const { isGenerating: isGeneratingImage, generateImage } = useImageGeneration();
-  const { isProcessing: isMediaProcessing, transcribeAudio, analyzeVideo } = useMediaProcessing();
+  const { isProcessing: isMediaProcessing, transcribeAudio, analyzeVideo, extractDocument } = useMediaProcessing();
 
   const { conversations, isLoading: loadingHistory, createConversation, deleteConversation, pinConversation } = 
     useConversationHistory(user?.id || null);
@@ -203,6 +203,12 @@ export default function Index() {
            const result = await analyzeVideo(mf.preview?.split(',')[1] || mf.base64, mf.preview ? 'image/jpeg' : mf.type);
           if (result?.text) {
             mediaContextParts.push(`[Video analysis of "${mf.name}"]: ${result.text}`);
+          }
+        } else if (mf.mediaType === 'document') {
+          toast({ title: "Reading document...", description: mf.name });
+          const result = await extractDocument(mf.base64, mf.type, mf.name);
+          if (result?.text) {
+            mediaContextParts.push(`[Document "${mf.name}"]:\n${result.text}`);
           }
         }
       }
