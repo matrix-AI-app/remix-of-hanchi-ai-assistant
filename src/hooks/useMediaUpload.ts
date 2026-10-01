@@ -27,10 +27,10 @@ const ACCEPTED_TYPES = [
   'video/mp4', 'video/webm', 'video/ogg', 'video/avi', 'video/quicktime', 'video/x-matroska',
   'video/x-msvideo', 'video/3gpp', 'video/x-flv', 'video/mpeg',
   // Documents
-  'application/pdf', 'text/plain', 'application/json',
+  'application/pdf', 'text/plain', 'text/markdown', 'application/json', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
 
-const ACCEPT_STRING = 'image/*,audio/*,video/*,.pdf,.txt,.json,.opus,.ogg,.mp3,.wav,.m4a,.mp4,.webm,.avi,.mov,.mkv,.flv,.3gp,.flac,.aac';
+const ACCEPT_STRING = 'image/*,audio/*,video/*,.pdf,.txt,.md,.markdown,.json,.docx,.opus,.ogg,.mp3,.wav,.m4a,.mp4,.webm,.avi,.mov,.mkv,.flv,.3gp,.flac,.aac';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB for media
 
