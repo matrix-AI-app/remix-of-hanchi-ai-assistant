@@ -18,11 +18,7 @@ import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
 import { PromptQuickAccess } from "@/components/PromptQuickAccess";
 import { VideoStudioModal } from "@/components/video-creator/VideoStudioModal";
-import visualArtwork from "@/assets/visual-synthesis.jpg";
-import videoArtwork from "@/assets/video-motion.jpg";
-import researchArtwork from "@/assets/deep-research.jpg";
-import codeArtwork from "@/assets/code-canvas.jpg";
-import { Menu, ImagePlus, Lightbulb, Code, Square, Columns, Plus, Download, Trash2, Share2, Edit3, Globe2, Clapperboard, RefreshCw } from "lucide-react";
+import { Menu, ImagePlus, Code2, Square, Columns, Plus, Download, Trash2, Share2, Edit3, Globe2, Clapperboard, RefreshCw, Search, FileText, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -428,26 +424,23 @@ export default function Index() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
                  <div className="relative z-10 w-full max-w-[620px]">
                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', damping: 25, stiffness: 180 }} className="mb-5 md:mb-8 text-center">
-                     <div className="mx-auto mb-3 w-11 h-11 rounded-md bg-primary text-primary-foreground flex items-center justify-center shadow-glow font-bold text-xl">M<span className="sr-only">Matrix AI</span></div>
-                     <p className="text-[11px] uppercase tracking-widest text-primary font-semibold mb-2">Matrix AI</p>
-                     <h1 className="text-2xl md:text-3xl font-semibold text-foreground leading-tight">Good to see you, {userName.split(' ')[0]}.</h1>
-                     <p className="text-sm text-muted-foreground mt-2">Where shall we take your next idea?</p>
+                      <div className="mx-auto mb-4 flex w-14 h-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-glow font-bold text-2xl">M<span className="sr-only">Matrix AI</span></div>
+                      <p className="text-[11px] uppercase tracking-[0.22em] text-primary font-bold mb-3">Matrix AI / Workspace</p>
+                      <h1 className="text-3xl md:text-4xl font-semibold text-foreground leading-tight">What are we building, {userName.split(' ')[0]}?</h1>
+                      <p className="text-base text-muted-foreground mt-3">Think clearly. Make something real.</p>
                    </motion.div>
                    <div className="grid grid-cols-2 gap-2.5 md:gap-3 w-full">
-                  {[
-                      { image: visualArtwork, icon: <ImagePlus size={16} />, label: "Visual synthesis", description: "Create an image", action: () => handleSend("Create an image of a quiet coastal city at sunrise") },
-                      { image: videoArtwork, icon: <Clapperboard size={16} />, label: "Video & motion", description: "Direct a new scene", action: () => handleVideoCreate("") },
-                      { image: researchArtwork, icon: <Globe2 size={16} />, label: "Deep research", description: "Explore an idea", action: () => handleSend("What are today's important world news stories?", undefined, { search: true, deepResearch: true }) },
-                      { image: codeArtwork, icon: <Code size={16} />, label: "Code canvas", description: "Build with clarity", action: () => handleSend("Help me write code") },
+                   {[
+                       { icon: <ImagePlus size={19} />, label: "Visual synthesis", description: "Create an image", tint: "text-emerald-400 bg-emerald-400/10", action: () => handleSend("Create an image of a quiet coastal city at sunrise") },
+                       { icon: <Clapperboard size={19} />, label: "Video & motion", description: "Direct a new scene", tint: "text-amber-400 bg-amber-400/10", action: () => handleVideoCreate("") },
+                       { icon: <Search size={19} />, label: "Deep research", description: "Explore an idea", tint: "text-sky-400 bg-sky-400/10", action: () => handleSend("What are today's important world news stories?", undefined, { search: true, deepResearch: true }) },
+                       { icon: <Code2 size={19} />, label: "Code canvas", description: "Build with clarity", tint: "text-violet-400 bg-violet-400/10", action: () => handleSend("Help me write code") },
                   ].map((item, i) => (
                       <motion.div key={item.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .07, type: 'spring', damping: 26 }} whileTap={{ scale: .98 }} className="min-w-0">
-                        <Button variant="outline" onClick={item.action} disabled={isLoading || isGeneratingImage}
-                          className="group block w-full h-auto p-0 overflow-hidden rounded-md border-border/60 bg-card hover:border-primary/40 hover:shadow-glow transition-all text-left whitespace-normal">
-                          <div className="relative h-[76px] sm:h-[120px] overflow-hidden bg-secondary">
-                            <img src={item.image} alt="" loading="lazy" width={1024} height={768} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                            <span className="absolute bottom-2 left-2 h-7 w-7 flex items-center justify-center rounded-sm bg-card/90 text-primary shadow-sm">{item.icon}</span>
-                          </div>
-                          <div className="px-3 py-2.5 min-w-0"><p className="text-[13px] sm:text-sm font-semibold text-foreground leading-tight">{item.label}</p><p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">{item.description}</p></div>
+                         <Button variant="outline" onClick={item.action} disabled={isLoading || isGeneratingImage}
+                           className="group flex w-full h-full min-h-[118px] items-start gap-3 p-4 overflow-hidden rounded-2xl border-border/80 bg-card hover:border-primary/40 hover:shadow-glow transition-all text-left whitespace-normal">
+                           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.tint}`}>{item.icon}</span>
+                           <span className="min-w-0 pt-0.5"><p className="text-base font-semibold text-foreground leading-tight">{item.label}</p><p className="text-sm text-muted-foreground mt-1 leading-snug">{item.description}</p><ArrowUpRight size={15} className="mt-3 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                         </Button>
                       </motion.div>
                   ))}

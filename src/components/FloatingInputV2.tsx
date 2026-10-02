@@ -250,14 +250,14 @@ export const FloatingInputV2 = ({
   return (
     <div className="w-full">
       <div className={cn(
-        "relative bg-card rounded-lg border shadow-sm transition-all duration-200 focus-within:border-primary/40 focus-within:shadow-glow",
+        "relative bg-card rounded-2xl border shadow-lg transition-all duration-300 focus-within:border-primary/50 focus-within:shadow-glow",
         hasContent ? "border-border" : "border-border/60"
       )}>
         <MediaPreviewChips files={mediaFiles} onRemove={removeMedia} />
-        <div className="flex items-center gap-1 px-1.5 py-1.5">
+        <div className="flex items-end gap-2 px-2 py-2">
           <Button variant="ghost" size="icon"
             aria-label="Open tools and attachments" title="Tools and attachments"
-            className="h-10 w-10 rounded-md text-muted-foreground hover:text-foreground active:scale-95 flex-shrink-0"
+             className="h-11 w-11 rounded-xl border border-border bg-secondary text-foreground hover:text-primary active:scale-95 flex-shrink-0"
             onClick={() => setShowPlusMenu(true)}
             disabled={disabled}>
             <Plus size={18} />
@@ -275,14 +275,14 @@ export const FloatingInputV2 = ({
               placeholder={isTranscribing ? "Transcribing..." : isRecording ? "Listening..." : mode === 'image' ? "Describe an image..." : mode === 'video' ? "Describe a short clip..." : placeholder}
               disabled={disabled}
               aria-label="Message Matrix AI"
-              className="block w-full h-10 min-h-10 bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-[9px] px-1 text-foreground placeholder:text-muted-foreground text-[15px] leading-[22px] max-h-[140px] scrollbar-thin"
+               className="block w-full min-h-12 bg-transparent border-none focus:ring-0 focus:outline-none resize-none py-3 px-1 text-foreground placeholder:text-muted-foreground text-base leading-6 max-h-[140px] scrollbar-thin"
               rows={1} />
           </div>
           <div className="flex items-center gap-0.5 shrink-0">
             {!hasContent && (
               <Button variant="ghost" size="icon"
                 aria-label={isRecording ? 'Stop recording' : 'Record voice'}
-                className={cn("h-10 w-10 rounded-md flex-shrink-0 transition-colors",
+                 className={cn("h-11 w-11 rounded-xl flex-shrink-0 transition-colors",
                   isRecording ? 'text-destructive bg-destructive/10' : 'text-muted-foreground hover:text-foreground'
                 )}
                 onClick={handleVoiceClick}
@@ -297,7 +297,7 @@ export const FloatingInputV2 = ({
             )}
             {hasContent && (
               <Button onClick={handleSubmit} disabled={disabled} size="icon"
-                aria-label="Send message" className="h-10 w-10 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 flex-shrink-0">
+                 aria-label="Send message" className="h-11 w-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 flex-shrink-0 shadow-glow">
                 {disabled ? <Loader2 size={16} className="animate-spin" /> : <ArrowUp size={16} />}
               </Button>
             )}
