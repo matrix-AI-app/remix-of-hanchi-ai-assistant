@@ -5,6 +5,8 @@ import { useConversationHistory } from "@/hooks/useConversationHistory";
 import { useUserMemory } from "@/hooks/useUserMemory";
 import { useImageGeneration, detectImageCommand } from "@/hooks/useImageGeneration";
 import { useMediaProcessing } from "@/hooks/useMediaProcessing";
+import * as pdfjsLib from "pdfjs-dist";
+import * as mammoth from "mammoth";
 import { MessageBubbleV2 } from "@/components/MessageBubbleV2";
 import { FloatingInputV2 } from "@/components/FloatingInputV2";
 import { ActiveAddons } from "@/components/EnhancedPlusMenu";
@@ -18,7 +20,7 @@ import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
 import { PromptQuickAccess } from "@/components/PromptQuickAccess";
 import { VideoStudioModal } from "@/components/video-creator/VideoStudioModal";
-import { Menu, ImagePlus, Code2, Square, Columns, Plus, Download, Trash2, Share2, Edit3, Globe2, Clapperboard, RefreshCw, Search, FileText, ArrowUpRight } from "lucide-react";
+import { Menu, ImagePlus, Code2, Square, Columns, Plus, Download, Trash2, Share2, Edit3, Clapperboard, RefreshCw, Search, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -38,6 +40,38 @@ interface GeneratedImageInChat {
   url: string;
   prompt: string;
 }
+
+const decodeBase64 = (value: string) => {
+  const bytes = Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
+  return bytes;
+};
+
+const extractLocalDocument = async (file: MediaFile) => {
+  const bytes = decodeBase64(file.base64);
+  const lowerName = file.name.toLowerCase();
+
+  if (file.type.startsWith("text/") || lowerName.endsWith(".md") || lowerName.endsWith(".markdown") || lowerName.endsWith(".json")) {
+    return new TextDecoder().decode(bytes).slice(0, 120_000);
+  }
+
+  if (file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || lowerName.endsWith(".docx")) {
+    const result = await mammoth.extractRawText({ arrayBuffer: bytes.buffer });
+    return result.value.slice(0, 120_000);
+  }
+
+  if (file.type === "application/pdf" || lowerName.endsWith(".pdf")) {
+    const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+    const pageTexts: string[] = [];
+    for (let pageNumber = 1; pageNumber <= Math.min(pdf.numPages, 40); pageNumber += 1) {
+      const page = await pdf.getPage(pageNumber);
+      const textContent = await page.getTextContent();
+      pageTexts.push(textContent.items.map((item) => "str" in item ? item.str : "").join(" "));
+    }
+    return pageTexts.join("\n\n").slice(0, 120_000);
+  }
+
+  return "";
+};
 
 export default function Index() {
   const [language, setLanguage] = useState("en");
@@ -60,7 +94,7 @@ export default function Index() {
   const { toast } = useToast();
   
   const { isGenerating: isGeneratingImage, generateImage } = useImageGeneration();
-  const { isProcessing: isMediaProcessing, transcribeAudio, analyzeVideo, extractDocument } = useMediaProcessing();
+  const { isProcessing: isMediaProcessing, transcribeAudio, analyzeVideo } = useMediaProcessing();
 
   const { conversations, isLoading: loadingHistory, createConversation, deleteConversation, pinConversation } = 
     useConversationHistory(user?.id || null);
@@ -202,9 +236,14 @@ export default function Index() {
           }
         } else if (mf.mediaType === 'document') {
           toast({ title: "Reading document...", description: mf.name });
-          const result = await extractDocument(mf.base64, mf.type, mf.name);
-          if (result?.text) {
-            mediaContextParts.push(`[Document "${mf.name}"]:\n${result.text}`);
+          try {
+            const text = await extractLocalDocument(mf);
+            if (text) {
+              mediaContextParts.push(`[Document "${mf.name}"]:\n${text}`);
+            }
+          } catch (error) {
+            console.error("Document extraction failed:", error);
+            toast({ title: "Could not read document", description: "This file could not be extracted in the browser.", variant: "destructive" });
           }
         }
       }

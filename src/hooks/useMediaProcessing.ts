@@ -50,9 +50,6 @@ export const useMediaProcessing = () => {
   const analyzeVideo = (frameBase64: string, mimeType?: string) =>
     processMedia('video-analyze', frameBase64, mimeType);
 
-  const extractDocument = (base64: string, mimeType?: string, fileName?: string) =>
-    processMedia('document-extract', base64, mimeType, fileName);
-
   const summarizeConversation = (conversationText: string) =>
     processMedia('summarize', conversationText);
 
@@ -68,7 +65,6 @@ export const useMediaProcessing = () => {
     ocrImage,
     analyzeImage,
     analyzeVideo,
-    extractDocument,
     summarizeConversation,
     autoTagConversation,
     smartSearch,

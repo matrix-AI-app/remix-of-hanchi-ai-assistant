@@ -86,24 +86,6 @@ serve(async (req) => {
       const content = visionResult.choices?.[0]?.message?.content || '';
       result = { text: content, type: type === 'ocr' ? 'ocr' : 'analysis' };
 
-    } else if (type === 'document-extract') {
-      const binaryDocument = Uint8Array.from(atob(data), c => c.charCodeAt(0));
-      const documentBlob = new Blob([binaryDocument], { type: mimeType || 'application/octet-stream' });
-      const formData = new FormData();
-      const ext = fileName?.split('.').pop() || 'pdf';
-      formData.append('file', documentBlob, `document.${ext}`);
-      formData.append('purpose', 'user_data');
-      formData.append('model', 'google/gemini-2.5-flash');
-
-      const response = await fetch('https://ai.gateway.lovable.dev/v1/files', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${LOVABLE_API_KEY}` },
-        body: formData,
-      });
-      if (!response.ok) throw new Error('Document reading failed');
-      const uploaded = await response.json();
-      result = { text: uploaded.text || uploaded.content || '', type: 'document' };
-
     } else if (type === 'video-analyze') {
       // Video: extract first frame description via vision
       // For video, we accept a base64 frame or the full video

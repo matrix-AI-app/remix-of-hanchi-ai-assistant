@@ -45,7 +45,7 @@ export const DocumentArtifact = ({ content }: DocumentArtifactProps) => {
   return (
     <section className="my-4 overflow-hidden rounded-2xl border border-border bg-card shadow-md animate-fade-in">
       <div className="flex items-center gap-3 border-b border-border bg-secondary/70 px-4 py-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/12 text-primary">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <FileText size={18} />
         </div>
         <div className="min-w-0 flex-1">
