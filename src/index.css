@@ -11,9 +11,9 @@
     --background: 0 0% 0%;
     --foreground: 0 0% 94%;
     
-    --primary: 210 100% 68%;
+    --primary: 187 92% 62%;
     --primary-foreground: 222 35% 8%;
-    --primary-glow: 187 100% 72%;
+    --primary-glow: 210 100% 68%;
     
     --secondary: 222 17% 10%;
     --secondary-foreground: 0 0% 94%;
@@ -64,7 +64,7 @@
     --shadow-lg: 0 18px 48px hsl(0 0% 0% / .45);
     --shadow-xl: 0 24px 72px hsl(0 0% 0% / .55);
     --shadow-glow: 0 0 0 1px hsl(var(--primary) / .16), 0 12px 42px hsl(var(--primary) / .14);
-    --studio-jade: 158 34% 34%;
+    --studio-jade: 158 54% 48%;
     --shadow-sphere: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
@@ -72,7 +72,7 @@
     --background: 0 0% 0%;
     --foreground: 0 0% 94%;
     
-    --primary: 210 100% 68%;
+    --primary: 187 92% 62%;
     --primary-foreground: 222 35% 8%;
     --primary-glow: 187 100% 72%;
     
