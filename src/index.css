@@ -69,49 +69,50 @@
   }
 
   .dark {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 94%;
+    --background: 235 19% 9%;
+    --foreground: 230 24% 96%;
     
-    --primary: 187 92% 62%;
-    --primary-foreground: 222 35% 8%;
-    --primary-glow: 187 100% 72%;
+    --primary: 286 76% 72%;
+    --primary-foreground: 235 19% 9%;
+    --primary-glow: 188 85% 70%;
     
-    --secondary: 222 17% 10%;
-    --secondary-foreground: 0 0% 94%;
+    --secondary: 235 17% 15%;
+    --secondary-foreground: 230 24% 96%;
     
-    --muted: 222 14% 13%;
-    --muted-foreground: 216 10% 63%;
+    --muted: 235 15% 18%;
+    --muted-foreground: 228 12% 70%;
     
-    --accent: 215 18% 17%;
-    --accent-foreground: 0 0% 96%;
+    --accent: 271 24% 21%;
+    --accent-foreground: 230 24% 96%;
     
-    --card: 222 18% 7%;
-    --card-foreground: 0 0% 94%;
+    --card: 235 18% 12%;
+    --card-foreground: 230 24% 96%;
     
-    --popover: 222 18% 9%;
-    --popover-foreground: 0 0% 94%;
+    --popover: 235 18% 14%;
+    --popover-foreground: 230 24% 96%;
     
-    --border: 220 14% 19%;
-    --input: 220 14% 19%;
-    --ring: 210 100% 68%;
+    --border: 235 15% 25%;
+    --input: 235 15% 25%;
+    --ring: 286 76% 72%;
     
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     
-    --sidebar-background: 222 18% 5%;
-    --sidebar-foreground: 216 10% 78%;
-    --sidebar-primary: 210 100% 68%;
-    --sidebar-primary-foreground: 222 35% 8%;
-    --sidebar-accent: 215 18% 14%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 220 14% 16%;
-    --sidebar-ring: 210 100% 68%;
+    --sidebar-background: 235 19% 11%;
+    --sidebar-foreground: 228 12% 82%;
+    --sidebar-primary: 286 76% 72%;
+    --sidebar-primary-foreground: 235 19% 9%;
+    --sidebar-accent: 271 24% 21%;
+    --sidebar-accent-foreground: 230 24% 96%;
+    --sidebar-border: 235 15% 25%;
+    --sidebar-ring: 286 76% 72%;
     
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.6);
     --shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.7);
-    --studio-jade: 187 100% 72%;
+    --gradient-sphere: linear-gradient(135deg, hsl(263 86% 70%) 0%, hsl(190 90% 68%) 45%, hsl(326 78% 76%) 100%);
+    --studio-jade: 188 85% 70%;
   }
 }
 
