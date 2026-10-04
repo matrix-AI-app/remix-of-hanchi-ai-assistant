@@ -3,48 +3,48 @@
 @tailwind utilities;
 
 /* =====================================================
-   MATRIX AI - OLED Dark Luxury / Pixel Native System
+   MATRIX AI — Pearl / Iridescent Mobile System
    ===================================================== */
 
 @layer base {
   :root {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 94%;
+    --background: 226 30% 97%;
+    --foreground: 228 23% 13%;
     
-    --primary: 187 92% 62%;
-    --primary-foreground: 222 35% 8%;
-    --primary-glow: 210 100% 68%;
+    --primary: 286 63% 58%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 188 72% 64%;
     
-    --secondary: 222 17% 10%;
-    --secondary-foreground: 0 0% 94%;
+    --secondary: 225 25% 94%;
+    --secondary-foreground: 228 23% 13%;
     
-    --muted: 222 14% 13%;
-    --muted-foreground: 216 10% 63%;
+    --muted: 228 23% 93%;
+    --muted-foreground: 228 12% 45%;
     
-    --accent: 215 18% 17%;
-    --accent-foreground: 0 0% 96%;
+    --accent: 282 55% 96%;
+    --accent-foreground: 271 35% 27%;
     
-    --card: 222 18% 7%;
-    --card-foreground: 0 0% 94%;
+    --card: 0 0% 100%;
+    --card-foreground: 228 23% 13%;
     
-    --popover: 222 18% 9%;
-    --popover-foreground: 0 0% 94%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 228 23% 13%;
     
-    --border: 220 14% 19%;
-    --input: 220 14% 19%;
-    --ring: 210 100% 68%;
+    --border: 228 22% 88%;
+    --input: 228 22% 88%;
+    --ring: 286 63% 58%;
     
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     
-    --sidebar-background: 222 18% 5%;
-    --sidebar-foreground: 216 10% 78%;
-    --sidebar-primary: 210 100% 68%;
-    --sidebar-primary-foreground: 222 35% 8%;
-    --sidebar-accent: 215 18% 14%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 220 14% 16%;
-    --sidebar-ring: 210 100% 68%;
+    --sidebar-background: 237 32% 96%;
+    --sidebar-foreground: 228 20% 22%;
+    --sidebar-primary: 286 63% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 282 55% 92%;
+    --sidebar-accent-foreground: 271 35% 27%;
+    --sidebar-border: 228 22% 88%;
+    --sidebar-ring: 286 63% 58%;
     
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
@@ -55,17 +55,17 @@
     --radius: 0.875rem;
     
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-glow)) 100%);
-    --gradient-secondary: linear-gradient(135deg, hsl(var(--secondary)) 0%, hsl(var(--card)) 100%);
-    --gradient-hero: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--secondary)) 100%);
-    --gradient-sphere: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-glow)) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(282 55% 97%) 0%, hsl(190 65% 96%) 100%);
+    --gradient-hero: linear-gradient(145deg, hsl(236 45% 96%) 0%, hsl(320 42% 96%) 48%, hsl(188 65% 95%) 100%);
+    --gradient-sphere: linear-gradient(135deg, hsl(263 86% 78%) 0%, hsl(190 90% 78%) 45%, hsl(326 78% 82%) 100%);
     
-    --shadow-sm: 0 1px 2px hsl(0 0% 0% / .5);
-    --shadow-md: 0 8px 24px hsl(0 0% 0% / .35);
-    --shadow-lg: 0 18px 48px hsl(0 0% 0% / .45);
-    --shadow-xl: 0 24px 72px hsl(0 0% 0% / .55);
-    --shadow-glow: 0 0 0 1px hsl(var(--primary) / .16), 0 12px 42px hsl(var(--primary) / .14);
+    --shadow-sm: 0 1px 3px hsl(228 25% 25% / .08);
+    --shadow-md: 0 8px 24px hsl(228 25% 25% / .10);
+    --shadow-lg: 0 18px 48px hsl(228 25% 25% / .14);
+    --shadow-xl: 0 24px 72px hsl(228 25% 25% / .18);
+    --shadow-glow: 0 0 0 1px hsl(var(--primary) / .15), 0 12px 42px hsl(var(--primary) / .16);
     --studio-jade: 158 54% 48%;
-    --shadow-sphere: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --shadow-sphere: 0 18px 30px hsl(260 60% 60% / .22);
   }
 
   .dark {
