@@ -98,7 +98,7 @@ export const AppSidebar = ({
 
   return (
     <>
-      <div className={`fixed inset-y-0 left-0 z-50 w-[304px] bg-sidebar transform transition-transform duration-300 ease-out shadow-xl ${
+      <div className={`fixed inset-y-0 left-0 z-50 w-[304px] pearl-shell bg-sidebar/90 backdrop-blur-2xl transform transition-transform duration-300 ease-out shadow-xl ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       } md:relative md:translate-x-0 flex flex-col border-r border-sidebar-border`}>
         
@@ -106,15 +106,15 @@ export const AppSidebar = ({
         <div className="p-4 pb-3">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3 pl-1">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-glow"><Hash size={18} /></div>
-              <div><p className="text-base font-bold text-foreground">Matrix AI</p><p className="text-[11px] text-muted-foreground">Your thinking space</p></div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-primary text-primary-foreground shadow-glow"><Hash size={18} /></div>
+              <div><p className="text-lg font-semibold text-foreground">Matrix AI</p><p className="text-[11px] text-muted-foreground">A calmer thinking space</p></div>
             </div>
             <Button variant="ghost" size="icon" onClick={onClose} className="md:hidden h-8 w-8 rounded-full text-muted-foreground">
               <X size={18} />
             </Button>
           </div>
           <Button onClick={onNewConversation}
-            className="w-full flex items-center justify-center gap-2 h-10 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium active:scale-[0.98] transition-all"
+            className="w-full flex items-center justify-center gap-2 h-11 rounded-2xl bg-gradient-primary text-primary-foreground hover:opacity-90 text-sm font-semibold active:scale-[0.98] transition-all shadow-glow"
             variant="default">
              <Plus size={18} /> New chat
           </Button>
@@ -130,7 +130,7 @@ export const AppSidebar = ({
               { label: "Video studio", icon: Film, color: "text-amber-400", path: "/story-studio" },
             ].map((item) => {
               const Icon = item.icon;
-              return <button key={item.label} onClick={() => { navigate(item.path); onClose(); }} className="flex items-center gap-2 rounded-xl border border-sidebar-border bg-sidebar-accent/40 px-2.5 py-2 text-left text-xs font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent">
+              return <button key={item.label} onClick={() => { navigate(item.path); onClose(); }} className="flex items-center gap-2 rounded-2xl border border-sidebar-border bg-card/40 px-2.5 py-2.5 text-left text-xs font-medium text-sidebar-foreground transition-all hover:bg-sidebar-accent hover:-translate-y-0.5">
                 <Icon size={15} className={item.color} /><span className="truncate">{item.label}</span>
               </button>;
             })}
@@ -161,7 +161,7 @@ export const AppSidebar = ({
                   {group.conversations.map((conv) => (
                     <div key={conv.id}
                       className={cn(
-                        "group flex items-center w-full text-left px-3 py-3 rounded-xl transition-all cursor-pointer text-sm active:scale-[0.98]",
+                        "group flex items-center w-full text-left px-3 py-3 rounded-2xl transition-all cursor-pointer text-sm active:scale-[0.98]",
                         currentConversationId === conv.id
                           ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm'
                           : 'text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-foreground'

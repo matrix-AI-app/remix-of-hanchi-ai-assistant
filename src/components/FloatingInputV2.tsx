@@ -250,14 +250,14 @@ export const FloatingInputV2 = ({
   return (
     <div className="w-full">
       <div className={cn(
-        "relative bg-card rounded-2xl border shadow-lg transition-all duration-300 focus-within:border-primary/50 focus-within:shadow-glow",
+        "relative bg-card/80 backdrop-blur-xl rounded-[1.5rem] border shadow-lg transition-all duration-300 focus-within:border-primary/50 focus-within:shadow-glow",
         hasContent ? "border-border" : "border-border/60"
       )}>
         <MediaPreviewChips files={mediaFiles} onRemove={removeMedia} />
         <div className="flex items-end gap-2 px-2 py-2">
           <Button variant="ghost" size="icon"
             aria-label="Open tools and attachments" title="Tools and attachments"
-             className="h-11 w-11 rounded-xl border border-border bg-secondary text-foreground hover:text-primary active:scale-95 flex-shrink-0"
+              className="h-11 w-11 rounded-2xl border border-border bg-background/60 text-foreground hover:text-primary active:scale-95 flex-shrink-0"
             onClick={() => setShowPlusMenu(true)}
             disabled={disabled}>
             <Plus size={18} />
@@ -282,7 +282,7 @@ export const FloatingInputV2 = ({
             {!hasContent && (
               <Button variant="ghost" size="icon"
                 aria-label={isRecording ? 'Stop recording' : 'Record voice'}
-                 className={cn("h-11 w-11 rounded-xl flex-shrink-0 transition-colors",
+                className={cn("h-11 w-11 rounded-2xl flex-shrink-0 transition-colors",
                   isRecording ? 'text-destructive bg-destructive/10' : 'text-muted-foreground hover:text-foreground'
                 )}
                 onClick={handleVoiceClick}
@@ -297,7 +297,7 @@ export const FloatingInputV2 = ({
             )}
             {hasContent && (
               <Button onClick={handleSubmit} disabled={disabled} size="icon"
-                 aria-label="Send message" className="h-11 w-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 flex-shrink-0 shadow-glow">
+                  aria-label="Send message" className="h-11 w-11 rounded-2xl bg-gradient-primary text-primary-foreground hover:opacity-90 active:scale-95 flex-shrink-0 shadow-glow">
                 {disabled ? <Loader2 size={16} className="animate-spin" /> : <ArrowUp size={16} />}
               </Button>
             )}
@@ -308,7 +308,7 @@ export const FloatingInputV2 = ({
 
       {/* Plus Menu Sheet */}
       <Sheet open={showPlusMenu} onOpenChange={setShowPlusMenu}>
-         <SheetContent side="bottom" className="rounded-t-lg px-0 pb-8 pt-2 max-h-[75dvh] overflow-y-auto">
+        <SheetContent side="bottom" className="rounded-t-[2rem] glass-surface px-0 pb-8 pt-2 max-h-[75dvh] overflow-y-auto">
           <div className="flex justify-center mb-3">
             <div className="w-8 h-1 bg-muted-foreground/20 rounded-full" />
           </div>

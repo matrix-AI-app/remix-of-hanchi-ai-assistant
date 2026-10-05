@@ -5,6 +5,7 @@ import { useVoiceRecording } from "@/hooks/useVoiceRecording";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { IridescentOrb } from "./IridescentOrb";
 
 interface VoiceModePanelProps {
   isOpen: boolean;
@@ -60,7 +61,7 @@ export const VoiceModePanel = ({
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="fixed inset-0 z-50 bg-background/95 backdrop-blur-xl flex flex-col items-center justify-center"
+        className="fixed inset-0 z-50 pearl-shell bg-background/90 backdrop-blur-xl flex flex-col items-center justify-center"
       >
         {/* Close */}
         <Button variant="ghost" size="icon" onClick={onClose} className="absolute top-4 right-4 rounded-full">
@@ -79,27 +80,12 @@ export const VoiceModePanel = ({
 
         {/* Central animated sphere */}
         <div className="relative mb-12">
-          <motion.div
-            className={cn(
-              "w-32 h-32 rounded-full flex items-center justify-center cursor-pointer transition-colors",
-              isRecording 
-                ? "bg-destructive/20 border-2 border-destructive/40" 
-                : isPlaying 
-                  ? "bg-primary/20 border-2 border-primary/40" 
-                  : "bg-muted border-2 border-border/50 hover:bg-muted/80"
-            )}
-            animate={isRecording ? { scale: [1, 1.08, 1] } : isPlaying ? { scale: [1, 1.04, 1] } : {}}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            onClick={handleToggleRecording}
-          >
-            {isRecording ? (
-              <MicOff size={40} className="text-destructive" />
-            ) : isTranscribing ? (
-              <Sparkles size={40} className="text-primary animate-pulse" />
-            ) : (
-              <Mic size={40} className="text-foreground" />
-            )}
-          </motion.div>
+          <motion.button type="button" onClick={handleToggleRecording} className="relative cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={isRecording ? "Stop listening" : "Start listening"}>
+            <IridescentOrb size="lg" active={isRecording || isPlaying || isTranscribing} label="Voice mode" />
+            <span className="absolute inset-0 flex items-center justify-center">
+              {isRecording ? <MicOff size={28} className="text-foreground" /> : isTranscribing ? <Sparkles size={28} className="text-foreground animate-pulse" /> : <Mic size={28} className="text-foreground" />}
+            </span>
+          </motion.button>
 
           {/* Ripple effect when recording */}
           {isRecording && (
