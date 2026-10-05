@@ -10,7 +10,7 @@ interface SettingsSectionProps {
 
 export function SettingsSection({ title, icon: Icon, children, className }: SettingsSectionProps) {
   return (
-    <div className={cn("bg-background border border-border rounded-lg p-4", className)}>
+    <div className={cn("glass-surface rounded-3xl p-4", className)}>
       <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
         <Icon className="text-muted-foreground" size={16} />
         {title}

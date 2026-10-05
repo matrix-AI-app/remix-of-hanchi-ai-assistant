@@ -19,7 +19,7 @@ export function SettingsToggle({
   disabled = false
 }: SettingsToggleProps) {
   return (
-    <div className="flex items-center justify-between py-2.5 px-1">
+    <div className="flex items-center justify-between py-3 px-2 rounded-2xl hover:bg-accent/60 transition-colors">
       <div className="flex items-center gap-3">
         <Icon size={16} className="text-muted-foreground" />
         <div>
