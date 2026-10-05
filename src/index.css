@@ -117,7 +117,7 @@
 }
 
 /* =====================================================
-   BASE STYLES - Roboto Flex / Pixel Native
+   BASE STYLES - Plus Jakarta Sans / Pearl Mobile
    ===================================================== */
 
 @layer base {
@@ -134,13 +134,13 @@
   
   body {
     @apply bg-background text-foreground;
-    font-family: 'Roboto Flex', 'Roboto', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Avenir Next', system-ui, sans-serif;
     line-height: 1.55;
   }
   
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Roboto Flex', 'Roboto', system-ui, sans-serif;
-    font-weight: 650;
+    font-family: 'DM Serif Display', 'Plus Jakarta Sans', serif;
+    font-weight: 400;
     letter-spacing: 0;
     line-height: 1.3;
   }
