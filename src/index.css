@@ -215,7 +215,33 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
   }
+
+  .pearl-shell { background-image: var(--gradient-hero); }
+
+  .glass-surface {
+    background: hsl(var(--card) / .72);
+    border: 1px solid hsl(var(--foreground) / .09);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(24px);
+  }
+
+  .iridescent-orb {
+    background: var(--gradient-sphere);
+    box-shadow: inset -14px -18px 26px hsl(255 50% 38% / .22), inset 13px 12px 18px hsl(0 0% 100% / .62), var(--shadow-sphere);
+  }
+
+  .orb-sheen {
+    background: conic-gradient(from 190deg, transparent 0deg, hsl(0 0% 100% / .38) 72deg, transparent 138deg, hsl(210 90% 100% / .3) 220deg, transparent 300deg);
+    mix-blend-mode: screen;
+    animation: orb-spin 7s linear infinite;
+  }
+
+  .orb-highlight { background: radial-gradient(ellipse, hsl(0 0% 100% / .75), transparent 65%); transform: rotate(-25deg); }
+  .orb-ring { border: 1px solid hsl(0 0% 100% / .3); }
+  .orb-shadow { background: hsl(260 65% 58% / .2); filter: blur(8px); }
 }
+
+@keyframes orb-spin { to { transform: rotate(360deg); } }
 
 /* =====================================================
    OLED COMPONENT STYLES
