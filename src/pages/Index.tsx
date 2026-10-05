@@ -20,6 +20,7 @@ import { VoiceModePanel } from "@/components/VoiceModePanel";
 import { CanvasMode } from "@/components/CanvasMode";
 import { PromptQuickAccess } from "@/components/PromptQuickAccess";
 import { VideoStudioModal } from "@/components/video-creator/VideoStudioModal";
+import { IridescentOrb } from "@/components/IridescentOrb";
 import { Menu, ImagePlus, Code2, Square, Columns, Plus, Download, Trash2, Share2, Edit3, Clapperboard, RefreshCw, Search, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -366,7 +367,7 @@ export default function Index() {
   const userName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User";
 
   return (
-    <div className="flex h-[100dvh] bg-background overflow-hidden">
+    <div className="flex h-[100dvh] bg-background overflow-hidden pearl-shell">
       <OfflineIndicator />
 
       <VoiceModePanel
@@ -417,9 +418,9 @@ export default function Index() {
 
       <div className="flex-1 flex flex-col relative w-full max-w-full min-h-0">
         {/* Header — clean ChatGPT style */}
-         <header className="h-14 flex items-center justify-between px-2 md:px-4 z-20 bg-background border-b border-border/60 flex-shrink-0">
+          <header className="h-16 flex items-center justify-between px-3 md:px-6 z-20 bg-background/30 backdrop-blur-xl border-b border-foreground/5 flex-shrink-0">
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="rounded-full h-9 w-9 text-foreground active:scale-95">
+            <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)} className="rounded-full h-10 w-10 bg-card/70 shadow-sm text-foreground active:scale-95">
               <Menu size={20} />
             </Button>
             {activeCustomGPT ? (
@@ -438,7 +439,7 @@ export default function Index() {
                 <Columns size={18} />
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-full h-9 w-9 text-muted-foreground active:scale-95" title="New chat">
+            <Button variant="ghost" size="icon" onClick={handleNewConversation} className="rounded-full h-10 w-10 bg-card/70 shadow-sm text-muted-foreground active:scale-95" title="New chat">
               <Plus size={20} />
             </Button>
           </div>
@@ -463,10 +464,10 @@ export default function Index() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
                  <div className="relative z-10 w-full max-w-[620px]">
                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', damping: 25, stiffness: 180 }} className="mb-5 md:mb-8 text-center">
-                      <div className="mx-auto mb-4 flex w-14 h-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-glow font-bold text-2xl">M<span className="sr-only">Matrix AI</span></div>
+                      <IridescentOrb size="md" label="Matrix AI" className="mx-auto mb-6" />
                       <p className="text-[11px] uppercase tracking-[0.22em] text-primary font-bold mb-3">Matrix AI / Workspace</p>
-                      <h1 className="text-3xl md:text-4xl font-semibold text-foreground leading-tight">What are we building, {userName.split(' ')[0]}?</h1>
-                      <p className="text-base text-muted-foreground mt-3">Think clearly. Make something real.</p>
+                      <h1 className="text-4xl md:text-5xl text-foreground leading-[1.08]">Hi {userName.split(' ')[0]},<br />how can I help today?</h1>
+                      <p className="text-base text-muted-foreground mt-4">A calmer place to think, make, and move.</p>
                    </motion.div>
                    <div className="grid grid-cols-2 gap-2.5 md:gap-3 w-full">
                    {[
@@ -477,7 +478,7 @@ export default function Index() {
                   ].map((item, i) => (
                       <motion.div key={item.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .07, type: 'spring', damping: 26 }} whileTap={{ scale: .98 }} className="min-w-0">
                          <Button variant="outline" onClick={item.action} disabled={isLoading || isGeneratingImage}
-                           className="group flex w-full h-full min-h-[118px] items-start gap-3 p-4 overflow-hidden rounded-2xl border-border/80 bg-card hover:border-primary/40 hover:shadow-glow transition-all text-left whitespace-normal">
+                            className="group flex w-full h-full min-h-[118px] items-start gap-3 p-4 overflow-hidden rounded-3xl border-foreground/10 bg-card/70 backdrop-blur-md hover:border-primary/40 hover:shadow-glow transition-all text-left whitespace-normal">
                            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.tint}`}>{item.icon}</span>
                            <span className="min-w-0 pt-0.5"><p className="text-base font-semibold text-foreground leading-tight">{item.label}</p><p className="text-sm text-muted-foreground mt-1 leading-snug">{item.description}</p><ArrowUpRight size={15} className="mt-3 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                         </Button>
@@ -560,7 +561,7 @@ export default function Index() {
 
         {/* Input — always visible at bottom */}
         <div className="flex-shrink-0 px-3 md:px-6 pb-3 pt-1.5 bg-background">
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-3xl mx-auto glass-surface rounded-[1.75rem] p-1.5">
             <FloatingInputV2
               onSend={handleSend}
               disabled={isLoading || isGeneratingImage}
