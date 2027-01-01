@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -20,6 +20,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -43,6 +44,7 @@ export type Database = {
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string | null
@@ -73,6 +75,7 @@ export type Database = {
           updated_by: string | null
           value: Json | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           key: string
@@ -97,6 +100,7 @@ export type Database = {
           reason: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_by?: string | null
           created_at?: string | null
@@ -123,6 +127,7 @@ export type Database = {
           item_metadata: Json | null
           item_type: string
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           created_at?: string | null
@@ -161,6 +166,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -193,6 +199,7 @@ export type Database = {
           title: string
           usage_count: number | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
@@ -227,6 +234,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -260,6 +268,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id?: string | null
           created_at?: string | null
@@ -302,6 +311,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           flagged_by?: string | null
@@ -330,6 +340,7 @@ export type Database = {
           style: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           conversation_id?: string | null
           created_at?: string | null
@@ -370,6 +381,7 @@ export type Database = {
           reaction_type: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -405,6 +417,7 @@ export type Database = {
           source_title: string
           source_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -444,6 +457,7 @@ export type Database = {
           metadata: Json | null
           role: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -484,6 +498,7 @@ export type Database = {
           updated_at: string | null
           usage_count: number | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           content: string
@@ -523,6 +538,7 @@ export type Database = {
           share_token: string
           view_count: number | null
         }
+        ComputedFields: never
         Insert: {
           conversation_id?: string | null
           created_at?: string | null
@@ -567,6 +583,7 @@ export type Database = {
           summary: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           conversation_id?: string | null
           created_at?: string | null
@@ -615,6 +632,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           confidence_score?: number | null
@@ -659,6 +677,7 @@ export type Database = {
           user_id: string
           voice_enabled: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -688,7 +707,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_admin_stats: { Args: never; Returns: Json }
+      get_admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       match_nigerian_knowledge:
         | {
